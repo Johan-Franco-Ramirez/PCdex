@@ -1,3 +1,4 @@
+// PCdex: Ejercita controles de seguridad en escenarios de integración.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';

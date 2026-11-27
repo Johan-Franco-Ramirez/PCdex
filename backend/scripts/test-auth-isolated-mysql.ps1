@@ -1,3 +1,4 @@
+# PCdex: Prepara un MySQL aislado para comprobar migraciones y autenticación con datos de prueba.
 $ErrorActionPreference = 'Stop'
 $mysqlBase = 'C:\Program Files\MySQL\MySQL Server 8.0'
 $mysqlExe = Join-Path $mysqlBase 'bin\mysqld.exe'

@@ -1,3 +1,4 @@
+/* PCdex: Presenta el catálogo y coordina la búsqueda, filtros y selección de componentes. */
 import { useState, type FormEvent } from 'react'
 import { ArrowRight, Database, Search, SearchX, ShieldCheck, Terminal, X } from 'lucide-react'
 import { categories } from '../../data/categories'
@@ -7,6 +8,7 @@ import type { SavedAction, SavedComponent } from '../../types/auth'
 import './catalog.css'
 import ComponentCard from '../../components/catalog/ComponentCard'
 interface CatalogProps { items: CatalogComponent[]; initialCategory?: string; saved: Record<string, SavedComponent>; onOpen: (id: string) => void; onSave: (action: SavedAction, id: string) => void }
+/** Renderiza el catálogo y sus controles de búsqueda y filtros. */
 export default function Catalog({ items, initialCategory = '', saved, onOpen, onSave }: CatalogProps) {
   const [input, setInput] = useState('')
   const [query, setQuery] = useState('')

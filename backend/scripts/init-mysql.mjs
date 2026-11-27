@@ -1,3 +1,4 @@
+// PCdex: Crea una configuración local inicial con secretos aleatorios y evita sobrescribir un archivo ya existente.
 import { randomBytes } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 

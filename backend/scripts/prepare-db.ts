@@ -1,3 +1,4 @@
+// PCdex: Prepara la base de datos del entorno configurado mediante las operaciones definidas por el proyecto.
 import 'dotenv/config';
 import { spawnSync } from 'node:child_process';
 

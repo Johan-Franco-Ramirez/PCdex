@@ -1,3 +1,4 @@
+/* PCdex: Recibe solicitudes HTTP de validación y delega la comprobación al servicio de compatibilidad. */
 import { Router } from 'express';
 import { object, ids } from '../../validation.js';
 import { validarBuild } from './compatibility.service.js';

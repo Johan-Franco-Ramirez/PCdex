@@ -4,6 +4,8 @@ Esta carpeta reúne los registros de trabajo y las guías técnicas del equipo. 
 
 ## Estado y planificación
 
+- [Integración de base y Git del 25 de noviembre](integracion-git-base-2026-11-25.md)
+
 - [Guía paso a paso de MySQL Workbench](guia-workbench-paso-a-paso.md)
 
 - [Estado del proyecto](estado-proyecto.md)
@@ -11,6 +13,10 @@ Esta carpeta reúne los registros de trabajo y las guías técnicas del equipo. 
 - [Propuesta para Jira](jira-organizacion.md)
 
 ## Cambios y verificaciones
+
+- [Revisión de Git del 25 de noviembre](revision-git-2026-11-25.md)
+
+- [Comentarios educativos del código](comentarios-codigo-2026-11-24.md)
 
 - [Revisión de actualización de GitHub del 18 de noviembre](revision-actualizacion-2026-11-18.md)
 
@@ -45,3 +51,30 @@ Actualiza la bitácora y el documento correspondiente cuando cambie el proyecto.
 - [Comparación con GitHub del 17 de noviembre](comparacion-github-2026-11-17.md).
 
 - [Respaldo y revisión de integración](respaldo-integracion-2026-11-17.md).
+
+- [Catálogo consolidado de 74 componentes](catalogo-74-integracion.md).
+
+- [Referencia de la ficha de demostración anterior](referencia-frontend-demo-2026-11-18/README.md).
+
+- [Revisión de configuraciones y archivos](revision-configuracion-2026-11-18.md).
+
+
+
+- [Motor de compatibilidad: revisión inicial](motor-compatibilidad-2026-11-18.md).
+
+- [Normalización de texto y pendientes del motor](motor-compatibilidad-2026-11-18.md#normalización-de-texto--23-de-noviembre-de-2026).
+
+- [Reglas, prioridades y guía de trabajo del motor](motor-compatibilidad-2026-11-18.md#reglas-separadas-y-guía-de-trabajo--23-de-noviembre-de-2026).
+
+- [Revisión de enlaces y variantes de hardware del 25 de noviembre](revision-fuentes-2026-11-25.md).
+
+- [Motor: fuentes y mejora conservadora del 25 de noviembre](motor-compatibilidad-2026-11-18.md#revisión-con-fabricantes-y-primera-mejora--25-de-noviembre-de-2026).
+
+- [Información de hardware aportada por el usuario (sin verificar integralmente)](informacion-aportada-hardware-2026-11-25.txt).
+- [Integración y límites de fichas de hardware](catalogo-74-integracion.md#información-aportada-y-fichas-de-referencia--25-de-noviembre-de-2026).
+
+- [Guía de pruebas para la presentación SENA](pruebas-presentacion-sena-2026-11-25.md).
+
+- [Conciliación transaccional y prueba real de PCdex](motor-compatibilidad-2026-11-18.md#conciliación-y-pruebas-de-extremo-a-extremo--25-de-noviembre-de-2026).
+
+- [Plan de integración y prompt de continuidad](plan-git-pcdex-2026-11-25.md)

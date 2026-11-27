@@ -4,3 +4,6 @@ data
 .env
 .env.*
 !.env.example
+
+# No incluir metadatos Git en la imagen ni en el contexto
+.git

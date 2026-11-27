@@ -1,3 +1,4 @@
+// PCdex: Comprueba la conexión MySQL del entorno configurado antes de realizar otras operaciones.
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 

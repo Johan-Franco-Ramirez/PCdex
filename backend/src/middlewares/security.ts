@@ -1,3 +1,4 @@
+/* PCdex: Reúne controles HTTP que se aplican durante el procesamiento de solicitudes antes de llegar a las rutas. */
 import type { RequestHandler } from 'express';
 import { rateLimit } from 'express-rate-limit';
 
@@ -15,6 +16,7 @@ export const securityHeaders: RequestHandler = (req, res, next) => {
     next();
 };
 
+/** Configura una limitación de solicitudes para reducir el abuso de las rutas de la API. */
 export function apiRateLimiter() {
     return rateLimit({
         windowMs: 15 * 60 * 1000,

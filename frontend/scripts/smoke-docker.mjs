@@ -1,3 +1,4 @@
+// PCdex: Realiza comprobaciones básicas de disponibilidad de la aplicación servida por Docker.
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {chromium,expect} from '@playwright/test';

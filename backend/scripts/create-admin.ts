@@ -1,3 +1,4 @@
+// PCdex: Herramienta para crear o preparar una cuenta administrativa; requiere revisar el destino y preservar los datos de acceso.
 import 'dotenv/config';
 import { prisma } from '../src/config/database.js';
 import { hashPassword } from '../src/modules/auth/crypto.js';

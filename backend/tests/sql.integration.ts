@@ -1,3 +1,4 @@
+// PCdex: Prueba operaciones integradas con una base SQL bajo las condiciones definidas por la prueba.
 import type { Compatibility } from '../src/domain.js';
 interface TestData {
     csrfToken?: string;

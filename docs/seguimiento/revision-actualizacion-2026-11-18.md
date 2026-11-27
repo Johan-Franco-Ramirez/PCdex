@@ -20,3 +20,17 @@ No se ejecutó pull ni se cambió la rama: una actualización directa podría so
 **Criterios de aceptación:** se conserva el trabajo local acordado; la integración compila y pasa las pruebas relevantes; se documentan diferencias y riesgos de datos; cualquier migración potencialmente destructiva cuenta con respaldo recuperable y autorización específica.
 
 **Dependencias:** decisión sobre las implementaciones que deben prevalecer y verificación del estado y respaldo de la base de datos antes de cualquier migración.
+
+## Nueva revisión para integrar la rama
+
+La rama `feature/backend-api` local y remota del repositorio solicitado está en `316bd00f4c44cadaea104827bbf1486bc22ccdcd`. Se obtuvo nuevamente `main`, ahora en `b5a601d704558bca4db155e18a288ec5b74d9a1d`; la rama de trabajo no es ancestro de ese commit. La simulación de combinación muestra cambios superpuestos en autenticación, Prisma, archivos de Compose, componentes y documentación, incluidos archivos eliminados en una rama y modificados en la otra. No se realizó un pull, merge, cambio ni eliminación de rama, y no se ejecutó una migración. La integración requiere revisar los conflictos y las diferencias de funcionamiento antes de cerrar la rama.
+
+## Prueba funcional y combinación aislada
+
+Se preparó una combinación sin confirmar en la copia aislada `integracion-segura`; quedaron conflictos sin resolver, entre ellos esquema Prisma, autenticación, API y Compose. No está lista para integrar ni sustituye la copia activa. Es necesario conciliar ambas implementaciones y comprobar la compatibilidad de datos antes del merge. No se aplicaron migraciones.
+
+En la copia activa, `functional.spec.ts` importaba OTP desde un archivo interno de `backend/node_modules` sin declaraciones TypeScript. Se añadió `otpauth` como dependencia de desarrollo del frontend, se corrigió el import y se agregó `tsconfig.e2e.json`. El recorrido con escritura requiere ahora `E2E_ALLOW_DATA_WRITES=true`, un entorno aislado y credenciales de prueba; su aviso se actualizó de SQL Server a MySQL. El recorrido edita un componente y crea cuentas, por lo que no se ejecutó sobre la base existente.
+
+Validación: TypeScript de E2E pasó; Playwright pasó la prueba de fallo de servidor y omitió el recorrido con escritura. Las pruebas de API v1 (3) y proveedores simulados de Google/correo (1) pasaron en el contenedor existente; no demuestran la integración entre ramas ni verifican Google real. Las mismas pruebas locales no iniciaron por faltar dependencias del backend instalado localmente. La autenticación y API no se modificaron en esta revisión.
+
+Actualización posterior: tsconfig.e2e.json se integró en tsconfig.node.json; ver [revisión de configuraciones](revision-configuracion-2026-11-18.md).

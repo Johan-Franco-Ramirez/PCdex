@@ -1,3 +1,4 @@
+/* PCdex: Agrupa operaciones de persistencia que conectan la lógica de PCdex con la base de datos mediante Prisma. */
 import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';

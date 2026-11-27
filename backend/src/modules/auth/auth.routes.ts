@@ -1,3 +1,4 @@
+/* PCdex: Define los flujos de registro, sesión, acceso con contraseña y segundo factor; también conecta los proveedores adicionales. */
 import { Router, type Request, type RequestHandler } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { randomBytes } from 'node:crypto';
@@ -7,6 +8,7 @@ import { object, text } from '../../validation.js';
 import { hashPassword, checkPassword, encrypt, decrypt, newTotp, totpStep } from './crypto.js';
 import { googleAuth } from './google.routes.js';
 import { requestEmailCode, reserveEmailCode } from './email-verification.js';
+/** Obtiene el usuario correspondiente a la sesión y devuelve los datos necesarios para autorización. */
 export async function userFor(req: Request) {
     const userId = req.session.userId;
     if (!userId)
@@ -39,12 +41,14 @@ export const requireAdmin: RequestHandler = async (req, _res, next) => {
 };
 const regenerate = (req: Request) => new Promise<void>((resolve, reject) => req.session.regenerate(error => error ? reject(error) : resolve()));
 const save = (req: Request) => new Promise<void>((resolve, reject) => req.session.save(error => error ? reject(error) : resolve()));
+/** Normaliza y valida un correo antes de usarlo en los flujos de autenticación. */
 function email(value: unknown) {
     const result = text(value, 'email', 254).toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(result))
         throw new ApiError(400, 'Correo inválido.');
     return result;
 }
+/** Comprueba las restricciones de longitud de una contraseña recibida. */
 function password(value: unknown) {
     if (typeof value !== 'string' || value.length < 12 || value.length > 128)
         throw new ApiError(400, 'La contraseña debe tener entre 12 y 128 caracteres.');
@@ -115,7 +119,9 @@ auth.post('/register', async (req, res) => {
     });
 });
 auth.post('/login', async (req, res) => {
-    const v = object(req.body), normalized = email(v.email), pass = password(v.password);
+    const v = object(req.body), normalized = email(v.email);
+    if (typeof v.password !== 'string' || v.password.length < 8 || v.password.length > 128) throw new ApiError(400, 'Contraseña inválida.');
+    const pass = v.password;
     const user = await prisma.user.findUnique({
         where: {
             email: normalized
@@ -125,7 +131,7 @@ auth.post('/login', async (req, res) => {
     });
     const fallback = '00000000000000000000000000000000:' + Buffer.alloc(64).toString('hex');
     const valid = await checkPassword(pass, user?.passwordHash ?? fallback);
-    if (!user || !valid)
+    if (!user || !user.passwordHash || !valid)
         throw new ApiError(401, 'Correo o contraseña incorrectos.');
     await regenerate(req);
     req.session.csrf = randomBytes(32).toString('hex');
@@ -148,6 +154,7 @@ auth.post('/login', async (req, res) => {
         }
     });
 });
+/** Obtiene el usuario que tiene un segundo factor pendiente y comprueba su vigencia. */
 async function pending(req: Request) {
     if (!req.session.pendingUserId || !req.session.pendingUntil || req.session.pendingUntil < Date.now())
         throw new ApiError(401, 'Vuelve a iniciar sesión para verificar el segundo factor.');

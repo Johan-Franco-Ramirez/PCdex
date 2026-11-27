@@ -1,3 +1,4 @@
+/* PCdex: Busca una configuración completa dentro del presupuesto y aplica reglas de compatibilidad con límites para contener el costo de búsqueda. */
 import { prisma } from '../../config/database.js';
 import { ApiError, categories, type Category, type Component } from '../../domain.js';
 import { money, profile } from '../../validation.js';
@@ -8,7 +9,10 @@ import { evaluarBuild } from '../compatibility/compatibility.service.js';
 const MAX_CANDIDATOS = 10000;
 const MAX_INTENTOS = 100000;
 
+/** Busca una combinación completa verificable dentro del presupuesto, con límites de búsqueda. */
 export async function generarBuild(presupuesto: number, uso: string) {
+    // Se validan los parámetros antes de consultar y se expresan los costos en centavos
+    // para evitar que sumas sucesivas de decimales alteren la comparación del presupuesto.
     const presupuestoValido = money(presupuesto, 'presupuesto');
     const perfil = profile(uso);
     const limite = Math.round(presupuestoValido * 100);
@@ -37,6 +41,8 @@ export async function generarBuild(presupuesto: number, uso: string) {
     let intentos = 0;
     let agotado = false;
     const buscar = (indice: number, elegidos: Component[], costo: number): Component[] | undefined => {
+        // Avanza una categoría por nivel. Al completar las ocho se exige que las reglas
+        // sean verificables; las combinaciones con errores se descartan anticipadamente.
         if (indice === orden.length) return evaluarBuild(elegidos).compatible ? elegidos : undefined;
         for (const candidato of pools.get(orden[indice])!) {
             if (++intentos > MAX_INTENTOS) { agotado = true; return undefined; }

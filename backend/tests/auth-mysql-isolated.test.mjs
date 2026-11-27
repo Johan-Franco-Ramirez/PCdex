@@ -1,3 +1,4 @@
+// PCdex: Comprueba flujos de autenticación contra la base aislada de pruebas, utilizando proveedores simulados.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';

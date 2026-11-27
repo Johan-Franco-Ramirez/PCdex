@@ -1,3 +1,4 @@
+// PCdex: Comprueba rutas de autenticación con datos y proveedores simulados, sin requerir credenciales reales.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';

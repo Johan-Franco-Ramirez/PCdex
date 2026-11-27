@@ -2,49 +2,1562 @@
   "version": 1,
   "components": [
     {
-      "id": "ejemplo-cpu-ryzen-5600",
+      "id": "case-1",
+      "category": "case",
+      "name": "Corsair 4000D Airflow",
+      "brand": "Corsair",
+      "model": "Corsair 4000D Airflow",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 350000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "supportedFormFactors": [
+          "ATX",
+          "Micro-ATX",
+          "Mini-ITX"
+        ],
+        "maxGpuLengthMm": 360,
+        "maxCoolerHeightMm": 170
+      },
+      "image": null
+    },
+    {
+      "id": "case-2",
+      "category": "case",
+      "name": "NZXT H5 Flow",
+      "brand": "NZXT",
+      "model": "NZXT H5 Flow",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 400000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "supportedFormFactors": [
+          "ATX",
+          "Micro-ATX",
+          "Mini-ITX"
+        ],
+        "maxGpuLengthMm": 360,
+        "maxCoolerHeightMm": 170
+      },
+      "image": null
+    },
+    {
+      "id": "case-3",
+      "category": "case",
+      "name": "Fractal Pop Air",
+      "brand": "Fractal",
+      "model": "Fractal Pop Air",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 380000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "supportedFormFactors": [
+          "ATX",
+          "Micro-ATX",
+          "Mini-ITX"
+        ],
+        "maxGpuLengthMm": 360,
+        "maxCoolerHeightMm": 170
+      },
+      "image": null
+    },
+    {
+      "id": "case-4",
+      "category": "case",
+      "name": "Cooler Master MasterBox Q300L",
+      "brand": "Cooler",
+      "model": "Cooler Master MasterBox Q300L",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 200000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "supportedFormFactors": [
+          "Micro-ATX",
+          "Mini-ITX"
+        ],
+        "maxGpuLengthMm": 360,
+        "maxCoolerHeightMm": 159
+      },
+      "image": null
+    },
+    {
+      "id": "case-5",
+      "category": "case",
+      "name": "Corsair 5000D Airflow",
+      "brand": "Corsair",
+      "model": "Corsair 5000D Airflow",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 650000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "supportedFormFactors": [
+          "ATX",
+          "Micro-ATX",
+          "Mini-ITX"
+        ],
+        "maxGpuLengthMm": 360,
+        "maxCoolerHeightMm": 170
+      },
+      "image": null
+    },
+    {
+      "id": "cooler-1",
+      "category": "cooler",
+      "name": "DeepCool AK400",
+      "brand": "DeepCool",
+      "model": "DeepCool AK400",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 120000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "type": "Aire",
+        "sockets": [
+          "AM4",
+          "AM5",
+          "LGA1700"
+        ],
+        "heightMm": 155
+      },
+      "image": null
+    },
+    {
+      "id": "cooler-2",
+      "category": "cooler",
+      "name": "Thermalright Peerless Assassin 120 SE",
+      "brand": "Thermalright",
+      "model": "Thermalright Peerless Assassin 120 SE",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 180000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "type": "Aire",
+        "sockets": [
+          "AM4",
+          "AM5",
+          "LGA1700"
+        ],
+        "heightMm": 155
+      },
+      "image": null
+    },
+    {
+      "id": "cooler-3",
+      "category": "cooler",
+      "name": "Noctua NH-U12S",
+      "brand": "Noctua",
+      "model": "Noctua NH-U12S",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 350000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "type": "Aire",
+        "sockets": [
+          "AM4",
+          "AM5",
+          "LGA1700"
+        ],
+        "heightMm": 158
+      },
+      "image": null
+    },
+    {
+      "id": "cooler-4",
+      "category": "cooler",
+      "name": "be quiet! Pure Rock 2",
+      "brand": "be",
+      "model": "be quiet! Pure Rock 2",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 200000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "type": "Aire",
+        "sockets": [
+          "AM4",
+          "AM5",
+          "LGA1700"
+        ],
+        "heightMm": 155
+      },
+      "image": null
+    },
+    {
+      "id": "cooler-5",
+      "category": "cooler",
+      "name": "Cooler Master Hyper 212 Black",
+      "brand": "Cooler",
+      "model": "Cooler Master Hyper 212 Black",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 160000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "type": "Aire",
+        "sockets": [
+          "AM4",
+          "AM5",
+          "LGA1700"
+        ],
+        "heightMm": 159
+      },
+      "image": null
+    },
+    {
+      "id": "CPU-0042",
+      "category": "cpu",
+      "name": "AMD Ryzen 7 7800X3D",
+      "brand": "AMD",
+      "model": "AMD Ryzen 7 7800X3D",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 1800000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "socket": "AM5",
+        "cores": 8,
+        "threads": 16,
+        "frequencyGHz": 3.5,
+        "tdp": 120,
+        "generation": "Zen 4"
+      },
+      "image": null
+    },
+    {
+      "id": "cpu-1",
+      "category": "cpu",
+      "name": "AMD Ryzen 5 7600",
+      "brand": "AMD",
+      "model": "AMD Ryzen 5 7600",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 800000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "socket": "AM5",
+        "cores": 6,
+        "threads": 12,
+        "frequencyGHz": 3.8,
+        "tdp": 88,
+        "generation": "Zen 4"
+      },
+      "image": null
+    },
+    {
+      "id": "cpu-2",
+      "category": "cpu",
+      "name": "AMD Ryzen 7 7700",
+      "brand": "AMD",
+      "model": "AMD Ryzen 7 7700",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 1100000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "socket": "AM5",
+        "cores": 8,
+        "threads": 16,
+        "frequencyGHz": 3.5,
+        "tdp": 88,
+        "generation": "Zen 4"
+      },
+      "image": null
+    },
+    {
+      "id": "cpu-4",
+      "category": "cpu",
+      "name": "Intel Core i5-12400F",
+      "brand": "Intel",
+      "model": "Intel Core i5-12400F",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 600000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "socket": "LGA1700",
+        "cores": 6,
+        "threads": 12,
+        "frequencyGHz": 3.5,
+        "tdp": 117,
+        "generation": "Alder Lake"
+      },
+      "image": null
+    },
+    {
+      "id": "cpu-5",
       "category": "cpu",
       "name": "AMD Ryzen 5 5600",
       "brand": "AMD",
-      "model": "Ryzen 5 5600",
-      "description": "Procesador de escritorio. Verificar condiciones de soporte y BIOS de la placa base.",
-      "estimatedPrice": null,
-      "priceSource": null,
-      "priceReferenceDate": null,
+      "model": "AMD Ryzen 5 5600",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 450000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
       "priceKind": "DEMO",
       "currency": "COP",
       "active": true,
-      "specs": { "socket": "AM4", "cores": 6, "threads": 12, "frequencyGHz": 3.5, "tdp": 65, "generation": "Zen 3" }
+      "specs": {
+        "socket": "AM4",
+        "cores": 6,
+        "threads": 12,
+        "frequencyGHz": 3.5,
+        "tdp": 88,
+        "generation": "Zen 3"
+      },
+      "image": null
     },
     {
-      "id": "ejemplo-gpu-rx-7600",
+      "id": "GPU-0001",
+      "category": "gpu",
+      "name": "NVIDIA GeForce RTX 4080 SUPER",
+      "brand": "NVIDIA",
+      "model": "NVIDIA GeForce RTX 4080 SUPER",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 5000000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "vramGB": 16,
+        "memoryType": "GDDR6X",
+        "watts": 320,
+        "lengthMm": 340
+      },
+      "image": null
+    },
+    {
+      "id": "gpu-1",
+      "category": "gpu",
+      "name": "NVIDIA GeForce RTX 4060",
+      "brand": "NVIDIA",
+      "model": "NVIDIA GeForce RTX 4060",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 1200000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "vramGB": 8,
+        "memoryType": "GDDR6",
+        "watts": 115,
+        "lengthMm": 240
+      },
+      "image": null
+    },
+    {
+      "id": "gpu-2",
       "category": "gpu",
       "name": "AMD Radeon RX 7600",
       "brand": "AMD",
-      "model": "Radeon RX 7600",
-      "description": "GPU de referencia. Las dimensiones y especificaciones pueden variar entre fabricantes de tarjetas.",
-      "estimatedPrice": null,
-      "priceSource": null,
-      "priceReferenceDate": null,
+      "model": "AMD Radeon RX 7600",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 1100000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
       "priceKind": "DEMO",
       "currency": "COP",
       "active": true,
-      "specs": { "vramGB": 8, "memoryType": "GDDR6", "watts": 165 }
+      "specs": {
+        "vramGB": 8,
+        "memoryType": "GDDR6",
+        "watts": 165,
+        "lengthMm": 240
+      },
+      "image": null
     },
     {
-      "id": "ejemplo-board-b550-a-pro",
+      "id": "gpu-3",
+      "category": "gpu",
+      "name": "NVIDIA GeForce RTX 4070",
+      "brand": "NVIDIA",
+      "model": "NVIDIA GeForce RTX 4070",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 2400000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "vramGB": 12,
+        "memoryType": "GDDR6",
+        "watts": 200,
+        "lengthMm": 280
+      },
+      "image": null
+    },
+    {
+      "id": "gpu-4",
+      "category": "gpu",
+      "name": "AMD Radeon RX 7800 XT",
+      "brand": "AMD",
+      "model": "AMD Radeon RX 7800 XT",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 2200000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "vramGB": 16,
+        "memoryType": "GDDR6",
+        "watts": 263,
+        "lengthMm": 300
+      },
+      "image": null
+    },
+    {
+      "id": "motherboard-1",
+      "category": "motherboard",
+      "name": "MSI PRO B650-P WIFI",
+      "brand": "MSI",
+      "model": "MSI PRO B650-P WIFI",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "image": "https://asset-us-store.msi.com/image/cache/catalog/Pd_page/Motherboard/B650PWIFI/B650PWIFI-1-1024x1024.png",
+      "estimatedPrice": 650000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "socket": "AM5",
+        "chipset": "B650",
+        "supportedGenerations": [
+          "Zen 4"
+        ],
+        "formFactor": "ATX",
+        "memoryType": "DDR5",
+        "storageInterfaces": [
+          "NVMe",
+          "SATA"
+        ]
+      }
+    },
+    {
+      "id": "motherboard-2",
+      "category": "motherboard",
+      "name": "ASUS TUF GAMING B650-PLUS",
+      "brand": "ASUS",
+      "model": "ASUS TUF GAMING B650-PLUS",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 900000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "socket": "AM5",
+        "chipset": "B650",
+        "supportedGenerations": [
+          "Zen 4"
+        ],
+        "formFactor": "ATX",
+        "memoryType": "DDR5",
+        "storageInterfaces": [
+          "NVMe",
+          "SATA"
+        ]
+      },
+      "image": null
+    },
+    {
+      "id": "motherboard-3",
+      "category": "motherboard",
+      "name": "Gigabyte B650M DS3H",
+      "brand": "Gigabyte",
+      "model": "Gigabyte B650M DS3H",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 550000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "socket": "AM5",
+        "chipset": "B650",
+        "supportedGenerations": [
+          "Zen 4"
+        ],
+        "formFactor": "Micro-ATX",
+        "memoryType": "DDR5",
+        "storageInterfaces": [
+          "NVMe",
+          "SATA"
+        ]
+      },
+      "image": null
+    },
+    {
+      "id": "motherboard-4",
+      "category": "motherboard",
+      "name": "MSI PRO B660M-A DDR4",
+      "brand": "MSI",
+      "model": "MSI PRO B660M-A DDR4",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 500000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "socket": "LGA1700",
+        "chipset": "B660",
+        "supportedGenerations": [
+          "Alder Lake"
+        ],
+        "formFactor": "Micro-ATX",
+        "memoryType": "DDR4",
+        "storageInterfaces": [
+          "NVMe",
+          "SATA"
+        ]
+      },
+      "image": null
+    },
+    {
+      "id": "motherboard-5",
       "category": "motherboard",
       "name": "MSI B550-A PRO",
       "brand": "MSI",
-      "model": "B550-A PRO",
-      "description": "Placa base AM4. Confirmar CPU compatible y versión de BIOS en el listado del fabricante.",
+      "model": "MSI B550-A PRO",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 400000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "socket": "AM4",
+        "chipset": "B550",
+        "supportedGenerations": [
+          "Zen 3"
+        ],
+        "formFactor": "ATX",
+        "memoryType": "DDR4",
+        "storageInterfaces": [
+          "NVMe",
+          "SATA"
+        ]
+      },
+      "image": null
+    },
+    {
+      "id": "psu-1",
+      "category": "psu",
+      "name": "Corsair CX550",
+      "brand": "Corsair",
+      "model": "Corsair CX550",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 220000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "watts": 550,
+        "certification": "80 PLUS Bronze"
+      },
+      "image": null
+    },
+    {
+      "id": "psu-2",
+      "category": "psu",
+      "name": "Corsair RM650",
+      "brand": "Corsair",
+      "model": "Corsair RM650",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 350000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "watts": 650,
+        "certification": "80 PLUS Gold"
+      },
+      "image": null
+    },
+    {
+      "id": "psu-3",
+      "category": "psu",
+      "name": "Corsair RM750e",
+      "brand": "Corsair",
+      "model": "Corsair RM750e",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 450000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "watts": 750,
+        "certification": "80 PLUS Gold"
+      },
+      "image": null
+    },
+    {
+      "id": "psu-4",
+      "category": "psu",
+      "name": "Corsair RM850e",
+      "brand": "Corsair",
+      "model": "Corsair RM850e",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 550000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "watts": 850,
+        "certification": "80 PLUS Gold"
+      },
+      "image": null
+    },
+    {
+      "id": "psu-5",
+      "category": "psu",
+      "name": "Seasonic Focus GX-1000",
+      "brand": "Seasonic",
+      "model": "Seasonic Focus GX-1000",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 800000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "watts": 1000,
+        "certification": "80 PLUS Gold"
+      },
+      "image": null
+    },
+    {
+      "id": "ram-1",
+      "category": "ram",
+      "name": "Kingston FURY Beast DDR5 16 GB",
+      "brand": "Kingston",
+      "model": "Kingston FURY Beast DDR5 16 GB",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 220000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "memoryType": "DDR5",
+        "capacityGB": 16,
+        "frequencyMHz": 6000,
+        "modules": 2
+      },
+      "image": null
+    },
+    {
+      "id": "ram-2",
+      "category": "ram",
+      "name": "Corsair Vengeance DDR5 32 GB",
+      "brand": "Corsair",
+      "model": "Corsair Vengeance DDR5 32 GB",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 400000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "memoryType": "DDR5",
+        "capacityGB": 32,
+        "frequencyMHz": 6000,
+        "modules": 2
+      },
+      "image": null
+    },
+    {
+      "id": "ram-3",
+      "category": "ram",
+      "name": "G.Skill Flare X5 DDR5 32 GB",
+      "brand": "G.Skill",
+      "model": "G.Skill Flare X5 DDR5 32 GB",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 450000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "memoryType": "DDR5",
+        "capacityGB": 32,
+        "frequencyMHz": 6000,
+        "modules": 2
+      },
+      "image": null
+    },
+    {
+      "id": "ram-4",
+      "category": "ram",
+      "name": "Kingston FURY Beast DDR4 16 GB",
+      "brand": "Kingston",
+      "model": "Kingston FURY Beast DDR4 16 GB",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 160000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "memoryType": "DDR4",
+        "capacityGB": 16,
+        "frequencyMHz": 3200,
+        "modules": 2
+      },
+      "image": null
+    },
+    {
+      "id": "ram-5",
+      "category": "ram",
+      "name": "Corsair Vengeance LPX DDR4 32 GB",
+      "brand": "Corsair",
+      "model": "Corsair Vengeance LPX DDR4 32 GB",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 280000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "memoryType": "DDR4",
+        "capacityGB": 32,
+        "frequencyMHz": 3200,
+        "modules": 2
+      },
+      "image": null
+    },
+    {
+      "id": "storage-1",
+      "category": "storage",
+      "name": "Kingston NV2 500 GB",
+      "brand": "Kingston",
+      "model": "Kingston NV2 500 GB",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 150000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "type": "SSD",
+        "capacityGB": 500,
+        "interface": "NVMe"
+      },
+      "image": null
+    },
+    {
+      "id": "storage-2",
+      "category": "storage",
+      "name": "Samsung 990 PRO 1 TB",
+      "brand": "Samsung",
+      "model": "Samsung 990 PRO 1 TB",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 450000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "type": "SSD",
+        "capacityGB": 1000,
+        "interface": "NVMe"
+      },
+      "image": null
+    },
+    {
+      "id": "storage-3",
+      "category": "storage",
+      "name": "Crucial P3 1 TB",
+      "brand": "Crucial",
+      "model": "Crucial P3 1 TB",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 280000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "type": "SSD",
+        "capacityGB": 1000,
+        "interface": "NVMe"
+      },
+      "image": null
+    },
+    {
+      "id": "storage-4",
+      "category": "storage",
+      "name": "Crucial MX500 1 TB",
+      "brand": "Crucial",
+      "model": "Crucial MX500 1 TB",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 300000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "type": "SSD",
+        "capacityGB": 1000,
+        "interface": "SATA"
+      },
+      "image": null
+    },
+    {
+      "id": "storage-5",
+      "category": "storage",
+      "name": "Seagate BarraCuda 2 TB",
+      "brand": "Seagate",
+      "model": "Seagate BarraCuda 2 TB",
+      "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+      "estimatedPrice": 230000,
+      "priceSource": "Valor demostrativo; no es una cotización",
+      "priceReferenceDate": "2026-11-04",
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "type": "HDD",
+        "capacityGB": 2000,
+        "interface": "SATA"
+      },
+      "image": null
+    },
+    {
+      "id": "cpu-intel-core-i5-14600k",
+      "category": "cpu",
+      "name": "Intel Core i5-14600K",
+      "brand": "Intel",
+      "model": "Core i5-14600K",
+      "image": "/assets/images/components/cpu-intel-core-i5-14600k.webp",
+      "description": "Procesador híbrido desbloqueado de gama media-alta (6 P-cores + 8 E-cores) para socket LGA1700 con gráficos Intel UHD 770 integrados.",
       "estimatedPrice": null,
       "priceSource": null,
       "priceReferenceDate": null,
       "priceKind": "DEMO",
       "currency": "COP",
       "active": true,
-      "specs": { "socket": "AM4", "chipset": "B550", "formFactor": "ATX", "memoryType": "DDR4" }
+      "specs": {
+        "socket": "LGA1700",
+        "cores": 14,
+        "threads": 20,
+        "frequencyGHz": 3.5,
+        "tdp": 125,
+        "generation": "Raptor Lake Refresh"
+      }
+    },
+    {
+      "id": "cpu-amd-ryzen-7-9800x3d",
+      "category": "cpu",
+      "name": "AMD Ryzen 7 9800X3D",
+      "brand": "AMD",
+      "model": "Ryzen 7 9800X3D",
+      "image": "/assets/images/components/cpu-amd-ryzen-7-9800x3d.webp",
+      "description": "Procesador de gama alta para gaming sobre socket AM5 equipado con 96 MB de caché L3 y gráficos integrados básicos.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "socket": "AM5",
+        "cores": 8,
+        "threads": 16,
+        "frequencyGHz": 4.7,
+        "tdp": 120,
+        "generation": "Ryzen 9000"
+      }
+    },
+    {
+      "id": "gpu-msi-rtx-4060-ventus-2x-black-8g-oc",
+      "category": "gpu",
+      "name": "MSI GeForce RTX 4060 VENTUS 2X BLACK 8G OC",
+      "brand": "MSI",
+      "model": "GeForce RTX 4060 VENTUS 2X BLACK 8G OC",
+      "image": "/assets/images/components/gpu-msi-rtx-4060-ventus-2x-black-8g-oc.webp",
+      "description": "Tarjeta gráfica compacta de gama de entrada para 1080p basada en arquitectura NVIDIA Ada Lovelace con soporte DLSS 3 y bajo consumo energético.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "vramGB": 8,
+        "memoryType": "GDDR6",
+        "lengthMm": 199
+      }
+    },
+    {
+      "id": "gpu-sapphire-pulse-rx-7600-xt-16gb",
+      "category": "gpu",
+      "name": "Sapphire PULSE AMD Radeon RX 7600 XT 16GB",
+      "brand": "Sapphire",
+      "model": "PULSE AMD Radeon RX 7600 XT 16GB",
+      "image": "/assets/images/components/gpu-sapphire-pulse-rx-7600-xt-16gb.webp",
+      "description": "Tarjeta gráfica de gama de entrada-media con arquitectura AMD RDNA 3 y 16 GB de memoria GDDR6 orientada a juegos en 1080p con texturas de alta resolución.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "vramGB": 16,
+        "memoryType": "GDDR6",
+        "lengthMm": 250
+      }
+    },
+    {
+      "id": "gpu-msi-rtx-5070-12g-ventus-2x-oc",
+      "category": "gpu",
+      "name": "MSI GeForce RTX 5070 12G VENTUS 2X OC",
+      "brand": "MSI",
+      "model": "GeForce RTX 5070 12G VENTUS 2X OC",
+      "image": "/assets/images/components/gpu-msi-rtx-5070-12g-ventus-2x-oc.webp",
+      "description": "Tarjeta gráfica de gama media-alta con arquitectura NVIDIA Blackwell, memoria GDDR7 de 12 GB y formato compacto de doble ventilador.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "vramGB": 12,
+        "memoryType": "GDDR7",
+        "lengthMm": 236
+      }
+    },
+    {
+      "id": "gpu-sapphire-pulse-rx-9070-xt-16gb",
+      "category": "gpu",
+      "name": "Sapphire PULSE AMD Radeon RX 9070 XT 16GB",
+      "brand": "Sapphire",
+      "model": "PULSE AMD Radeon RX 9070 XT 16GB",
+      "image": "/assets/images/components/gpu-sapphire-pulse-rx-9070-xt-16gb.webp",
+      "description": "Tarjeta gráfica de gama alta basada en arquitectura AMD RDNA 4 para 1440p y 4K con 16 GB GDDR6 y soporte DisplayPort 2.1a.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "vramGB": 16,
+        "memoryType": "GDDR6",
+        "lengthMm": 320
+      }
+    },
+    {
+      "id": "gpu-msi-rtx-5080-16g-ventus-3x-oc",
+      "category": "gpu",
+      "name": "MSI GeForce RTX 5080 16G VENTUS 3X OC",
+      "brand": "MSI",
+      "model": "GeForce RTX 5080 16G VENTUS 3X OC",
+      "image": "/assets/images/components/gpu-msi-rtx-5080-16g-ventus-3x-oc.webp",
+      "description": "Tarjeta gráfica de gama alta para 4K y creación avanzada con 16 GB GDDR7 sobre bus de 256 bits y disipación de triple ventilador.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "vramGB": 16,
+        "memoryType": "GDDR7",
+        "lengthMm": 303
+      }
+    },
+    {
+      "id": "mb-msi-b550m-pro-vdh-wifi",
+      "category": "motherboard",
+      "name": "MSI B550M PRO-VDH WIFI",
+      "brand": "MSI",
+      "model": "B550M PRO-VDH WIFI",
+      "image": "/assets/images/components/mb-msi-b550m-pro-vdh-wifi.webp",
+      "description": "Placa base Micro-ATX de entrada-media para procesadores AMD AM4 con soporte DDR4, dos ranuras M.2 y conectividad inalámbrica integrada.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "socket": "AM4",
+        "chipset": "AMD B550",
+        "formFactor": "Micro-ATX",
+        "memoryType": "DDR4",
+        "storageInterfaces": [
+          "NVMe",
+          "SATA"
+        ]
+      }
+    },
+    {
+      "id": "mb-asus-prime-b760m-a-d4",
+      "category": "motherboard",
+      "name": "ASUS PRIME B760M-A D4",
+      "brand": "ASUS",
+      "model": "PRIME B760M-A D4",
+      "image": "/assets/images/components/mb-asus-prime-b760m-a-d4.webp",
+      "description": "Placa base Micro-ATX para socket LGA1700 compatible con procesadores Intel Core de 12.ª, 13.ª y 14.ª generación y memoria DDR4.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "socket": "LGA1700",
+        "chipset": "Intel B760",
+        "formFactor": "Micro-ATX",
+        "memoryType": "DDR4"
+      }
+    },
+    {
+      "id": "mb-msi-b650-gaming-plus-wifi",
+      "category": "motherboard",
+      "name": "MSI B650 GAMING PLUS WIFI",
+      "brand": "MSI",
+      "model": "B650 GAMING PLUS WIFI",
+      "image": "/assets/images/components/mb-msi-b650-gaming-plus-wifi.webp",
+      "description": "Placa base ATX de gama media para plataforma AMD AM5 con soporte DDR5, dos ranuras M.2 PCIe 4.0, Wi-Fi 6E y red 2.5G.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "socket": "AM5",
+        "chipset": "AMD B650",
+        "formFactor": "ATX",
+        "memoryType": "DDR5"
+      }
+    },
+    {
+      "id": "mb-msi-mag-z790-tomahawk-max-wifi",
+      "category": "motherboard",
+      "name": "MSI MAG Z790 TOMAHAWK MAX WIFI",
+      "brand": "MSI",
+      "model": "MAG Z790 TOMAHAWK MAX WIFI",
+      "image": "/assets/images/components/mb-msi-mag-z790-tomahawk-max-wifi.webp",
+      "description": "Placa base ATX de gama alta para socket LGA1700 con soporte para overclocking, ranura PCIe 5.0 x16, cuatro ranuras M.2 y Wi-Fi 7.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "socket": "LGA1700",
+        "chipset": "Intel Z790",
+        "formFactor": "ATX",
+        "memoryType": "DDR5"
+      }
+    },
+    {
+      "id": "mb-msi-mag-x870-tomahawk-wifi",
+      "category": "motherboard",
+      "name": "MSI MAG X870 TOMAHAWK WIFI",
+      "brand": "MSI",
+      "model": "MAG X870 TOMAHAWK WIFI",
+      "image": "/assets/images/components/mb-msi-mag-x870-tomahawk-wifi.webp",
+      "description": "Placa base ATX de gama alta para socket AM5 con VRM 14+2+1 de 80 A, ranuras M.2 PCIe 5.0, USB4 40 Gbps, Wi-Fi 7 y LAN 5G.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "socket": "AM5",
+        "chipset": "AMD X870",
+        "formFactor": "ATX",
+        "memoryType": "DDR5"
+      }
+    },
+    {
+      "id": "ram-corsair-vengeance-lpx-16gb-ddr4-3200",
+      "category": "ram",
+      "name": "Corsair Vengeance LPX 16GB (2x8GB) DDR4-3200 CL16",
+      "brand": "Corsair",
+      "model": "Vengeance LPX 16GB (2x8GB) DDR4-3200",
+      "image": "/assets/images/components/ram-corsair-vengeance-lpx-16gb-ddr4-3200.webp",
+      "description": "Kit de memoria DDR4 de perfil bajo en configuración doble canal para sistemas de entrada sobre plataformas AM4 o LGA1700 D4.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "capacityGB": 16,
+        "modules": 2,
+        "memoryType": "DDR4"
+      }
+    },
+    {
+      "id": "ram-gskill-ripjaws-v-32gb-ddr4-3200",
+      "category": "ram",
+      "name": "G.Skill Ripjaws V 32GB (2x16GB) DDR4-3200 CL16",
+      "brand": "G.Skill",
+      "model": "Ripjaws V 32GB (2x16GB) DDR4-3200",
+      "image": "/assets/images/components/ram-gskill-ripjaws-v-32gb-ddr4-3200.webp",
+      "description": "Kit de 32 GB en dos módulos DDR4-3200 con disipador de aluminio para gaming exigente y multitarea en plataformas DDR4.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "capacityGB": 32,
+        "modules": 2,
+        "memoryType": "DDR4"
+      }
+    },
+    {
+      "id": "ram-corsair-vengeance-32gb-ddr5-6000-cl30",
+      "category": "ram",
+      "name": "Corsair Vengeance 32GB (2x16GB) DDR5-6000 CL30",
+      "brand": "Corsair",
+      "model": "CMK32GX5M2B6000C30",
+      "image": "/assets/images/components/ram-corsair-vengeance-32gb-ddr5-6000-cl30.webp",
+      "description": "Kit de memoria DDR5 de formato compacto y baja latencia (CL30) a 6000 MT/s con regulación de voltaje integrada para plataformas DDR5.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "capacityGB": 32,
+        "modules": 2,
+        "memoryType": "DDR5"
+      }
+    },
+    {
+      "id": "ram-kingston-fury-beast-32gb-ddr5-6000-cl30",
+      "category": "ram",
+      "name": "Kingston FURY Beast 32GB (2x16GB) DDR5-6000 CL30",
+      "brand": "Kingston",
+      "model": "KF560C30BBEK2-32",
+      "image": "/assets/images/components/ram-kingston-fury-beast-32gb-ddr5-6000-cl30.webp",
+      "description": "Kit DDR5 de 32 GB en doble canal optimizado para alto rendimiento en plataformas de generación reciente con latencia CL30.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "capacityGB": 32,
+        "modules": 2,
+        "memoryType": "DDR5"
+      }
+    },
+    {
+      "id": "ram-corsair-vengeance-64gb-ddr5-6000-cl40",
+      "category": "ram",
+      "name": "Corsair Vengeance 64GB (2x32GB) DDR5-6000 CL40",
+      "brand": "Corsair",
+      "model": "Vengeance 64GB (2x32GB) DDR5-6000",
+      "image": "/assets/images/components/ram-corsair-vengeance-64gb-ddr5-6000-cl40.webp",
+      "description": "Kit de alta capacidad de 64 GB DDR5 orientado a estaciones de trabajo, edición de video y compilación con perfiles EXPO y XMP 3.0.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "capacityGB": 64,
+        "modules": 2,
+        "memoryType": "DDR5"
+      }
+    },
+    {
+      "id": "storage-crucial-p3-plus-1tb",
+      "category": "storage",
+      "name": "Crucial P3 Plus 1TB",
+      "brand": "Crucial",
+      "model": "CT1000P3PSSD8",
+      "image": "/assets/images/components/storage-crucial-p3-plus-1tb.webp",
+      "description": "Unidad de estado sólido M.2 2280 NVMe PCIe 4.0 x4 de gama de entrada con retrocompatibilidad para ranuras PCIe 3.0.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "capacityGB": 1000,
+        "interface": "PCIe 4.0 x4 NVMe"
+      }
+    },
+    {
+      "id": "storage-kingston-nv3-1tb",
+      "category": "storage",
+      "name": "Kingston NV3 1TB",
+      "brand": "Kingston",
+      "model": "NV3 1TB",
+      "image": "/assets/images/components/storage-kingston-nv3-1tb.webp",
+      "description": "SSD M.2 2280 NVMe PCIe 4.0 sin caché DRAM (HMB) diseñado para sistemas operativos y bibliotecas de juegos con bajo consumo térmico.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "capacityGB": 1000,
+        "interface": "PCIe 4.0 x4 NVMe"
+      }
+    },
+    {
+      "id": "storage-wd-black-sn770-1tb",
+      "category": "storage",
+      "name": "WD_BLACK SN770 1TB",
+      "brand": "Western Digital",
+      "model": "WD_BLACK SN770 1TB",
+      "image": "/assets/images/components/storage-wd-black-sn770-1tb.webp",
+      "description": "Unidad SSD M.2 2280 PCIe 4.0 x4 de gama media con memoria 3D TLC NAND orientada a cargas sostenidas de gaming y productividad.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "capacityGB": 1000,
+        "interface": "PCIe 4.0 x4 NVMe"
+      }
+    },
+    {
+      "id": "storage-samsung-990-pro-2tb",
+      "category": "storage",
+      "name": "Samsung 990 PRO 2TB",
+      "brand": "Samsung",
+      "model": "MZ-V9P2T0B/AM",
+      "image": "/assets/images/components/storage-samsung-990-pro-2tb.webp",
+      "description": "SSD NVMe PCIe 4.0 x4 de alto rendimiento con memoria 3-bit TLC V-NAND, caché LPDDR4 integrada y resistencia de 1200 TBW.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "capacityGB": 2000,
+        "interface": "PCIe 4.0 x4 NVMe"
+      }
+    },
+    {
+      "id": "storage-crucial-t705-2tb",
+      "category": "storage",
+      "name": "Crucial T705 2TB",
+      "brand": "Crucial",
+      "model": "CT2000T705SSD3",
+      "image": "/assets/images/components/storage-crucial-t705-2tb.webp",
+      "description": "Unidad SSD entusiasta PCIe 5.0 x4 con velocidades secuenciales superiores a 14 GB/s. Requiere ranura M.2 Gen5 y disipador térmico adecuado.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "capacityGB": 2000,
+        "interface": "PCIe 5.0 x4 NVMe"
+      }
+    },
+    {
+      "id": "psu-corsair-cx650",
+      "category": "psu",
+      "name": "Corsair CX650",
+      "brand": "Corsair",
+      "model": "CX650",
+      "image": "/assets/images/components/psu-corsair-cx650.webp",
+      "description": "Fuente de alimentación de 650 W con certificación 80 PLUS Bronze orientada a equipos de gama de entrada y media.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "watts": 650,
+        "certification": "80 PLUS Bronze"
+      }
+    },
+    {
+      "id": "psu-msi-mag-a650bn-pcie5-iii",
+      "category": "psu",
+      "name": "MSI MAG A650BN PCIE5 III",
+      "brand": "MSI",
+      "model": "MAG A650BN PCIE5 III",
+      "image": "/assets/images/components/psu-msi-mag-a650bn-pcie5-iii.webp",
+      "description": "Fuente de poder no modular de 650 W con diseño DC-to-DC, soporte ATX 3.1, PCIe 5.1 y conector nativo 12V-2x6.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "watts": 650,
+        "certification": "80 PLUS Bronze"
+      }
+    },
+    {
+      "id": "psu-corsair-rm1000e",
+      "category": "psu",
+      "name": "Corsair RM1000e",
+      "brand": "Corsair",
+      "model": "RM1000e",
+      "image": "/assets/images/components/psu-corsair-rm1000e.webp",
+      "description": "Fuente de alimentación modular de 1000 W con certificación 80 PLUS Gold para configuraciones entusiastas y estaciones de trabajo de alto consumo.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "watts": 1000,
+        "certification": "80 PLUS Gold"
+      }
+    },
+    {
+      "id": "case-cooler-master-q300l-v3",
+      "category": "case",
+      "name": "Cooler Master Q300L V3",
+      "brand": "Cooler Master",
+      "model": "Q300L V3",
+      "image": "/assets/images/components/case-cooler-master-q300l-v3.webp",
+      "description": "Versión renovada para Micro-ATX y Mini-ITX con lateral en cristal templado y conectividad frontal USB 3.2 Gen 2x2 Tipo C.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "supportedFormFactors": [
+          "Micro-ATX",
+          "Mini-ITX"
+        ]
+      }
+    },
+    {
+      "id": "case-lian-li-lancool-216",
+      "category": "case",
+      "name": "Lian Li LANCOOL 216",
+      "brand": "Lian Li",
+      "model": "LANCOOL 216",
+      "image": "/assets/images/components/case-lian-li-lancool-216.webp",
+      "description": "Semitorre enfocada en refrigeración por aire y líquida con dos ventiladores frontales de 160 mm, uno trasero de 140 mm y soporte de radiadores de hasta 360 mm.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "maxGpuLengthMm": 392,
+        "maxCoolerHeightMm": 180.5,
+        "supportedFormFactors": [
+          "E-ATX",
+          "ATX",
+          "Micro-ATX",
+          "Mini-ITX"
+        ]
+      }
+    },
+    {
+      "id": "case-nzxt-h7-flow",
+      "category": "case",
+      "name": "NZXT H7 Flow",
+      "brand": "NZXT",
+      "model": "H7 Flow",
+      "image": "/assets/images/components/case-nzxt-h7-flow.webp",
+      "description": "Gabinete Mid Tower de gama alta con gran holgura interna de hasta 400 mm para tarjetas gráficas y soporte doble para radiadores de 360 mm.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "maxGpuLengthMm": 400,
+        "maxCoolerHeightMm": 185,
+        "supportedFormFactors": [
+          "E-ATX",
+          "ATX",
+          "Micro-ATX",
+          "Mini-ITX"
+        ]
+      }
+    },
+    {
+      "id": "cooler-thermalright-assassin-spirit-120-v2",
+      "category": "cooler",
+      "name": "Thermalright Assassin Spirit 120 V2",
+      "brand": "Thermalright",
+      "model": "Assassin Spirit 120 V2",
+      "image": "/assets/images/components/cooler-thermalright-assassin-spirit-120-v2.webp",
+      "description": "Disipador por aire de torre simple de gama económica con cuatro heatpipes de 6 mm y ventilador de 120 mm adecuado para procesadores de 65 W.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "type": "Air",
+        "sockets": [
+          "LGA1851",
+          "LGA1700",
+          "LGA1200",
+          "LGA115x",
+          "AM5",
+          "AM4"
+        ],
+        "heightMm": 154
+      }
+    },
+    {
+      "id": "cooler-noctua-nh-d15",
+      "category": "cooler",
+      "name": "Noctua NH-D15",
+      "brand": "Noctua",
+      "model": "NH-D15",
+      "image": "/assets/images/components/cooler-noctua-nh-d15.webp",
+      "description": "Disipador por aire tipo torre de gran formato y gama alta de 165 mm de altura orientado a cargas térmicas elevadas.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "type": "Air",
+        "heightMm": 165
+      }
+    },
+    {
+      "id": "cooler-arctic-liquid-freezer-iii-240",
+      "category": "cooler",
+      "name": "ARCTIC Liquid Freezer III 240",
+      "brand": "ARCTIC",
+      "model": "Liquid Freezer III 240",
+      "image": "/assets/images/components/cooler-arctic-liquid-freezer-iii-240.webp",
+      "description": "Sistema de refrigeración líquida todo en uno (AIO) de 240 mm recomendado para gabinetes con restricción de altura para torres de aire.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "type": "Liquid (AIO)"
+      }
+    },
+    {
+      "id": "cooler-arctic-liquid-freezer-iii-pro-240-argb-black",
+      "category": "cooler",
+      "name": "ARCTIC Liquid Freezer III Pro 240 A-RGB Black",
+      "brand": "ARCTIC",
+      "model": "Liquid Freezer III Pro 240 A-RGB Black ACFRE00182A",
+      "description": "Refrigeración líquida AIO de 240 mm con iluminación A-RGB. Comprueba revisión, kit de montaje y espacio de radiador en el gabinete.",
+      "estimatedPrice": null,
+      "priceSource": null,
+      "priceReferenceDate": null,
+      "priceKind": "DEMO",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "type": "Liquid (AIO)"
+      }
     },
     {
       "id": "ejemplo-ram-kf432c16bbk2-16",
@@ -59,7 +1572,12 @@
       "priceKind": "DEMO",
       "currency": "COP",
       "active": true,
-      "specs": { "memoryType": "DDR4", "capacityGB": 16, "modules": 2 }
+      "specs": {
+        "memoryType": "DDR4",
+        "capacityGB": 16,
+        "modules": 2
+      },
+      "image": null
     },
     {
       "id": "ejemplo-ssd-snv2s-1000g",
@@ -74,22 +1592,12 @@
       "priceKind": "DEMO",
       "currency": "COP",
       "active": true,
-      "specs": { "type": "SSD", "capacityGB": 1000, "interface": "NVMe" }
-    },
-    {
-      "id": "ejemplo-psu-rm750e",
-      "category": "psu",
-      "name": "CORSAIR RM750e",
-      "brand": "CORSAIR",
-      "model": "CP-9020262-NA",
-      "description": "Fuente de alimentación RM750e de 750 W; comprobar conectores y versión exacta.",
-      "estimatedPrice": null,
-      "priceSource": null,
-      "priceReferenceDate": null,
-      "priceKind": "DEMO",
-      "currency": "COP",
-      "active": true,
-      "specs": { "watts": 750, "certification": "80 PLUS Gold" }
+      "specs": {
+        "type": "SSD",
+        "capacityGB": 1000,
+        "interface": "NVMe"
+      },
+      "image": null
     },
     {
       "id": "ejemplo-case-4000d-airflow",
@@ -104,23 +1612,2408 @@
       "priceKind": "DEMO",
       "currency": "COP",
       "active": true,
-      "specs": { "supportedFormFactors": ["ATX", "Micro-ATX", "Mini-ITX"], "maxGpuLengthMm": 360, "maxCoolerHeightMm": 170 }
-    },
-    {
-      "id": "ejemplo-cooler-nh-u12s",
-      "category": "cooler",
-      "name": "Noctua NH-U12S",
-      "brand": "Noctua",
-      "model": "NH-U12S",
-      "description": "Refrigerador por aire; comprobar que la unidad incluye el kit de montaje requerido.",
-      "estimatedPrice": null,
-      "priceSource": null,
-      "priceReferenceDate": null,
-      "priceKind": "DEMO",
-      "currency": "COP",
-      "active": true,
-      "specs": { "type": "Aire", "sockets": ["AM4", "AM5", "LGA1700"], "heightMm": 158 }
+      "specs": {
+        "supportedFormFactors": [
+          "ATX",
+          "Micro-ATX",
+          "Mini-ITX"
+        ],
+        "maxGpuLengthMm": 360,
+        "maxCoolerHeightMm": 170
+      },
+      "image": null
     }
   ],
-  "builds": []
+  "builds": [],
+  "fuentes": {
+    "nota": "Referencia documental; la API usa components. Los precios son de demostración y las rutas de imagen no garantizan que exista el archivo.",
+    "aportado": {
+      "version": 1,
+      "components": [
+        {
+          "id": "cpu-amd-ryzen-5-5600",
+          "category": "cpu",
+          "name": "AMD Ryzen 5 5600",
+          "brand": "AMD",
+          "model": "Ryzen 5 5600",
+          "image": "/assets/images/components/cpu-amd-ryzen-5-5600.webp",
+          "description": "Procesador de escritorio de gama de entrada sobre socket AM4 con soporte PCIe 4.0 y memoria DDR4-3200. Requiere tarjeta gráfica dedicada y verificación de BIOS en la placa base.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "AM4",
+            "cores": 6,
+            "threads": 12,
+            "frequencyGHz": 3.5,
+            "boostGHz": 4.4,
+            "tdp": 65,
+            "generation": "Zen 3",
+            "memorySupport": "DDR4-3200",
+            "integratedGraphics": false
+          }
+        },
+        {
+          "id": "cpu-intel-core-i5-12400f",
+          "category": "cpu",
+          "name": "Intel Core i5-12400F",
+          "brand": "Intel",
+          "model": "Core i5-12400F",
+          "image": "/assets/images/components/cpu-intel-core-i5-12400f.webp",
+          "description": "Procesador de escritorio de gama de entrada para socket LGA1700 sin gráficos integrados. Compatible con memoria DDR4 y DDR5 según la placa base.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "LGA1700",
+            "cores": 6,
+            "threads": 12,
+            "frequencyGHz": 2.5,
+            "boostGHz": 4.4,
+            "tdp": 65,
+            "generation": "Alder Lake",
+            "memorySupport": "DDR4-3200 / DDR5-4800",
+            "integratedGraphics": false
+          }
+        },
+        {
+          "id": "cpu-amd-ryzen-5-7600",
+          "category": "cpu",
+          "name": "AMD Ryzen 5 7600",
+          "brand": "AMD",
+          "model": "Ryzen 5 7600",
+          "image": "/assets/images/components/cpu-amd-ryzen-5-7600.webp",
+          "description": "Procesador de gama media para plataforma AM5 con gráficos Radeon integrados, soporte PCIe 5.0 y memoria DDR5.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "AM5",
+            "cores": 6,
+            "threads": 12,
+            "frequencyGHz": 3.8,
+            "boostGHz": 5.1,
+            "tdp": 65,
+            "generation": "Zen 4",
+            "memorySupport": "DDR5-5200",
+            "integratedGraphics": true
+          }
+        },
+        {
+          "id": "cpu-intel-core-i5-14600k",
+          "category": "cpu",
+          "name": "Intel Core i5-14600K",
+          "brand": "Intel",
+          "model": "Core i5-14600K",
+          "image": "/assets/images/components/cpu-intel-core-i5-14600k.webp",
+          "description": "Procesador híbrido desbloqueado de gama media-alta (6 P-cores + 8 E-cores) para socket LGA1700 con gráficos Intel UHD 770 integrados.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "LGA1700",
+            "cores": 14,
+            "threads": 20,
+            "frequencyGHz": 3.5,
+            "boostGHz": 5.3,
+            "tdp": 125,
+            "generation": "Raptor Lake Refresh",
+            "memorySupport": "DDR4-3200 / DDR5-5600",
+            "integratedGraphics": true
+          }
+        },
+        {
+          "id": "cpu-amd-ryzen-7-9800x3d",
+          "category": "cpu",
+          "name": "AMD Ryzen 7 9800X3D",
+          "brand": "AMD",
+          "model": "Ryzen 7 9800X3D",
+          "image": "/assets/images/components/cpu-amd-ryzen-7-9800x3d.webp",
+          "description": "Procesador de gama alta para gaming sobre socket AM5 equipado con 96 MB de caché L3 y gráficos integrados básicos.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "AM5",
+            "cores": 8,
+            "threads": 16,
+            "frequencyGHz": 4.7,
+            "boostGHz": 5.2,
+            "tdp": 120,
+            "l3CacheMB": 96,
+            "generation": "Ryzen 9000",
+            "integratedGraphics": true
+          }
+        },
+        {
+          "id": "gpu-msi-rtx-4060-ventus-2x-black-8g-oc",
+          "category": "gpu",
+          "name": "MSI GeForce RTX 4060 VENTUS 2X BLACK 8G OC",
+          "brand": "MSI",
+          "model": "GeForce RTX 4060 VENTUS 2X BLACK 8G OC",
+          "image": "/assets/images/components/gpu-msi-rtx-4060-ventus-2x-black-8g-oc.webp",
+          "description": "Tarjeta gráfica compacta de gama de entrada para 1080p basada en arquitectura NVIDIA Ada Lovelace con soporte DLSS 3 y bajo consumo energético.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "chipset": "NVIDIA GeForce RTX 4060",
+            "vramGB": 8,
+            "memoryType": "GDDR6",
+            "memoryBusBit": 128,
+            "boostClockMHz": 2505,
+            "tdp": 115,
+            "recommendedPsuW": 550,
+            "powerConnectors": "1x 8-pin",
+            "lengthMm": 199,
+            "interface": "PCIe 4.0 x8"
+          }
+        },
+        {
+          "id": "gpu-sapphire-pulse-rx-7600-xt-16gb",
+          "category": "gpu",
+          "name": "Sapphire PULSE AMD Radeon RX 7600 XT 16GB",
+          "brand": "Sapphire",
+          "model": "PULSE AMD Radeon RX 7600 XT 16GB",
+          "image": "/assets/images/components/gpu-sapphire-pulse-rx-7600-xt-16gb.webp",
+          "description": "Tarjeta gráfica de gama de entrada-media con arquitectura AMD RDNA 3 y 16 GB de memoria GDDR6 orientada a juegos en 1080p con texturas de alta resolución.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "chipset": "AMD Radeon RX 7600 XT",
+            "vramGB": 16,
+            "memoryType": "GDDR6",
+            "memoryBusBit": 128,
+            "boostClockMHz": 2810,
+            "tdp": 192,
+            "recommendedPsuW": 600,
+            "powerConnectors": "2x 8-pin",
+            "lengthMm": 250,
+            "interface": "PCIe 4.0 x8"
+          }
+        },
+        {
+          "id": "gpu-msi-rtx-5070-12g-ventus-2x-oc",
+          "category": "gpu",
+          "name": "MSI GeForce RTX 5070 12G VENTUS 2X OC",
+          "brand": "MSI",
+          "model": "GeForce RTX 5070 12G VENTUS 2X OC",
+          "image": "/assets/images/components/gpu-msi-rtx-5070-12g-ventus-2x-oc.webp",
+          "description": "Tarjeta gráfica de gama media-alta con arquitectura NVIDIA Blackwell, memoria GDDR7 de 12 GB y formato compacto de doble ventilador.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "chipset": "NVIDIA GeForce RTX 5070",
+            "vramGB": 12,
+            "memoryType": "GDDR7",
+            "memoryBusBit": 192,
+            "boostClockMHz": 2542,
+            "tdp": 250,
+            "recommendedPsuW": 650,
+            "powerConnectors": "1x 16-pin (ATX 3.1)",
+            "lengthMm": 236,
+            "interface": "PCIe 5.0 x16"
+          }
+        },
+        {
+          "id": "gpu-sapphire-pulse-rx-9070-xt-16gb",
+          "category": "gpu",
+          "name": "Sapphire PULSE AMD Radeon RX 9070 XT 16GB",
+          "brand": "Sapphire",
+          "model": "PULSE AMD Radeon RX 9070 XT 16GB",
+          "image": "/assets/images/components/gpu-sapphire-pulse-rx-9070-xt-16gb.webp",
+          "description": "Tarjeta gráfica de gama alta basada en arquitectura AMD RDNA 4 para 1440p y 4K con 16 GB GDDR6 y soporte DisplayPort 2.1a.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "chipset": "AMD Radeon RX 9070 XT",
+            "vramGB": 16,
+            "memoryType": "GDDR6",
+            "memoryBusBit": 256,
+            "boostClockMHz": 2970,
+            "tdp": 304,
+            "recommendedPsuW": 750,
+            "powerConnectors": "2x 8-pin",
+            "lengthMm": 320,
+            "interface": "PCIe 5.0 x16"
+          }
+        },
+        {
+          "id": "gpu-msi-rtx-5080-16g-ventus-3x-oc",
+          "category": "gpu",
+          "name": "MSI GeForce RTX 5080 16G VENTUS 3X OC",
+          "brand": "MSI",
+          "model": "GeForce RTX 5080 16G VENTUS 3X OC",
+          "image": "/assets/images/components/gpu-msi-rtx-5080-16g-ventus-3x-oc.webp",
+          "description": "Tarjeta gráfica de gama alta para 4K y creación avanzada con 16 GB GDDR7 sobre bus de 256 bits y disipación de triple ventilador.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "chipset": "NVIDIA GeForce RTX 5080",
+            "vramGB": 16,
+            "memoryType": "GDDR7",
+            "memoryBusBit": 256,
+            "boostClockMHz": 2640,
+            "tdp": 360,
+            "recommendedPsuW": 850,
+            "powerConnectors": "1x 16-pin (ATX 3.1)",
+            "lengthMm": 303,
+            "interface": "PCIe 5.0 x16"
+          }
+        },
+        {
+          "id": "mb-msi-b550m-pro-vdh-wifi",
+          "category": "motherboard",
+          "name": "MSI B550M PRO-VDH WIFI",
+          "brand": "MSI",
+          "model": "B550M PRO-VDH WIFI",
+          "image": "/assets/images/components/mb-msi-b550m-pro-vdh-wifi.webp",
+          "description": "Placa base Micro-ATX de entrada-media para procesadores AMD AM4 con soporte DDR4, dos ranuras M.2 y conectividad inalámbrica integrada.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "AM4",
+            "chipset": "AMD B550",
+            "formFactor": "Micro-ATX",
+            "memoryType": "DDR4",
+            "memorySlots": 4,
+            "maxMemoryGB": 128,
+            "m2Slots": 2,
+            "pcieX16": "PCIe 4.0 x16",
+            "wifi": "Wi-Fi 5 (802.11ac)",
+            "lan": "1GbE"
+          }
+        },
+        {
+          "id": "mb-asus-prime-b760m-a-d4",
+          "category": "motherboard",
+          "name": "ASUS PRIME B760M-A D4",
+          "brand": "ASUS",
+          "model": "PRIME B760M-A D4",
+          "image": "/assets/images/components/mb-asus-prime-b760m-a-d4.webp",
+          "description": "Placa base Micro-ATX para socket LGA1700 compatible con procesadores Intel Core de 12.ª, 13.ª y 14.ª generación y memoria DDR4.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "LGA1700",
+            "chipset": "Intel B760",
+            "formFactor": "Micro-ATX",
+            "memoryType": "DDR4",
+            "memorySlots": 4,
+            "maxMemoryGB": 128,
+            "m2Slots": 2,
+            "pcieX16": "PCIe 4.0 x16",
+            "wifi": null,
+            "lan": "2.5GbE"
+          }
+        },
+        {
+          "id": "mb-msi-b650-gaming-plus-wifi",
+          "category": "motherboard",
+          "name": "MSI B650 GAMING PLUS WIFI",
+          "brand": "MSI",
+          "model": "B650 GAMING PLUS WIFI",
+          "image": "/assets/images/components/mb-msi-b650-gaming-plus-wifi.webp",
+          "description": "Placa base ATX de gama media para plataforma AMD AM5 con soporte DDR5, dos ranuras M.2 PCIe 4.0, Wi-Fi 6E y red 2.5G.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "AM5",
+            "chipset": "AMD B650",
+            "formFactor": "ATX",
+            "memoryType": "DDR5",
+            "memorySlots": 4,
+            "maxMemoryGB": 256,
+            "m2Slots": 2,
+            "pcieX16": "PCIe 4.0 x16",
+            "wifi": "Wi-Fi 6E",
+            "lan": "2.5GbE"
+          }
+        },
+        {
+          "id": "mb-msi-mag-z790-tomahawk-max-wifi",
+          "category": "motherboard",
+          "name": "MSI MAG Z790 TOMAHAWK MAX WIFI",
+          "brand": "MSI",
+          "model": "MAG Z790 TOMAHAWK MAX WIFI",
+          "image": "/assets/images/components/mb-msi-mag-z790-tomahawk-max-wifi.webp",
+          "description": "Placa base ATX de gama alta para socket LGA1700 con soporte para overclocking, ranura PCIe 5.0 x16, cuatro ranuras M.2 y Wi-Fi 7.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "LGA1700",
+            "chipset": "Intel Z790",
+            "formFactor": "ATX",
+            "memoryType": "DDR5",
+            "memorySlots": 4,
+            "maxMemoryGB": 256,
+            "m2Slots": 4,
+            "pcieX16": "PCIe 5.0 x16",
+            "wifi": "Wi-Fi 7",
+            "lan": "2.5GbE"
+          }
+        },
+        {
+          "id": "mb-msi-mag-x870-tomahawk-wifi",
+          "category": "motherboard",
+          "name": "MSI MAG X870 TOMAHAWK WIFI",
+          "brand": "MSI",
+          "model": "MAG X870 TOMAHAWK WIFI",
+          "image": "/assets/images/components/mb-msi-mag-x870-tomahawk-wifi.webp",
+          "description": "Placa base ATX de gama alta para socket AM5 con VRM 14+2+1 de 80 A, ranuras M.2 PCIe 5.0, USB4 40 Gbps, Wi-Fi 7 y LAN 5G.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "AM5",
+            "chipset": "AMD X870",
+            "formFactor": "ATX",
+            "memoryType": "DDR5",
+            "memorySlots": 4,
+            "maxMemoryGB": 256,
+            "m2Slots": 4,
+            "pcieX16": "PCIe 5.0 x16",
+            "wifi": "Wi-Fi 7",
+            "lan": "5GbE"
+          }
+        },
+        {
+          "id": "ram-corsair-vengeance-lpx-16gb-ddr4-3200",
+          "category": "ram",
+          "name": "Corsair Vengeance LPX 16GB (2x8GB) DDR4-3200 CL16",
+          "brand": "Corsair",
+          "model": "Vengeance LPX 16GB (2x8GB) DDR4-3200",
+          "image": "/assets/images/components/ram-corsair-vengeance-lpx-16gb-ddr4-3200.webp",
+          "description": "Kit de memoria DDR4 de perfil bajo en configuración doble canal para sistemas de entrada sobre plataformas AM4 o LGA1700 D4.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "DDR4",
+            "capacityGB": 16,
+            "modules": "2x8GB",
+            "speedMTs": 3200,
+            "casLatency": 16,
+            "profile": "XMP 2.0"
+          }
+        },
+        {
+          "id": "ram-gskill-ripjaws-v-32gb-ddr4-3200",
+          "category": "ram",
+          "name": "G.Skill Ripjaws V 32GB (2x16GB) DDR4-3200 CL16",
+          "brand": "G.Skill",
+          "model": "Ripjaws V 32GB (2x16GB) DDR4-3200",
+          "image": "/assets/images/components/ram-gskill-ripjaws-v-32gb-ddr4-3200.webp",
+          "description": "Kit de 32 GB en dos módulos DDR4-3200 con disipador de aluminio para gaming exigente y multitarea en plataformas DDR4.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "DDR4",
+            "capacityGB": 32,
+            "modules": "2x16GB",
+            "speedMTs": 3200,
+            "casLatency": 16,
+            "profile": "XMP 2.0"
+          }
+        },
+        {
+          "id": "ram-corsair-vengeance-32gb-ddr5-6000-cl30",
+          "category": "ram",
+          "name": "Corsair Vengeance 32GB (2x16GB) DDR5-6000 CL30",
+          "brand": "Corsair",
+          "model": "CMK32GX5M2B6000C30",
+          "image": "/assets/images/components/ram-corsair-vengeance-32gb-ddr5-6000-cl30.webp",
+          "description": "Kit de memoria DDR5 de formato compacto y baja latencia (CL30) a 6000 MT/s con regulación de voltaje integrada para plataformas DDR5.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "DDR5",
+            "capacityGB": 32,
+            "modules": "2x16GB",
+            "speedMTs": 6000,
+            "casLatency": 30,
+            "voltageV": 1.4,
+            "profile": "Intel XMP"
+          }
+        },
+        {
+          "id": "ram-kingston-fury-beast-32gb-ddr5-6000-cl30",
+          "category": "ram",
+          "name": "Kingston FURY Beast 32GB (2x16GB) DDR5-6000 CL30",
+          "brand": "Kingston",
+          "model": "KF560C30BBEK2-32",
+          "image": "/assets/images/components/ram-kingston-fury-beast-32gb-ddr5-6000-cl30.webp",
+          "description": "Kit DDR5 de 32 GB en doble canal optimizado para alto rendimiento en plataformas de generación reciente con latencia CL30.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "DDR5",
+            "capacityGB": 32,
+            "modules": "2x16GB",
+            "speedMTs": 6000,
+            "casLatency": 30
+          }
+        },
+        {
+          "id": "ram-corsair-vengeance-64gb-ddr5-6000-cl40",
+          "category": "ram",
+          "name": "Corsair Vengeance 64GB (2x32GB) DDR5-6000 CL40",
+          "brand": "Corsair",
+          "model": "Vengeance 64GB (2x32GB) DDR5-6000",
+          "image": "/assets/images/components/ram-corsair-vengeance-64gb-ddr5-6000-cl40.webp",
+          "description": "Kit de alta capacidad de 64 GB DDR5 orientado a estaciones de trabajo, edición de video y compilación con perfiles EXPO y XMP 3.0.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "DDR5",
+            "capacityGB": 64,
+            "modules": "2x32GB",
+            "speedMTs": 6000,
+            "casLatency": 40,
+            "profile": "AMD EXPO / Intel XMP 3.0"
+          }
+        },
+        {
+          "id": "storage-crucial-p3-plus-1tb",
+          "category": "storage",
+          "name": "Crucial P3 Plus 1TB",
+          "brand": "Crucial",
+          "model": "CT1000P3PSSD8",
+          "image": "/assets/images/components/storage-crucial-p3-plus-1tb.webp",
+          "description": "Unidad de estado sólido M.2 2280 NVMe PCIe 4.0 x4 de gama de entrada con retrocompatibilidad para ranuras PCIe 3.0.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "capacityGB": 1000,
+            "formFactor": "M.2 2280",
+            "interface": "PCIe 4.0 x4 NVMe",
+            "readMBs": 5000,
+            "writeMBs": 3600
+          }
+        },
+        {
+          "id": "storage-kingston-nv3-1tb",
+          "category": "storage",
+          "name": "Kingston NV3 1TB",
+          "brand": "Kingston",
+          "model": "NV3 1TB",
+          "image": "/assets/images/components/storage-kingston-nv3-1tb.webp",
+          "description": "SSD M.2 2280 NVMe PCIe 4.0 sin caché DRAM (HMB) diseñado para sistemas operativos y bibliotecas de juegos con bajo consumo térmico.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "capacityGB": 1000,
+            "formFactor": "M.2 2280",
+            "interface": "PCIe 4.0 x4 NVMe",
+            "readMBs": 6000,
+            "writeMBs": 5000,
+            "tbw": 320
+          }
+        },
+        {
+          "id": "storage-wd-black-sn770-1tb",
+          "category": "storage",
+          "name": "WD_BLACK SN770 1TB",
+          "brand": "Western Digital",
+          "model": "WD_BLACK SN770 1TB",
+          "image": "/assets/images/components/storage-wd-black-sn770-1tb.webp",
+          "description": "Unidad SSD M.2 2280 PCIe 4.0 x4 de gama media con memoria 3D TLC NAND orientada a cargas sostenidas de gaming y productividad.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "capacityGB": 1000,
+            "formFactor": "M.2 2280",
+            "interface": "PCIe 4.0 x4 NVMe",
+            "readMBs": 5150,
+            "writeMBs": 4900,
+            "nandType": "3D TLC"
+          }
+        },
+        {
+          "id": "storage-samsung-990-pro-2tb",
+          "category": "storage",
+          "name": "Samsung 990 PRO 2TB",
+          "brand": "Samsung",
+          "model": "MZ-V9P2T0B/AM",
+          "image": "/assets/images/components/storage-samsung-990-pro-2tb.webp",
+          "description": "SSD NVMe PCIe 4.0 x4 de alto rendimiento con memoria 3-bit TLC V-NAND, caché LPDDR4 integrada y resistencia de 1200 TBW.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "capacityGB": 2000,
+            "formFactor": "M.2 2280",
+            "interface": "PCIe 4.0 x4 NVMe",
+            "readMBs": 7450,
+            "writeMBs": 6900,
+            "nandType": "3-bit TLC V-NAND",
+            "tbw": 1200
+          }
+        },
+        {
+          "id": "storage-crucial-t705-2tb",
+          "category": "storage",
+          "name": "Crucial T705 2TB",
+          "brand": "Crucial",
+          "model": "CT2000T705SSD3",
+          "image": "/assets/images/components/storage-crucial-t705-2tb.webp",
+          "description": "Unidad SSD entusiasta PCIe 5.0 x4 con velocidades secuenciales superiores a 14 GB/s. Requiere ranura M.2 Gen5 y disipador térmico adecuado.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "capacityGB": 2000,
+            "formFactor": "M.2 2280",
+            "interface": "PCIe 5.0 x4 NVMe",
+            "readMBs": 14500,
+            "writeMBs": 12700,
+            "nandType": "TLC NAND"
+          }
+        },
+        {
+          "id": "psu-corsair-cx650",
+          "category": "psu",
+          "name": "Corsair CX650",
+          "brand": "Corsair",
+          "model": "CX650",
+          "image": "/assets/images/components/psu-corsair-cx650.webp",
+          "description": "Fuente de alimentación de 650 W con certificación 80 PLUS Bronze orientada a equipos de gama de entrada y media.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "wattage": 650,
+            "efficiency": "80 PLUS Bronze"
+          }
+        },
+        {
+          "id": "psu-msi-mag-a650bn-pcie5-iii",
+          "category": "psu",
+          "name": "MSI MAG A650BN PCIE5 III",
+          "brand": "MSI",
+          "model": "MAG A650BN PCIE5 III",
+          "image": "/assets/images/components/psu-msi-mag-a650bn-pcie5-iii.webp",
+          "description": "Fuente de poder no modular de 650 W con diseño DC-to-DC, soporte ATX 3.1, PCIe 5.1 y conector nativo 12V-2x6.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "wattage": 650,
+            "efficiency": "80 PLUS Bronze",
+            "modular": "Non-Modular",
+            "atxVersion": "ATX 3.1",
+            "pcie5Connector": "1x 12V-2x6 (300W)"
+          }
+        },
+        {
+          "id": "psu-corsair-rm750e",
+          "category": "psu",
+          "name": "Corsair RM750e",
+          "brand": "Corsair",
+          "model": "RM750e",
+          "image": "/assets/images/components/psu-corsair-rm750e.webp",
+          "description": "Fuente de alimentación totalmente modular de 750 W con certificación 80 PLUS Gold compatible con estándares ATX 3.1 y PCIe 5.1.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "wattage": 750,
+            "efficiency": "80 PLUS Gold",
+            "modular": "Full Modular",
+            "atxVersion": "ATX 3.1"
+          }
+        },
+        {
+          "id": "psu-corsair-rm850e",
+          "category": "psu",
+          "name": "Corsair RM850e",
+          "brand": "Corsair",
+          "model": "RM850e",
+          "image": "/assets/images/components/psu-corsair-rm850e.webp",
+          "description": "Fuente de alimentación totalmente modular de 850 W y certificación 80 PLUS Gold diseñada para GPUs de gama alta bajo estándar ATX 3.1.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "wattage": 850,
+            "efficiency": "80 PLUS Gold",
+            "modular": "Full Modular",
+            "atxVersion": "ATX 3.1"
+          }
+        },
+        {
+          "id": "psu-corsair-rm1000e",
+          "category": "psu",
+          "name": "Corsair RM1000e",
+          "brand": "Corsair",
+          "model": "RM1000e",
+          "image": "/assets/images/components/psu-corsair-rm1000e.webp",
+          "description": "Fuente de alimentación modular de 1000 W con certificación 80 PLUS Gold para configuraciones entusiastas y estaciones de trabajo de alto consumo.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "wattage": 1000,
+            "efficiency": "80 PLUS Gold",
+            "modular": "Modular"
+          }
+        },
+        {
+          "id": "case-cooler-master-masterbox-q300l",
+          "category": "case",
+          "name": "Cooler Master MasterBox Q300L",
+          "brand": "Cooler Master",
+          "model": "MasterBox Q300L",
+          "image": "/assets/images/components/case-cooler-master-masterbox-q300l.webp",
+          "description": "Chasis Mini Tower compacto de entrada para placas Micro-ATX y Mini-ITX con panel frontal perforado y soporte para GPUs de hasta 360 mm.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "formFactor": "Mini Tower",
+            "motherboardSupport": [
+              "Micro-ATX",
+              "Mini-ITX"
+            ],
+            "maxGpuLengthMm": 360,
+            "maxCoolerHeightMm": 159,
+            "maxPsuLengthMm": 160,
+            "maxRadiatorMm": "240mm (Front)"
+          }
+        },
+        {
+          "id": "case-cooler-master-q300l-v3",
+          "category": "case",
+          "name": "Cooler Master Q300L V3",
+          "brand": "Cooler Master",
+          "model": "Q300L V3",
+          "image": "/assets/images/components/case-cooler-master-q300l-v3.webp",
+          "description": "Versión renovada para Micro-ATX y Mini-ITX con lateral en cristal templado y conectividad frontal USB 3.2 Gen 2x2 Tipo C.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "formFactor": "Mini Tower",
+            "motherboardSupport": [
+              "Micro-ATX",
+              "Mini-ITX"
+            ],
+            "maxGpuLengthMm": null,
+            "maxCoolerHeightMm": null,
+            "sidePanel": "Tempered Glass",
+            "frontIO": "1x USB 3.2 Gen 2x2 Type-C, 2x USB 3.2 Gen 1 Type-A"
+          }
+        },
+        {
+          "id": "case-corsair-4000d-airflow",
+          "category": "case",
+          "name": "Corsair 4000D Airflow",
+          "brand": "Corsair",
+          "model": "4000D Airflow",
+          "image": "/assets/images/components/case-corsair-4000d-airflow.webp",
+          "description": "Gabinete semitorre de gama media con frontal de alto flujo de aire, dos ventiladores de 120 mm incluidos y amplio soporte para radiadores.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "formFactor": "Mid Tower",
+            "motherboardSupport": [
+              "E-ATX",
+              "ATX",
+              "Micro-ATX",
+              "Mini-ITX"
+            ],
+            "maxGpuLengthMm": 360,
+            "maxCoolerHeightMm": 170,
+            "maxPsuLengthMm": 220,
+            "maxRadiatorMm": "360mm (Front) / 280mm (Top)"
+          }
+        },
+        {
+          "id": "case-lian-li-lancool-216",
+          "category": "case",
+          "name": "Lian Li LANCOOL 216",
+          "brand": "Lian Li",
+          "model": "LANCOOL 216",
+          "image": "/assets/images/components/case-lian-li-lancool-216.webp",
+          "description": "Semitorre enfocada en refrigeración por aire y líquida con dos ventiladores frontales de 160 mm, uno trasero de 140 mm y soporte de radiadores de hasta 360 mm.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "formFactor": "Mid Tower",
+            "motherboardSupport": [
+              "E-ATX",
+              "ATX",
+              "Micro-ATX",
+              "Mini-ITX"
+            ],
+            "maxGpuLengthMm": 392,
+            "maxCoolerHeightMm": 180.5,
+            "maxPsuLengthMm": 220,
+            "maxRadiatorMm": "360mm (Front / Top)"
+          }
+        },
+        {
+          "id": "case-nzxt-h7-flow",
+          "category": "case",
+          "name": "NZXT H7 Flow",
+          "brand": "NZXT",
+          "model": "H7 Flow",
+          "image": "/assets/images/components/case-nzxt-h7-flow.webp",
+          "description": "Gabinete Mid Tower de gama alta con gran holgura interna de hasta 400 mm para tarjetas gráficas y soporte doble para radiadores de 360 mm.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "formFactor": "Mid Tower",
+            "motherboardSupport": [
+              "E-ATX",
+              "ATX",
+              "Micro-ATX",
+              "Mini-ITX"
+            ],
+            "maxGpuLengthMm": 400,
+            "maxCoolerHeightMm": 185,
+            "maxRadiatorMm": "360mm (Front / Top)"
+          }
+        },
+        {
+          "id": "cooler-thermalright-assassin-spirit-120-v2",
+          "category": "cooler",
+          "name": "Thermalright Assassin Spirit 120 V2",
+          "brand": "Thermalright",
+          "model": "Assassin Spirit 120 V2",
+          "image": "/assets/images/components/cooler-thermalright-assassin-spirit-120-v2.webp",
+          "description": "Disipador por aire de torre simple de gama económica con cuatro heatpipes de 6 mm y ventilador de 120 mm adecuado para procesadores de 65 W.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "Air",
+            "heightMm": 154,
+            "heatpipes": 4,
+            "fanSizeMm": 120,
+            "maxRpm": 1500,
+            "sockets": [
+              "LGA1851",
+              "LGA1700",
+              "LGA1200",
+              "LGA115x",
+              "AM5",
+              "AM4"
+            ]
+          }
+        },
+        {
+          "id": "cooler-deepcool-ak400",
+          "category": "cooler",
+          "name": "DeepCool AK400",
+          "brand": "DeepCool",
+          "model": "AK400",
+          "image": "/assets/images/components/cooler-deepcool-ak400.webp",
+          "description": "Disipador por aire de torre simple con cuatro tubos de calor de contacto directo y ventilador FDB de 120 mm de bajo ruido.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "Air",
+            "heightMm": 155,
+            "heatpipes": 4,
+            "fanSizeMm": 120,
+            "maxRpm": 1850,
+            "airflowCFM": 66.47,
+            "noiseDBA": 29,
+            "sockets": [
+              "LGA1851",
+              "LGA1700",
+              "LGA1200",
+              "LGA115x",
+              "AM5",
+              "AM4"
+            ]
+          }
+        },
+        {
+          "id": "cooler-thermalright-peerless-assassin-120-se",
+          "category": "cooler",
+          "name": "Thermalright Peerless Assassin 120 SE",
+          "brand": "Thermalright",
+          "model": "Peerless Assassin 120 SE",
+          "image": "/assets/images/components/cooler-thermalright-peerless-assassin-120-se.webp",
+          "description": "Disipador de doble torre con seis heatpipes de 6 mm y dos ventiladores de 120 mm con capacidad probada para procesadores de hasta ~200 W.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "Air",
+            "heightMm": 155,
+            "heatpipes": 6,
+            "fanSizeMm": 120,
+            "fansCount": 2,
+            "maxRpm": 1550,
+            "sockets": [
+              "LGA1851",
+              "LGA1700",
+              "LGA1200",
+              "LGA115x",
+              "AM5",
+              "AM4"
+            ]
+          }
+        },
+        {
+          "id": "cooler-noctua-nh-d15",
+          "category": "cooler",
+          "name": "Noctua NH-D15",
+          "brand": "Noctua",
+          "model": "NH-D15",
+          "image": "/assets/images/components/cooler-noctua-nh-d15.webp",
+          "description": "Disipador por aire tipo torre de gran formato y gama alta de 165 mm de altura orientado a cargas térmicas elevadas.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "Air",
+            "heightMm": 165
+          }
+        },
+        {
+          "id": "cooler-arctic-liquid-freezer-iii-240",
+          "category": "cooler",
+          "name": "ARCTIC Liquid Freezer III 240",
+          "brand": "ARCTIC",
+          "model": "Liquid Freezer III 240",
+          "image": "/assets/images/components/cooler-arctic-liquid-freezer-iii-240.webp",
+          "description": "Sistema de refrigeración líquida todo en uno (AIO) de 240 mm recomendado para gabinetes con restricción de altura para torres de aire.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "Liquid (AIO)",
+            "radiatorSizeMm": 240
+          }
+        }
+      ],
+      "builds": []
+    },
+    "provisional": {
+      "version": 1,
+      "components": [
+        {
+          "id": "case-1",
+          "category": "case",
+          "name": "Corsair 4000D Airflow",
+          "brand": "Corsair",
+          "model": "Corsair 4000D Airflow",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 350000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "supportedFormFactors": [
+              "ATX",
+              "Micro-ATX",
+              "Mini-ITX"
+            ],
+            "maxGpuLengthMm": 360,
+            "maxCoolerHeightMm": 170
+          },
+          "image": null
+        },
+        {
+          "id": "case-2",
+          "category": "case",
+          "name": "NZXT H5 Flow",
+          "brand": "NZXT",
+          "model": "NZXT H5 Flow",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 400000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "supportedFormFactors": [
+              "ATX",
+              "Micro-ATX",
+              "Mini-ITX"
+            ],
+            "maxGpuLengthMm": 360,
+            "maxCoolerHeightMm": 170
+          },
+          "image": null
+        },
+        {
+          "id": "case-3",
+          "category": "case",
+          "name": "Fractal Pop Air",
+          "brand": "Fractal",
+          "model": "Fractal Pop Air",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 380000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "supportedFormFactors": [
+              "ATX",
+              "Micro-ATX",
+              "Mini-ITX"
+            ],
+            "maxGpuLengthMm": 360,
+            "maxCoolerHeightMm": 170
+          },
+          "image": null
+        },
+        {
+          "id": "case-4",
+          "category": "case",
+          "name": "Cooler Master MasterBox Q300L",
+          "brand": "Cooler",
+          "model": "Cooler Master MasterBox Q300L",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 200000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "supportedFormFactors": [
+              "Micro-ATX",
+              "Mini-ITX"
+            ],
+            "maxGpuLengthMm": 360,
+            "maxCoolerHeightMm": 159
+          },
+          "image": null
+        },
+        {
+          "id": "case-5",
+          "category": "case",
+          "name": "Corsair 5000D Airflow",
+          "brand": "Corsair",
+          "model": "Corsair 5000D Airflow",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 650000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "supportedFormFactors": [
+              "ATX",
+              "Micro-ATX",
+              "Mini-ITX"
+            ],
+            "maxGpuLengthMm": 360,
+            "maxCoolerHeightMm": 170
+          },
+          "image": null
+        },
+        {
+          "id": "cooler-1",
+          "category": "cooler",
+          "name": "DeepCool AK400",
+          "brand": "DeepCool",
+          "model": "DeepCool AK400",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 120000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "Aire",
+            "sockets": [
+              "AM4",
+              "AM5",
+              "LGA1700"
+            ],
+            "heightMm": 155
+          },
+          "image": null
+        },
+        {
+          "id": "cooler-2",
+          "category": "cooler",
+          "name": "Thermalright Peerless Assassin 120 SE",
+          "brand": "Thermalright",
+          "model": "Thermalright Peerless Assassin 120 SE",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 180000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "Aire",
+            "sockets": [
+              "AM4",
+              "AM5",
+              "LGA1700"
+            ],
+            "heightMm": 155
+          },
+          "image": null
+        },
+        {
+          "id": "cooler-3",
+          "category": "cooler",
+          "name": "Noctua NH-U12S",
+          "brand": "Noctua",
+          "model": "Noctua NH-U12S",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 350000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "Aire",
+            "sockets": [
+              "AM4",
+              "AM5",
+              "LGA1700"
+            ],
+            "heightMm": 158
+          },
+          "image": null
+        },
+        {
+          "id": "cooler-4",
+          "category": "cooler",
+          "name": "be quiet! Pure Rock 2",
+          "brand": "be",
+          "model": "be quiet! Pure Rock 2",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 200000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "Aire",
+            "sockets": [
+              "AM4",
+              "AM5",
+              "LGA1700"
+            ],
+            "heightMm": 155
+          },
+          "image": null
+        },
+        {
+          "id": "cooler-5",
+          "category": "cooler",
+          "name": "Cooler Master Hyper 212 Black",
+          "brand": "Cooler",
+          "model": "Cooler Master Hyper 212 Black",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 160000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "Aire",
+            "sockets": [
+              "AM4",
+              "AM5",
+              "LGA1700"
+            ],
+            "heightMm": 159
+          },
+          "image": null
+        },
+        {
+          "id": "CPU-0042",
+          "category": "cpu",
+          "name": "AMD Ryzen 7 7800X3D",
+          "brand": "AMD",
+          "model": "AMD Ryzen 7 7800X3D",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 1800000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "AM5",
+            "cores": 8,
+            "threads": 16,
+            "frequencyGHz": 3.5,
+            "tdp": 120,
+            "generation": "Zen 4"
+          },
+          "image": null
+        },
+        {
+          "id": "cpu-1",
+          "category": "cpu",
+          "name": "AMD Ryzen 5 7600",
+          "brand": "AMD",
+          "model": "AMD Ryzen 5 7600",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 800000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "AM5",
+            "cores": 6,
+            "threads": 12,
+            "frequencyGHz": 3.5,
+            "tdp": 88,
+            "generation": "Zen 4"
+          },
+          "image": null
+        },
+        {
+          "id": "cpu-2",
+          "category": "cpu",
+          "name": "AMD Ryzen 7 7700",
+          "brand": "AMD",
+          "model": "AMD Ryzen 7 7700",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 1100000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "AM5",
+            "cores": 8,
+            "threads": 16,
+            "frequencyGHz": 3.5,
+            "tdp": 88,
+            "generation": "Zen 4"
+          },
+          "image": null
+        },
+        {
+          "id": "cpu-4",
+          "category": "cpu",
+          "name": "Intel Core i5-12400F",
+          "brand": "Intel",
+          "model": "Intel Core i5-12400F",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 600000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "LGA1700",
+            "cores": 6,
+            "threads": 12,
+            "frequencyGHz": 3.5,
+            "tdp": 117,
+            "generation": "Alder Lake"
+          },
+          "image": null
+        },
+        {
+          "id": "cpu-5",
+          "category": "cpu",
+          "name": "AMD Ryzen 5 5600",
+          "brand": "AMD",
+          "model": "AMD Ryzen 5 5600",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 450000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "AM4",
+            "cores": 6,
+            "threads": 12,
+            "frequencyGHz": 3.5,
+            "tdp": 88,
+            "generation": "Zen 3"
+          },
+          "image": null
+        },
+        {
+          "id": "GPU-0001",
+          "category": "gpu",
+          "name": "NVIDIA GeForce RTX 4080 SUPER",
+          "brand": "NVIDIA",
+          "model": "NVIDIA GeForce RTX 4080 SUPER",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 5000000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "vramGB": 16,
+            "memoryType": "GDDR6X",
+            "watts": 320,
+            "lengthMm": 340
+          },
+          "image": null
+        },
+        {
+          "id": "gpu-1",
+          "category": "gpu",
+          "name": "NVIDIA GeForce RTX 4060",
+          "brand": "NVIDIA",
+          "model": "NVIDIA GeForce RTX 4060",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 1200000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "vramGB": 8,
+            "memoryType": "GDDR6",
+            "watts": 115,
+            "lengthMm": 240
+          },
+          "image": null
+        },
+        {
+          "id": "gpu-2",
+          "category": "gpu",
+          "name": "AMD Radeon RX 7600",
+          "brand": "AMD",
+          "model": "AMD Radeon RX 7600",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 1100000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "vramGB": 8,
+            "memoryType": "GDDR6",
+            "watts": 165,
+            "lengthMm": 240
+          },
+          "image": null
+        },
+        {
+          "id": "gpu-3",
+          "category": "gpu",
+          "name": "NVIDIA GeForce RTX 4070",
+          "brand": "NVIDIA",
+          "model": "NVIDIA GeForce RTX 4070",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 2400000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "vramGB": 12,
+            "memoryType": "GDDR6",
+            "watts": 200,
+            "lengthMm": 280
+          },
+          "image": null
+        },
+        {
+          "id": "gpu-4",
+          "category": "gpu",
+          "name": "AMD Radeon RX 7800 XT",
+          "brand": "AMD",
+          "model": "AMD Radeon RX 7800 XT",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 2200000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "vramGB": 16,
+            "memoryType": "GDDR6",
+            "watts": 263,
+            "lengthMm": 300
+          },
+          "image": null
+        },
+        {
+          "id": "motherboard-1",
+          "category": "motherboard",
+          "name": "MSI PRO B650-P WIFI",
+          "brand": "MSI",
+          "model": "MSI PRO B650-P WIFI",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "image": "https://asset-us-store.msi.com/image/cache/catalog/Pd_page/Motherboard/B650PWIFI/B650PWIFI-1-1024x1024.png",
+          "estimatedPrice": 650000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "AM5",
+            "chipset": "B650",
+            "supportedGenerations": [
+              "Zen 4"
+            ],
+            "formFactor": "ATX",
+            "memoryType": "DDR5",
+            "storageInterfaces": [
+              "NVMe",
+              "SATA"
+            ]
+          }
+        },
+        {
+          "id": "motherboard-2",
+          "category": "motherboard",
+          "name": "ASUS TUF GAMING B650-PLUS",
+          "brand": "ASUS",
+          "model": "ASUS TUF GAMING B650-PLUS",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 900000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "AM5",
+            "chipset": "B650",
+            "supportedGenerations": [
+              "Zen 4"
+            ],
+            "formFactor": "ATX",
+            "memoryType": "DDR5",
+            "storageInterfaces": [
+              "NVMe",
+              "SATA"
+            ]
+          },
+          "image": null
+        },
+        {
+          "id": "motherboard-3",
+          "category": "motherboard",
+          "name": "Gigabyte B650M DS3H",
+          "brand": "Gigabyte",
+          "model": "Gigabyte B650M DS3H",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 550000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "AM5",
+            "chipset": "B650",
+            "supportedGenerations": [
+              "Zen 4"
+            ],
+            "formFactor": "Micro-ATX",
+            "memoryType": "DDR5",
+            "storageInterfaces": [
+              "NVMe",
+              "SATA"
+            ]
+          },
+          "image": null
+        },
+        {
+          "id": "motherboard-4",
+          "category": "motherboard",
+          "name": "MSI PRO B660M-A DDR4",
+          "brand": "MSI",
+          "model": "MSI PRO B660M-A DDR4",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 500000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "LGA1700",
+            "chipset": "B660",
+            "supportedGenerations": [
+              "Alder Lake"
+            ],
+            "formFactor": "Micro-ATX",
+            "memoryType": "DDR4",
+            "storageInterfaces": [
+              "NVMe",
+              "SATA"
+            ]
+          },
+          "image": null
+        },
+        {
+          "id": "motherboard-5",
+          "category": "motherboard",
+          "name": "MSI B550-A PRO",
+          "brand": "MSI",
+          "model": "MSI B550-A PRO",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 400000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "AM4",
+            "chipset": "B550",
+            "supportedGenerations": [
+              "Zen 3"
+            ],
+            "formFactor": "ATX",
+            "memoryType": "DDR4",
+            "storageInterfaces": [
+              "NVMe",
+              "SATA"
+            ]
+          },
+          "image": null
+        },
+        {
+          "id": "psu-1",
+          "category": "psu",
+          "name": "Corsair CX550",
+          "brand": "Corsair",
+          "model": "Corsair CX550",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 220000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "watts": 550,
+            "certification": "80 PLUS Bronze"
+          },
+          "image": null
+        },
+        {
+          "id": "psu-2",
+          "category": "psu",
+          "name": "Corsair RM650",
+          "brand": "Corsair",
+          "model": "Corsair RM650",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 350000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "watts": 650,
+            "certification": "80 PLUS Gold"
+          },
+          "image": null
+        },
+        {
+          "id": "psu-3",
+          "category": "psu",
+          "name": "Corsair RM750e",
+          "brand": "Corsair",
+          "model": "Corsair RM750e",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 450000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "watts": 750,
+            "certification": "80 PLUS Gold"
+          },
+          "image": null
+        },
+        {
+          "id": "psu-4",
+          "category": "psu",
+          "name": "Corsair RM850e",
+          "brand": "Corsair",
+          "model": "Corsair RM850e",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 550000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "watts": 850,
+            "certification": "80 PLUS Gold"
+          },
+          "image": null
+        },
+        {
+          "id": "psu-5",
+          "category": "psu",
+          "name": "Seasonic Focus GX-1000",
+          "brand": "Seasonic",
+          "model": "Seasonic Focus GX-1000",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 800000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "watts": 1000,
+            "certification": "80 PLUS Gold"
+          },
+          "image": null
+        },
+        {
+          "id": "ram-1",
+          "category": "ram",
+          "name": "Kingston FURY Beast DDR5 16 GB",
+          "brand": "Kingston",
+          "model": "Kingston FURY Beast DDR5 16 GB",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 220000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "memoryType": "DDR5",
+            "capacityGB": 16,
+            "frequencyMHz": 6000,
+            "modules": 2
+          },
+          "image": null
+        },
+        {
+          "id": "ram-2",
+          "category": "ram",
+          "name": "Corsair Vengeance DDR5 32 GB",
+          "brand": "Corsair",
+          "model": "Corsair Vengeance DDR5 32 GB",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 400000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "memoryType": "DDR5",
+            "capacityGB": 32,
+            "frequencyMHz": 6000,
+            "modules": 2
+          },
+          "image": null
+        },
+        {
+          "id": "ram-3",
+          "category": "ram",
+          "name": "G.Skill Flare X5 DDR5 32 GB",
+          "brand": "G.Skill",
+          "model": "G.Skill Flare X5 DDR5 32 GB",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 450000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "memoryType": "DDR5",
+            "capacityGB": 32,
+            "frequencyMHz": 6000,
+            "modules": 2
+          },
+          "image": null
+        },
+        {
+          "id": "ram-4",
+          "category": "ram",
+          "name": "Kingston FURY Beast DDR4 16 GB",
+          "brand": "Kingston",
+          "model": "Kingston FURY Beast DDR4 16 GB",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 160000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "memoryType": "DDR4",
+            "capacityGB": 16,
+            "frequencyMHz": 3200,
+            "modules": 2
+          },
+          "image": null
+        },
+        {
+          "id": "ram-5",
+          "category": "ram",
+          "name": "Corsair Vengeance LPX DDR4 32 GB",
+          "brand": "Corsair",
+          "model": "Corsair Vengeance LPX DDR4 32 GB",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 280000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "memoryType": "DDR4",
+            "capacityGB": 32,
+            "frequencyMHz": 3200,
+            "modules": 2
+          },
+          "image": null
+        },
+        {
+          "id": "storage-1",
+          "category": "storage",
+          "name": "Kingston NV2 500 GB",
+          "brand": "Kingston",
+          "model": "Kingston NV2 500 GB",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 150000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "SSD",
+            "capacityGB": 500,
+            "interface": "NVMe"
+          },
+          "image": null
+        },
+        {
+          "id": "storage-2",
+          "category": "storage",
+          "name": "Samsung 990 PRO 1 TB",
+          "brand": "Samsung",
+          "model": "Samsung 990 PRO 1 TB",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 450000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "SSD",
+            "capacityGB": 1000,
+            "interface": "NVMe"
+          },
+          "image": null
+        },
+        {
+          "id": "storage-3",
+          "category": "storage",
+          "name": "Crucial P3 1 TB",
+          "brand": "Crucial",
+          "model": "Crucial P3 1 TB",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 280000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "SSD",
+            "capacityGB": 1000,
+            "interface": "NVMe"
+          },
+          "image": null
+        },
+        {
+          "id": "storage-4",
+          "category": "storage",
+          "name": "Crucial MX500 1 TB",
+          "brand": "Crucial",
+          "model": "Crucial MX500 1 TB",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 300000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "SSD",
+            "capacityGB": 1000,
+            "interface": "SATA"
+          },
+          "image": null
+        },
+        {
+          "id": "storage-5",
+          "category": "storage",
+          "name": "Seagate BarraCuda 2 TB",
+          "brand": "Seagate",
+          "model": "Seagate BarraCuda 2 TB",
+          "description": "Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.",
+          "estimatedPrice": 230000,
+          "priceSource": "Valor demostrativo; no es una cotización",
+          "priceReferenceDate": "2026-11-04",
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "HDD",
+            "capacityGB": 2000,
+            "interface": "SATA"
+          },
+          "image": null
+        }
+      ],
+      "builds": []
+    },
+    "muestra_verificada_original": {
+      "version": 1,
+      "components": [
+        {
+          "id": "ejemplo-cpu-ryzen-5600",
+          "category": "cpu",
+          "name": "AMD Ryzen 5 5600",
+          "brand": "AMD",
+          "model": "Ryzen 5 5600",
+          "description": "Procesador de escritorio. Verificar condiciones de soporte y BIOS de la placa base.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "AM4",
+            "cores": 6,
+            "threads": 12,
+            "frequencyGHz": 3.5,
+            "tdp": 65,
+            "generation": "Zen 3"
+          }
+        },
+        {
+          "id": "ejemplo-gpu-rx-7600",
+          "category": "gpu",
+          "name": "AMD Radeon RX 7600",
+          "brand": "AMD",
+          "model": "Radeon RX 7600",
+          "description": "GPU de referencia. Las dimensiones y especificaciones pueden variar entre fabricantes de tarjetas.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "vramGB": 8,
+            "memoryType": "GDDR6",
+            "watts": 165
+          }
+        },
+        {
+          "id": "ejemplo-board-b550-a-pro",
+          "category": "motherboard",
+          "name": "MSI B550-A PRO",
+          "brand": "MSI",
+          "model": "B550-A PRO",
+          "description": "Placa base AM4. Confirmar CPU compatible y versión de BIOS en el listado del fabricante.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "socket": "AM4",
+            "chipset": "B550",
+            "formFactor": "ATX",
+            "memoryType": "DDR4"
+          }
+        },
+        {
+          "id": "ejemplo-ram-kf432c16bbk2-16",
+          "category": "ram",
+          "name": "Kingston FURY Beast DDR4 16 GB kit",
+          "brand": "Kingston",
+          "model": "KF432C16BBK2/16",
+          "description": "Kit de dos módulos DDR4 de 8 GB cada uno; el fabricante indica DDR4-3200.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "memoryType": "DDR4",
+            "capacityGB": 16,
+            "modules": 2
+          }
+        },
+        {
+          "id": "ejemplo-ssd-snv2s-1000g",
+          "category": "storage",
+          "name": "Kingston NV2 1 TB",
+          "brand": "Kingston",
+          "model": "SNV2S/1000G",
+          "description": "Unidad SSD M.2 2280 PCIe 4.0 NVMe de 1 TB.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "SSD",
+            "capacityGB": 1000,
+            "interface": "NVMe"
+          }
+        },
+        {
+          "id": "ejemplo-psu-rm750e",
+          "category": "psu",
+          "name": "CORSAIR RM750e",
+          "brand": "CORSAIR",
+          "model": "CP-9020262-NA",
+          "description": "Fuente de alimentación RM750e de 750 W; comprobar conectores y versión exacta.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "watts": 750,
+            "certification": "80 PLUS Gold"
+          }
+        },
+        {
+          "id": "ejemplo-case-4000d-airflow",
+          "category": "case",
+          "name": "CORSAIR 4000D AIRFLOW negro",
+          "brand": "CORSAIR",
+          "model": "CC-9011200-WW",
+          "description": "Gabinete semitorre; comprobar espacio disponible con ventiladores y radiadores instalados.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "supportedFormFactors": [
+              "ATX",
+              "Micro-ATX",
+              "Mini-ITX"
+            ],
+            "maxGpuLengthMm": 360,
+            "maxCoolerHeightMm": 170
+          }
+        },
+        {
+          "id": "ejemplo-cooler-nh-u12s",
+          "category": "cooler",
+          "name": "Noctua NH-U12S",
+          "brand": "Noctua",
+          "model": "NH-U12S",
+          "description": "Refrigerador por aire; comprobar que la unidad incluye el kit de montaje requerido.",
+          "estimatedPrice": null,
+          "priceSource": null,
+          "priceReferenceDate": null,
+          "priceKind": "DEMO",
+          "currency": "COP",
+          "active": true,
+          "specs": {
+            "type": "Aire",
+            "sockets": [
+              "AM4",
+              "AM5",
+              "LGA1700"
+            ],
+            "heightMm": 158
+          }
+        }
+      ],
+      "builds": []
+    },
+    "coincidencias": [
+      {
+        "id": "cpu-amd-ryzen-5-5600",
+        "conservado": "cpu-5",
+        "motivo": "mismo nombre y categoría"
+      },
+      {
+        "id": "cpu-intel-core-i5-12400f",
+        "conservado": "cpu-4",
+        "motivo": "mismo nombre y categoría"
+      },
+      {
+        "id": "cpu-amd-ryzen-5-7600",
+        "conservado": "cpu-1",
+        "motivo": "mismo nombre y categoría"
+      },
+      {
+        "id": "psu-corsair-rm750e",
+        "conservado": "psu-3",
+        "motivo": "mismo nombre y categoría"
+      },
+      {
+        "id": "psu-corsair-rm850e",
+        "conservado": "psu-4",
+        "motivo": "mismo nombre y categoría"
+      },
+      {
+        "id": "case-cooler-master-masterbox-q300l",
+        "conservado": "case-4",
+        "motivo": "mismo nombre y categoría"
+      },
+      {
+        "id": "case-corsair-4000d-airflow",
+        "conservado": "case-1",
+        "motivo": "mismo nombre y categoría"
+      },
+      {
+        "id": "cooler-deepcool-ak400",
+        "conservado": "cooler-1",
+        "motivo": "mismo nombre y categoría"
+      },
+      {
+        "id": "cooler-thermalright-peerless-assassin-120-se",
+        "conservado": "cooler-2",
+        "motivo": "mismo nombre y categoría"
+      },
+      {
+        "id": "ejemplo-cpu-ryzen-5600",
+        "conservado": "cpu-5",
+        "motivo": "mismo nombre y categoría"
+      },
+      {
+        "id": "ejemplo-gpu-rx-7600",
+        "conservado": "gpu-2",
+        "motivo": "mismo nombre y categoría"
+      },
+      {
+        "id": "ejemplo-board-b550-a-pro",
+        "conservado": "motherboard-5",
+        "motivo": "mismo nombre y categoría"
+      },
+      {
+        "id": "ejemplo-psu-rm750e",
+        "conservado": "psu-3",
+        "motivo": "mismo nombre y categoría"
+      },
+      {
+        "id": "ejemplo-cooler-nh-u12s",
+        "conservado": "cooler-3",
+        "motivo": "mismo nombre y categoría"
+      }
+    ],
+    "fichasInvestigadas20261125": {
+      "alcance": "Referencia documental de fabricante; no es fuente activa de la API ni del motor. Las asociaciones con SKU candidato requieren confirmación.",
+      "fechaRevision": "2026-11-25",
+      "informacionAportada": "docs/seguimiento/informacion-aportada-hardware-2026-11-25.txt",
+      "fichas": [
+        {
+          "id": "cpu-1",
+          "nombre": "AMD Ryzen 5 7600",
+          "sku": null,
+          "fuenteOficial": "https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7600.html",
+          "datos": {
+            "tdpPredeterminadoW": 65,
+            "frecuenciaBaseGHz": 3.8,
+            "socket": "AM5",
+            "graficosIntegrados": true
+          },
+          "observaciones": "Los 88 W conservados en specs.tdp son provisionales y no corresponden al TDP oficial; no modificarlos sin separar el dato de potencia para la fórmula."
+        },
+        {
+          "id": "cpu-5",
+          "nombre": "AMD Ryzen 5 5600",
+          "sku": null,
+          "fuenteOficial": "https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600.html",
+          "datos": {
+            "tdpPredeterminadoW": 65,
+            "frecuenciaBaseGHz": 3.5,
+            "socket": "AM4"
+          },
+          "observaciones": "Los 88 W conservados en specs.tdp son provisionales; separar TDP y potencia para la fórmula."
+        },
+        {
+          "id": "motherboard-1",
+          "nombre": "MSI PRO B650-P WIFI",
+          "sku": null,
+          "fuenteOficial": "https://www.msi.com/Motherboard/PRO-B650-P-WIFI/Specification",
+          "datos": {
+            "socket": "AM5",
+            "tipoMemoria": "DDR5",
+            "ranurasMemoria": 4,
+            "capacidadMaximaGB": 256
+          },
+          "observaciones": "Capacidad y soporte dependen de modelo, revisión y CPU; confirmar BIOS por procesador."
+        },
+        {
+          "id": "mb-msi-b550m-pro-vdh-wifi",
+          "nombre": "MSI B550M PRO-VDH WIFI",
+          "sku": null,
+          "fuenteOficial": "https://www.msi.com/Motherboard/B550M-PRO-VDH-WIFI/Specification",
+          "datos": {
+            "socket": "AM4",
+            "tipoMemoria": "DDR4",
+            "ranurasMemoria": 4,
+            "capacidadMaximaGB": 128,
+            "puertosSata": 4,
+            "ranurasM2": 2
+          },
+          "observaciones": "Ranura, protocolo y velocidad dependen de CPU y configuración; no presupone BIOS compatible."
+        },
+        {
+          "id": "ram-corsair-vengeance-lpx-16gb-ddr4-3200",
+          "nombre": "Corsair Vengeance LPX DDR4 16GB 2x8 3200 CL16",
+          "sku": "CMK16GX4M2E3200C16",
+          "fuenteOficial": "https://www.corsair.com/us/en/p/memory/cmk16gx4m2e3200c16/vengeancea-lpx-16gb-2-x-8gb-ddr4-dram-3200mhz-c16-memory-kit-black-cmk16gx4m2e3200c16",
+          "datos": {
+            "tipo": "DDR4",
+            "capacidadGB": 16,
+            "modulos": 2,
+            "velocidadPerfilMTs": 3200,
+            "latenciaCL": 16
+          },
+          "observaciones": "Ficha candidata: registro original no especifica SKU; confirmar variante. La velocidad es del perfil, no garantía de funcionamiento en toda placa."
+        },
+        {
+          "id": "ram-corsair-vengeance-32gb-ddr5-6000-cl30",
+          "nombre": "Corsair Vengeance DDR5 32GB 2x16 6000 CL30",
+          "sku": "CMK32GX5M2B6000Z30",
+          "fuenteOficial": "https://www.corsair.com/ww/en/p/memory/cmk32gx5m2b6000z30/vengeance-32gb-2x16gb-ddr5-dram-6000mt-s-cl30-amd-expo-memory-black-cmk32gx5m2b6000z30",
+          "datos": {
+            "tipo": "DDR5",
+            "capacidadGB": 32,
+            "modulos": 2,
+            "velocidadPerfilMTs": 6000,
+            "latenciaCL": 30
+          },
+          "observaciones": "Ficha candidata: el registro no tiene SKU y hay variantes CL30. La oferta CL36 no es esta ficha."
+        },
+        {
+          "id": "gpu-msi-rtx-4060-ventus-2x-black-8g-oc",
+          "nombre": "MSI RTX 4060 VENTUS 2X BLACK 8G OC",
+          "sku": null,
+          "fuenteOficial": "https://www.msi.com/Graphics-Card/GeForce-RTX-4060-VENTUS-2X-BLACK-8G-OC/Specification",
+          "datos": {
+            "consumoPublicadoW": [
+              115,
+              120
+            ],
+            "fuenteRecomendadaW": 550,
+            "conectores": "1 x 8 pines",
+            "longitudMm": 199
+          },
+          "observaciones": "MSI indica 115 o 120 W; confirmar revisión. El mínimo de fuente no se comprueba aún."
+        },
+        {
+          "id": "gpu-sapphire-pulse-rx-7600-xt-16gb",
+          "nombre": "Sapphire PULSE Radeon RX 7600 XT 16GB",
+          "sku": "11339-04-20G",
+          "fuenteOficial": "https://www.sapphiretech.com/en/consumer/pulse-radeon-rx-7600-xt-16g-gddr6",
+          "datos": {
+            "potenciaTarjetaW": 192,
+            "fuenteMinimaW": 600,
+            "conectores": "2 x 8 pines",
+            "longitudMm": 250
+          },
+          "observaciones": "Ficha candidata: confirmar SKU del registro. La fórmula actual no comprueba mínimo ni conectores."
+        },
+        {
+          "id": "storage-2",
+          "nombre": "Samsung 990 PRO 1 TB",
+          "sku": "MZ-V9P1T0BW",
+          "fuenteOficial": "https://www.samsung.com/sec/support/model/MZ-V9P1T0BW/",
+          "datos": {
+            "capacidadGB": 1000,
+            "formato": "M.2 2280",
+            "interfaz": "PCIe 4.0 x4",
+            "protocolo": "NVMe 2.0"
+          },
+          "observaciones": "Ficha candidata sin disipador; el registro original no especifica SKU."
+        },
+        {
+          "id": "storage-4",
+          "nombre": "Crucial MX500 1 TB",
+          "sku": "CT1000MX500SSD1",
+          "fuenteOficial": "https://www.crucial.com/content/dam/crucial/ssd-products/mx500/flyer/crucial-mx500-ssd-productflyer-letter-en.pdf",
+          "datos": {},
+          "observaciones": "Fuente oficial no accesible en esta revisión; el registro original no identifica formato ni SKU. Conservar datos del usuario como no verificados."
+        },
+        {
+          "id": "psu-3",
+          "nombre": "Corsair RM750e",
+          "sku": "CP-9020248-WW",
+          "fuenteOficial": "https://www.corsair.com/lm/es/p/psu/cp-9020248-ww/rme-series-rm750e-fully-modular-low-noise-atx-power-supply-cp-9020248-ww",
+          "datos": {
+            "potenciaW": 750,
+            "versionATX12V": "2.53"
+          },
+          "observaciones": "Ficha candidata; el registro no identifica revisión. No equiparar con ofertas ATX 3.1."
+        },
+        {
+          "id": "psu-msi-mag-a650bn-pcie5-iii",
+          "nombre": "MSI MAG A650BN PCIE5 III",
+          "sku": null,
+          "fuenteOficial": "https://www.msi.com/Power-Supply/MAG-A650BN-PCIE5-III/Specification",
+          "datos": {
+            "potenciaW": 650,
+            "conectoresPCIe6Mas2": 2,
+            "conectorPCIe16Pines": 1,
+            "limiteConector16PinesW": 300
+          },
+          "observaciones": "El motor no comprueba conectores; verificar cables reales de la unidad."
+        },
+        {
+          "id": "case-1",
+          "nombre": "Corsair 4000D Airflow",
+          "sku": "CC-9011200-WW",
+          "fuenteOficial": "https://www.corsair.com/us/en/p/pc-cases/cc-9011200-ww/4000d-airflow-tempered-glass-mid-tower-atx-case-black-cc-9011200-ww",
+          "datos": {
+            "largoMaxGpuMm": 360,
+            "alturaMaxDisipadorMm": 170
+          },
+          "observaciones": "Ficha negra candidata; límite de GPU cambia con radiador frontal; E-ATX está limitado por medidas."
+        },
+        {
+          "id": "case-4",
+          "nombre": "Cooler Master MasterBox Q300L",
+          "sku": null,
+          "fuenteOficial": "https://sfcc.coolermaster.com/en-us/products/masterbox-q300l.html",
+          "datos": {
+            "alturaMaxDisipadorMm": 159
+          },
+          "observaciones": "Ficha Q300L original: no extrapolar a V2 o V3; confirmar diferencias de revisión."
+        },
+        {
+          "id": "cooler-1",
+          "nombre": "DeepCool AK400",
+          "sku": "R-AK400-BKNNMN-G-1",
+          "fuenteOficial": "https://global.deepcool.com/products/Cooling/cpuaircoolers/AK400-Performance-CPU-Cooler-1851-1700-AM5/2024/15222.shtml",
+          "datos": {
+            "alturaMm": 155,
+            "socketsAnunciados": [
+              "AM4",
+              "AM5",
+              "LGA1851",
+              "LGA1700",
+              "LGA1200",
+              "LGA1151",
+              "LGA1150",
+              "LGA1155"
+            ]
+          },
+          "observaciones": "Ficha candidata; el registro original no tiene SKU y el kit puede variar."
+        },
+        {
+          "id": "cooler-arctic-liquid-freezer-iii-240",
+          "nombre": "ARCTIC Liquid Freezer III 240",
+          "sku": "ACFRE00134A",
+          "fuenteOficial": "https://www.arctic.de/en/Liquid-Freezer-III-240/ACFRE00134A",
+          "datos": {
+            "radiadorMm": [
+              277,
+              120,
+              38
+            ]
+          },
+          "observaciones": "115x y 1200 requieren kit adicional según ARCTIC; no sustituir por la versión Pro."
+        },
+        {
+          "id": "cooler-arctic-liquid-freezer-iii-pro-240-argb-black",
+          "nombre": "ARCTIC Liquid Freezer III Pro 240 A-RGB Black",
+          "sku": "ACFRE00182A",
+          "fuenteOficial": "https://www.arctic.de/en/Liquid-Freezer-III-Pro-240-A-RGB/ACFRE00182A",
+          "datos": {
+            "radiadorMm": [
+              277,
+              120,
+              38
+            ],
+            "socketsFicha": [
+              "AM4",
+              "AM5",
+              "LGA1700",
+              "LGA1851"
+            ]
+          },
+          "observaciones": "Consultar revisión y kit; la ficha también menciona soporte adicional bajo condiciones. El motor no verifica radiadores."
+        }
+      ]
+    }
+  }
 }

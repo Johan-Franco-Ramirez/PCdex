@@ -1,3 +1,4 @@
+// PCdex: Crea un respaldo SQL de la base local prevista. El archivo resultante contiene datos privados y requiere una prueba de restauración.
 // Respaldo local: node --env-file=backend/.env.mysql backend/scripts/backup-mysql-local.mjs
 import { spawn } from 'node:child_process';
 import { createWriteStream, existsSync, mkdirSync, statSync } from 'node:fs';

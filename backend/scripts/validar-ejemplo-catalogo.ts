@@ -1,3 +1,4 @@
+// PCdex: Valida el archivo de ejemplo del catálogo contra las reglas y estructura esperadas.
 import { readFile } from 'node:fs/promises';
 import { categories } from '../src/domain.js';
 import { component, id, object } from '../src/validation.js';
@@ -13,7 +14,7 @@ for (const raw of document.components) {
     if (identifiers.has(identifier)) throw new Error(`ID duplicado: ${identifier}`);
     identifiers.add(identifier);
     const entry = component(value, identifier);
-    if (entry.estimatedPrice !== null || entry.priceKind !== 'DEMO') throw new Error(`Precio inesperado: ${identifier}`);
+    if (entry.priceKind !== 'DEMO') throw new Error(`El precio debe estar identificado como demostrativo: ${identifier}`);
     counts.set(entry.category, (counts.get(entry.category) ?? 0) + 1);
 }
 for (const [category, count] of counts) {

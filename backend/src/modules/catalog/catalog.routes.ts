@@ -1,3 +1,4 @@
+/* PCdex: Declara las rutas versionadas del catálogo; delega filtros y consultas al servicio correspondiente. */
 import { Router } from 'express';
 import * as validate from '../../validation.js';
 import { listarComponentes, obtenerComponente } from './catalog.service.js';

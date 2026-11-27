@@ -1,9 +1,11 @@
+/* PCdex: Presenta las acciones administrativas de la aplicación y consume las operaciones autorizadas por el backend. */
 import {specFields} from '../../services/specFields'
 import {useEffect,useState,type FormEvent} from 'react'
 import {Pencil,Plus,Trash2} from 'lucide-react'
 import {api,names,type ApiComponent} from '../../services/api'
 import {formatCOP} from '../../services/catalog'
 const initial:Omit<ApiComponent,'id'>={name:'',brand:'',model:'',category:'cpu',description:'',estimatedPrice:null,priceSource:'Valor demostrativo',priceReferenceDate:new Date().toISOString().slice(0,10),priceKind:'DEMO',currency:'COP',active:true,specs:{}}
+/** Renderiza la pantalla administrativa y coordina sus operaciones de catálogo. */
 export default function AdminPage({onChanged}:{onChanged:()=>Promise<void>}){
  const [items,setItems]=useState<ApiComponent[]>([]),[editing,setEditing]=useState<string|null>(null),[form,setForm]=useState(initial),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false)
  async function reload(){const active=await api<ApiComponent[]>('/api/components?limit=100');const inactive=await api<ApiComponent[]>('/api/components?active=false&limit=100');setItems([...active,...inactive])}

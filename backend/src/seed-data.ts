@@ -1,4 +1,6 @@
+/* PCdex: Contiene datos iniciales de referencia del catálogo. Son ejemplos y sus precios no equivalen necesariamente a ofertas reales. */
 import { type Component, type Category, type Specs, type Database } from './domain.js';
+/** Construye los datos de ejemplo usados para inicializar el catálogo. */
 export function seedData(): Database {
     const components: Component[] = [];
     function add<K extends Category>(category: K, model: string, price: number, specs: Specs[K]) { components.push({ id: `${category}-${components.filter(x => x.category === category).length + 1}`, name: model, model, brand: model.split(' ')[0], category, description: 'Ficha de prueba simplificada. Confirma especificaciones con el fabricante antes de comprar.', estimatedPrice: price, priceSource: 'Valor demostrativo; no es una cotización', priceReferenceDate: '2026-11-04', priceKind: 'DEMO', currency: 'COP', active: true, specs } as Component); }

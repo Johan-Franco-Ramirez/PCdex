@@ -1,6 +1,7 @@
+// PCdex: Define escenarios funcionales de navegador para las interacciones de la aplicación.
 import {test,expect} from '@playwright/test'
 import {randomUUID} from 'node:crypto'
-import * as OTPAuth from '../../backend/node_modules/otpauth/dist/otpauth.esm.js'
+import * as OTPAuth from 'otpauth'
 const base=process.env.E2E_BASE_URL??'http://localhost:5173'
 const email=process.env.E2E_ADMIN_EMAIL,password=process.env.E2E_ADMIN_PASSWORD,secret=process.env.E2E_ADMIN_TOTP_SECRET
 
@@ -20,7 +21,8 @@ test('sin servidor: errores explícitos y sin acceso administrativo simulado',as
 
 test('recorrido real: administrador, usuario, conflicto, guardado y segunda cuenta',async({browser})=>{
  test.setTimeout(120000)
- test.skip(!email||!password,'Requiere SQL Server, seed y E2E_ADMIN_EMAIL/PASSWORD/TOTP_SECRET de un administrador de pruebas ya configurado.')
+ test.skip(process.env.E2E_ALLOW_DATA_WRITES !== 'true','Requiere E2E_ALLOW_DATA_WRITES=true y un entorno de pruebas aislado: modifica componentes y crea cuentas.')
+ test.skip(!email||!password,'Requiere MySQL con datos de prueba y E2E_ADMIN_EMAIL/PASSWORD de un administrador de pruebas; E2E_ADMIN_TOTP_SECRET es opcional durante la configuración inicial.')
  const adminContext=await browser.newContext(),admin=await adminContext.newPage()
  const userContext=await browser.newContext(),user=await userContext.newPage()
  const suffix=randomUUID().slice(0,8),buildName='Recorrido '+suffix
@@ -53,7 +55,7 @@ test('recorrido real: administrador, usuario, conflicto, guardado y segunda cuen
  await expect(user.getByText('El procesador y la placa tienen sockets diferentes.')).toBeVisible()
  await user.getByLabel('Procesadores',{exact:true}).selectOption('cpu-1')
  for(const [label,id] of [['Tarjetas gráficas','gpu-1'],['Memoria RAM','ram-1'],['Almacenamiento','storage-1'],['Fuentes de poder','psu-1'],['Gabinetes','case-1'],['Refrigeración','cooler-1']])await user.getByLabel(label,{exact:true}).selectOption(id)
- await expect(user.locator('.chip').filter({hasText:/^COMPATIBLE$/})).toBeVisible()
+ await expect(user.locator('.chip').filter({hasText:/^Compatible con las reglas comprobadas$/})).toBeVisible()
  await user.getByLabel('Nombre del ensamble').fill(buildName)
  const savedResponse=user.waitForResponse(r=>r.url().endsWith('/api/builds')&&r.request().method()==='POST')
  await user.getByRole('button',{name:'Guardar ensamble',exact:true}).click()

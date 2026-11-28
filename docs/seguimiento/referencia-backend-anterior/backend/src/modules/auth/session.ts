@@ -1,3 +1,4 @@
+/* PCdex: Define el almacenamiento y los datos de sesión que comparten las rutas de autenticación. */
 import session, { Store, type SessionData } from 'express-session';
 import { prisma, requiredSecret } from '../../config/database.js';
 declare module 'express-session' {
@@ -7,6 +8,7 @@ declare module 'express-session' {
         pendingUntil?: number;
         csrf?: string;
         mfa?: boolean;
+        googleOAuth?: { state: string; nonce: string; verifier: string; expiresAt: number };
     }
 }
 export class SqlSessionStore extends Store {
@@ -58,6 +60,7 @@ export class SqlSessionStore extends Store {
         }).then(() => callback?.()).catch(error => callback?.(error));
     }
 }
+/** Construye el middleware de sesiones con el almacenamiento y opciones configurados. */
 export function sessions() {
     return session({
         name: 'pcdex.sid', secret: requiredSecret('SESSION_SECRET'), store: new SqlSessionStore(), resave: false, saveUninitialized: false, cookie: {

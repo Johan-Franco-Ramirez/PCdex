@@ -1,6 +1,10 @@
 node_modules
 dist
+data/*
+!data/README.md
 .env
 .env.*
+!.env.example
+
+# No incluir metadatos Git en la imagen ni en el contexto
 .git
-data/*.json

@@ -8,6 +8,8 @@ Las imágenes de apoyo y diagramas están agrupadas en la carpeta `image`.
 
 | Documento | Contenido |
 |---|---|
+| [MySQL Workbench paso a paso](seguimiento/guia-workbench-paso-a-paso.md) | Conexión a la base existente y traducción de la interfaz. |
+| [Análisis de Google y rama remota](seguimiento/analisis-login-google-2026-11-17.md) | Diferencias de autenticación, configuración y plan de integración. |
 | [API v1](seguimiento/api-v1-catalogo-compatibilidad-generacion.md) | Contrato, reglas, pruebas y puesta en marcha del catálogo y generador. |
 | [Estado del proyecto](seguimiento/estado-proyecto.md) | Tecnologías, estructura y límites de lo verificado. |
 | [Inventario actual y pendientes](seguimiento/inventario-actual-y-pendientes.md) | Funciones, estructura, datos, Docker y próximos pasos. |

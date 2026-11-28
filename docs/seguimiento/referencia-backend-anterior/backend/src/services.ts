@@ -1,7 +1,9 @@
+/* PCdex: Implementa operaciones de negocio compartidas para componentes y configuraciones, reutilizando validaciones y persistencia. */
 import { randomUUID } from 'node:crypto';
 import { ApiError, categories, type Component, type Database, type Build, type Category } from './domain.js';
 import { compatibility } from './compatibility.js';
 import { object, ids, text, money as validateMoney, profile } from './validation.js';
+/** Busca en el catálogo las piezas correspondientes a los identificadores de la selección. */
 export function select(data: Database, selected: string[]): Component[] {
     const items = selected.map(id => {
         const item = data.components.find(x => x.id === id && x.active);
@@ -13,12 +15,14 @@ export function select(data: Database, selected: string[]): Component[] {
         throw new ApiError(400, 'Selecciona solo un componente por categoría.');
     return items;
 }
+/** Calcula importes y advertencias para la selección usando los precios disponibles. */
 export function totals(items: Component[], budget: number) {
     const total = items.reduce((sum, x) => sum + Math.round((x.estimatedPrice ?? 0) * 100), 0) / 100;
     return {
         total, warnings: [...(total > budget ? ['El costo estimado supera el presupuesto.'] : []), ...(items.some(x => x.estimatedPrice === null) ? ['Faltan precios: el total es parcial.'] : []), 'Precios de prueba o estimados en COP; no son cotizaciones actuales.']
     };
 }
+/** Construye la representación de un armado a partir de los parámetros y componentes recibidos. */
 export function makeBuild(value: unknown, data: Database, previous?: Build): Build {
     const v = object(value);
     if (!['automatic', 'manual', 'mixed'].includes(String(v.mode)))
@@ -28,6 +32,7 @@ export function makeBuild(value: unknown, data: Database, previous?: Build): Bui
         id: previous?.id ?? randomUUID(), name: text(v.name, 'name', 100), mode: v.mode as Build['mode'], budget, profile: profile(v.profile), componentIds: selected, ...totals(items, budget), compatibility: compatibility(items), ownerId: null, visibility: 'private', createdAt: previous?.createdAt ?? new Date().toISOString(), updatedAt: new Date().toISOString()
     };
 }
+/** Propone componentes para un perfil y presupuesto, teniendo en cuenta las piezas fijadas. */
 export function recommend(value: unknown, data: Database) {
     const v = object(value), budget = validateMoney(v.budget, 'budget'), usage = profile(v.profile), preferences = v.preferences === undefined ? {} : object(v.preferences);
     const preferred = preferences.cpuBrand === undefined ? undefined : text(preferences.cpuBrand, 'cpuBrand');
@@ -56,7 +61,11 @@ export function recommend(value: unknown, data: Database) {
                     const chosen = [...base];
                     let failed = false;
                     for (const c of ['storage', 'gpu', 'cooler', 'psu'] as Category[]) {
-                        const next = pools.get(c)!.find(x => compatibility([...chosen, x]).status !== 'INCOMPATIBLE');
+                        const next = pools.get(c)!.find(x => {
+                            const result = compatibility([...chosen, x]);
+                            // El último paso debe seguir buscando si la fuente no supera la estimación.
+                            return result.status !== 'INCOMPATIBLE' && (c !== 'psu' || result.checks.find(check => check.rule === 'Margen de potencia')?.status === 'COMPATIBLE');
+                        });
                         if (!next) {
                             failed = true;
                             break;

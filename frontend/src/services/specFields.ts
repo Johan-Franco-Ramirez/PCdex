@@ -1,3 +1,4 @@
+/* PCdex: Relaciona categorías de hardware con campos de especificaciones utilizados por los formularios. */
 export const specFields:Record<string, Array<[string,string,'number'|'text'|'list']>>={
  cpu:[['socket','Socket','text'],['cores','Núcleos','number'],['threads','Hilos','number'],['frequencyGHz','Frecuencia (GHz)','number'],['tdp','Consumo de referencia (W)','number'],['generation','Generación','text']],
  gpu:[['vramGB','Memoria VRAM (GB)','number'],['memoryType','Tipo de memoria gráfica','text'],['watts','Consumo (W)','number'],['lengthMm','Longitud (mm)','number']],

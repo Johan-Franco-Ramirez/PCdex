@@ -1,3 +1,5 @@
+/* PCdex: Contiene datos iniciales de referencia del catálogo. Son ejemplos y sus precios no equivalen necesariamente a ofertas reales. */
+/** Construye los datos de ejemplo usados para inicializar el catálogo. */
 import { type Component, type Category, type Specs, type Database } from '../src/domain.js';
 export function seedData(): Database {
     const components: Component[] = [];

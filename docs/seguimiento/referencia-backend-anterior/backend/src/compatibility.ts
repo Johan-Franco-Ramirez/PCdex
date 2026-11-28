@@ -1,4 +1,8 @@
+/* PCdex: Coordina la evaluación de compatibilidad de una selección y presenta el resultado conjunto de las reglas. */
 import { categories, type Component, type Compatibility, type Check, type Status } from './domain.js';
+
+/** Reúne los diagnósticos sin cambiar el contrato consumido por la API. */
+/** Evalúa las reglas disponibles para la selección y devuelve sus diagnósticos agrupados. */
 export function compatibility(items: Component[]): Compatibility {
     const checks: Check[] = [];
     const cpu = items.find(x => x.category === 'cpu'), board = items.find(x => x.category === 'motherboard'), ram = items.find(x => x.category === 'ram'), storage = items.find(x => x.category === 'storage'), psu = items.find(x => x.category === 'psu'), box = items.find(x => x.category === 'case'), cooler = items.find(x => x.category === 'cooler'), gpu = items.find(x => x.category === 'gpu');

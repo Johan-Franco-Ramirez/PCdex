@@ -1,16 +1,26 @@
 # Backend PCdex
 
+> Los dos historiales de migración aún requieren conciliación. `db:prepare`, `db:deploy`, `prisma:deploy`, `prisma:migrate` y `db:push` se bloquean mientras coexistan; por ello el servicio de migración de `backend/compose.yaml` tampoco completará. No ejecutes Prisma directamente para eludir esta protección. Primero se debe revisar la base y disponer de un respaldo recuperable.
+
+> Configuración actual: utiliza `backend/.env.mysql` y `docker-compose.mysql.yml` como se explica en el [README principal](../README.md). La plantilla sin secretos es `backend/.env.example`. El resto de este documento conserva instrucciones históricas y puede mencionar archivos de entorno o SQL Server que ya no se utilizan en el flujo actual.
+
+> El esquema actual se adaptó a MySQL; las instrucciones SQL Server de este documento son históricas. Sigue [la guía de MySQL](../docs/seguimiento/migracion-mysql-implementacion.md) y sus pasos de validación antes de utilizar el entorno nuevo.
+
+## Estado real
+
 API REST con Node.js, Express, Prisma 6.19 y MySQL 8.4. El catálogo y la validación de ensambles se consumen desde el frontend.
 
 ## Arranque con Docker
 
-Inicia Docker Desktop y, desde `backend`, ejecuta:
+Inicia Docker Desktop y, desde la raíz del proyecto, utiliza la configuración local existente:
 
 ```powershell
-docker compose --env-file .env.mysql up -d --build
+docker compose --env-file backend/.env.mysql -f docker-compose.mysql.yml --profile app up -d --wait
 ```
 
-El archivo local `.env.mysql` contiene contraseñas generadas para MySQL. Está excluido de Git. Compose crea una base `pcdex` vacía en el volumen `mysql-data`, aplica la migración de MySQL y arranca la API y el frontend en http://localhost:8081. No importa componentes automáticamente; sigue las instrucciones de datos de abajo para cargar el catálogo. El API está en http://localhost:3000 y `/health/ready` comprueba la conexión.
+La aplicación usa por defecto http://localhost:8081. El archivo de entorno es privado y no debe subirse a Git. El Compose local conserva el volumen configurado; revisa las migraciones antes de aplicarlas y no elimines volúmenes para reiniciar. El endpoint `/health/ready` comprueba la conexión a la base.
+
+La definición alternativa de main en `backend/compose.yaml` usa el volumen `mysql-data`, puede crear una base vacía y ejecuta migraciones. Revísala antes de usarla con datos existentes. No importa componentes automáticamente.
 
 Para ejecutar Node fuera de Docker, ajusta `DATABASE_URL` en `.env` a `mysql://pcdex:CONTRASEÑA@localhost:3307/pcdex`, usando la contraseña de `.env.mysql`; usa caracteres alfanuméricos o codifica los caracteres especiales de la URL. Prisma lee `.env` automáticamente. Si creas el archivo desde `.env.example`, configura tus propias contraseñas. El usuario y la contraseña se aplican cuando se crea el volumen de MySQL; cambiarlos después requiere actualizar también la cuenta en la base de datos.
 
@@ -101,6 +111,14 @@ Ningún criterio equivale a una predicción de FPS o rendimiento real. El presup
 
 Límites de seguridad de trabajo: máximo 10000 candidatos cotizados, número de nodos y tiempo configurables por entorno. La búsqueda cede periódicamente el event loop. Un límite excedido devuelve 503; no se presenta como inexistencia de combinaciones ni se devuelve una solución parcial como óptima. Presupuesto insuficiente, catálogo incompleto o ausencia de combinación comprobada: HTTP 422. No hay selección silenciosa de las primeras N piezas por categoría.
 
+### Registro histórico de un despliegue anterior
+
+La siguiente nota describe una configuración comprobada en su fecha; el puerto y el Compose actuales pueden ser diferentes.
+
+Abre http://localhost:8080. Nginx sirve React y redirige /api al backend. Si el puerto 8080 está ocupado o reservado en Windows, define `$env:APP_HOST_PORT = '8081'` antes de ejecutar Compose y abre http://localhost:8081. La construcción y el arranque de ambas imágenes se verificaron. También se ejecutaron migraciones y seed desde el contenedor Linux del backend, y Chromium comprobó el catálogo público, las cookies HttpOnly y el bloqueo del panel administrativo. El compose original conserva su volumen anterior y ahora exige variables externas, sin contraseñas incrustadas; no lo utilices con claves nuevas contra un volumen antiguo sin revisar antes su configuración. `docker-compose.backend.yml` es un alias del compose funcional.
+
+En el perfil `app`, el backend solo se publica dentro de la red de Compose; Nginx lo alcanza como `backend:3000` y expone la aplicación en `localhost:${APP_HOST_PORT:-8080}`. Esto evita chocar con el backend local de desarrollo, que usa el puerto 3000. Para comprobar la API en Docker, usa `http://localhost:8080/api/...` (o el puerto configurado en `APP_HOST_PORT`).
+
 ## Archivos y responsabilidades
 
 - `src/modules/catalog/`: tipos, validación de filtros, consultas Prisma, controladores y rutas.
@@ -121,4 +139,3 @@ Límites de seguridad de trabajo: máximo 10000 candidatos cotizados, número de
 - Esquemas originales: https://github.com/buildcores/buildcores-open-db/tree/main/schemas
 
 La diferencia entre un esquema de especificaciones y una fuente de precios es deliberada. Conserva la atribución y licencia del conjunto de datos descargado. No se incluye ni redistribuye una descarga del catálogo en este paquete.
-

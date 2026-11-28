@@ -1,0 +1,1003 @@
+Procesadores
+
+AMD Ryzen™ 5 7600
+Especificaciones generales
+Nombre
+AMD Ryzen™ 5 7600
+Familia
+Ryzen
+Serie
+Ryzen 7000 Series
+Formato
+Computadoras de escritorio , Procesador en caja
+Segmento de mercado
+Enthusiast Desktop
+Disponibilidad regional
+Global
+Nombre de código anterior
+Raphael AM5
+Arquitectura de procesador
+Zen 4
+N.º de núcleos de CPU
+6
+Múltiples subprocesos (SMT)
+Sí
+N.º de subprocesos
+12
+Reloj turbo máximo
+Hasta 5.1 GHz
+Reloj base
+3.8 GHz
+Caché L1
+384 KB
+Caché L2
+6 MB
+Caché L3
+32 MB
+TDP predeterminada
+65W
+Tecnología de procesador para núcleos de CPU
+TSMC 5nm FinFET
+Tecnología de procesador para chip de E/S
+TSMC 6nm FinFET
+Tamaño del chip de procesamiento de CPU (CCD)
+71mm²
+Tamaño del chip de E/S (IOD)
+122mm²
+Recuento del chip del paquete
+2
+Desbloqueado para overclocking
+Sí
+Tecnología de overclocking de memoria AMD EXPO™
+Sí
+Precision Boost Overdrive
+Sí
+Compensaciones de voltaje del optimizador de curva
+Sí
+AMD Ryzen™ Master Support
+Sí
+Socket de CPU
+AM5
+Chipsets compatibles
+A620 , X670E , X670 , B650E , B650 , X870E , X870 , B840 , B850
+CPU-Boost-Technologie
+Precision Boost 2
+Conjunto de instrucciones
+x86-64
+Extensiones compatibles
+AES , AMD-V , AVX , AVX2 , AVX512 , FMA3 , MMX-plus , SHA , SSE , SSE2 , SSE3 , SSE4.1 , SSE4.2 , SSE4A , SSSE3 , x86-64
+Solución térmica (producto en caja)
+AMD Wraith Stealth
+Temperatura de funcionamiento máxima (Tjmax)
+95°C
+Fecha de lanzamiento
+01/14/2023
+* Compatibilidad con SO
+Windows 11 - 64-Bit Edition , Windows 10 - 64-Bit Edition , RHEL x86 64-Bit , Ubuntu x86 64-Bit
+Conectividad
+Native USB 3.2 Gen 2 (10Gbps)
+4
+Native USB 3.2 Gen 1 (5Gbps)
+0
+Native USB 2.0 (480Mbps)
+1
+Puertos SATA nativos
+0
+Versión de PCI Express®
+PCIe® 5.0
+Carriles PCIe® nativos (totales/utilizables)
+28 , 24
+Additional Usable PCIe Lanes from Motherboard
+X670E
+12x Gen4
+X670
+12x Gen4
+B650E
+8x Gen4
+B650
+8x Gen4
+Compatibilidad con NVMe
+Boot , RAID0 , RAID1 , RAID10
+Tipo de memoria del sistema
+DDR5
+Canales de memoria
+2
+Memoria máxima
+128 GB
+Subtipo de memoria del sistema
+UDIMM
+Velocidad máxima de memoria
+2x1R
+DDR5-5200
+2x2R
+DDR5-5200
+4x1R
+DDR5-3600
+4x2R
+DDR5-3600
+Compatibilidad con ECC (error correcting code, código de corrección de errores)
+Yes (Requires mobo support)
+Compatibilidad de la tarjeta gráfica
+Modelo de tarjeta gráfica
+AMD Radeon™ Graphics
+Recuento de núcleos de tarjeta gráfica
+2
+Frecuencia de tarjeta gráfica
+2200 MHz
+Modo alternativo de DisplayPort™ USB Type-C®
+Sí
+ID de producto
+Identificación del producto en caja
+100-100001015BOX
+Bandeja de identificación del producto
+100-000001015
+Características principales
+Tecnologías compatibles
+AMD EXPO™ Technology , AMD Ryzen™ Technologies
+AMD Ryzen™ 5 5600
+Especificaciones generales
+Nombre
+AMD Ryzen™ 5 5600
+Familia
+Ryzen
+Serie
+Ryzen 5000 Series
+Formato
+Computadoras de escritorio , Procesador en caja
+Segmento de mercado
+Mainstream Desktop
+Disponibilidad regional
+Global , China , ND , Europa, Medio Oriente y África , APJ , LATAM
+Nombre de código anterior
+Vermeer
+Arquitectura de procesador
+Zen 3
+N.º de núcleos de CPU
+6
+Múltiples subprocesos (SMT)
+Sí
+N.º de subprocesos
+12
+Reloj turbo máximo
+Hasta 4.4 GHz
+Reloj base
+3.5 GHz
+Caché L1
+384 KB
+Caché L2
+3 MB
+Caché L3
+32 MB
+TDP predeterminada
+65W
+Tecnología de procesador para núcleos de CPU
+TSMC 7nm FinFET
+Tecnología de procesador para chip de E/S
+12nm (Globalfoundries)
+Tamaño del chip de procesamiento de CPU (CCD)
+74mm²
+Tamaño del chip de E/S (IOD)
+125mm²
+Recuento del chip del paquete
+2
+Desbloqueado para overclocking
+Sí
+Socket de CPU
+AM4
+Chipsets compatibles
+X570 , X470 , X370 , B550 , B450 , B350 , A520
+CPU-Boost-Technologie
+Precision Boost 2
+Conjunto de instrucciones
+x86-64
+Extensiones compatibles
+AES , AMD-V , AVX , AVX2 , FMA3 , MMX-plus , SHA , SSE , SSE2 , SSE3 , SSE4.1 , SSE4.2 , SSE4A , SSSE3 , x86-64
+Solución térmica (producto en caja)
+AMD Wraith Stealth
+Temperatura de funcionamiento máxima (Tjmax)
+90°C
+Fecha de lanzamiento
+04/04/2022
+* Compatibilidad con SO
+Windows 11 - 64-Bit Edition , Windows 10 - 64-Bit Edition , RHEL x86 64-Bit , Ubuntu x86 64-Bit
+Conectividad
+Native USB 3.2 Gen 2 (10Gbps)
+4
+Native USB 3.2 Gen 1 (5Gbps)
+0
+Native USB 2.0 (480Mbps)
+0
+Puertos SATA nativos
+2
+Versión de PCI Express®
+PCIe® 4.0
+Carriles PCIe® nativos (totales/utilizables)
+24 , 20
+Additional Usable PCIe Lanes from Motherboard
+X570
+16x Gen 4
+X470
+2x Gen 3, 8x Gen 2
+Compatibilidad con NVMe
+Boot , RAID0 , RAID1 , RAID10
+Tipo de memoria del sistema
+DDR4
+Canales de memoria
+2
+Memoria máxima
+128 GB
+Subtipo de memoria del sistema
+UDIMM
+Especificación de la memoria del sistema
+Hasta 3200 MT/s
+Velocidad máxima de memoria
+2x1R
+DDR4-3200
+2x2R
+DDR4-3200
+4x1R
+DDR4-2933
+4x2R
+DDR4-2667
+Compatibilidad con ECC (error correcting code, código de corrección de errores)
+Yes (Requires mobo support)
+Compatibilidad de la tarjeta gráfica
+Modelo de tarjeta gráfica
+Se requiere una tarjeta gráfica independiente
+ID de producto
+Identificación del producto en caja
+100-100000927BOX
+Bandeja de identificación del producto
+100-000000927
+Características principales
+Tecnologías compatibles
+AMD StoreMI Technology , AMD Ryzen™ VR-Ready Premium
+
+
+placas madres
+MSI PRO B650-P WIFI
+Generalidades y diseño físico
+Público objetivo. Pertenece a la serie PRO de MSI, orientada a estaciones de trabajo, productividad y gaming con estética sobria en tonos negro y plata. [1]
+Factor de forma. ATX estándar (243.84 mm × 304.8 mm).
+Construcción de PCB. Placa de circuito impreso de 6 capas con 2 onzas de cobre espesado para mayor estabilidad eléctrica y disipación térmica. [1]
+Suministro de energía (VRM). Sistema Duet Rail de 12+2+1 fases con etapas de potencia de 75A (SPS), PWM digital y doble conector de alimentación de 8 pines para la CPU. [1]
+Refrigeración. Disipador extendido en el VRM con almohadillas térmicas de 7W/mK, disipador para el chipset y un protector térmico M.2 Shield Frozr para la primera ranura NVMe. [1]
+Funciones de diagnóstico y montaje. Incluye 4 LEDs de depuración (EZ Debug LED), botón Flash BIOS en el panel trasero, refuerzo de acero en la ranura PCIe principal (Steel Armor) y clip de retención sin tornillos EZ M.2. [1]
+Sistema operativo. Compatible con Windows 11 y Windows 10 (64 bits).
+Especificaciones técnicas detalladas
+Categoría
+Especificación
+Socket y Chipset
+Socket AM5 / Chipset AMD B650
+Procesadores soportados
+AMD Ryzen™ Series 9000, 8000 y 7000 de escritorio
+Memoria RAM
+• 4 ranuras DDR5 (Dual Channel), capacidad máxima de 256 GB
+• Soporta memorias no-ECC, sin búfer y perfiles AMD EXPO
+• Frecuencias: 4800 MHz (JEDEC) hasta 7200+ MHz (OC)
+• Límites por configuración: 1DPC 1R hasta 7200+ MHz; 1DPC 2R hasta 6000+ MHz; 2DPC 1R hasta 6000+ MHz; 2DPC 2R hasta 5400+ MHz
+Gráficos integrados (requiere CPU con gráficos)
+• 1× HDMI™ 2.1 (máx. 4K a 60Hz)
+• 1× DisplayPort 1.4 (máx. 4K a 60Hz)
+Ranuras de expansión
+4 ranuras físicas PCI-E x16:
+• PCI_E1: PCIe 4.0 x16 (desde CPU) (baja a x8 con Ryzen 8700/8600/8400 y a x4 con Ryzen 8500/8300)
+• PCI_E2: PCIe 3.0 x1 (desde Chipset)
+• PCI_E3: PCIe 4.0 x4 (desde Chipset)
+• PCI_E4: PCIe 3.0 x1 (desde Chipset)
+• Soporta configuración AMD Multi-GPU
+Almacenamiento
+• M.2_1: PCIe 4.0 x4 (desde CPU), formatos 22110/2280
+• M.2_2: PCIe 4.0 x4 (desde CPU), formatos 2280/2260 (deshabilitada con Ryzen 8500/8300)
+• SATA: 6 puertos SATA 6Gb/s
+• RAID: Soporta RAID 0 y RAID 1 en M.2 NVMe y SATA (puertos SATA_A1~A4 no soportan RAID)
+Red y Conectividad Inalámbrica
+• LAN: Controlador Realtek® 8125BG de 2.5 Gbps
+• Wi-Fi: Módulo AMD Wi-Fi 6E preinstalado (bandas 2.4/5/6 GHz, 802.11 a/b/g/n/ac/ax, MU-MIMO)
+• Bluetooth: Bluetooth® 5.3
+Audio
+Códec Realtek® ALC897 de 7.1 canales de alta definición con Audio Boost
+Puertos USB totales
+• Traseros: 1× USB 3.2 Gen 2x2 Tipo-C (20 Gbps), 3× USB 3.2 Gen 2 Tipo-A (10 Gbps), 4× USB 3.2 Gen 1 Tipo-A (5 Gbps)
+• Internos (frontales): 1× USB 3.2 Gen 2 Tipo-C (10 Gbps), 2× USB 3.2 Gen 1 Tipo-A (5 Gbps), 4× USB 2.0
+
+Conectores internos y panel trasero
+Panel trasero (E/S): Botón Flash BIOS, 1× DisplayPort, 1× HDMI, 1× puerto LAN 2.5G, 8× puertos USB (1 Tipo-C de 20G, 3 Tipo-A de 10G, 4 Tipo-A de 5G), conectores de antena Wi-Fi/Bluetooth y 6 conectores de audio de 3.5 mm.
+Conectores internos en placa: 1× ATX 24 pines, 2× CPU 8 pines, 1× CPU Fan, 1× Pump Fan, 4× System Fan, 2× RGB direccionables V2 (JARGB_V2), 2× RGB estándar (JRGB), 2× panel frontal (JFP), 1× audio frontal (JAUD), 1× intrusión de chasis (JCI), 1× controlador de ajuste (JDASH), 1× cabecera TPM 2.0 y cabeceras USB frontales.
+
+ MSI B550M PRO-VDH WIFI
+Generalidades y diseño físico
+Público objetivo. Placa base compacta de la serie PRO diseñada para productividad, uso diario y gaming de entrada/gama media sobre la plataforma AM4.
+Factor de forma. Micro-ATX (dimensiones de 244 mm × 244 mm).
+Construcción de PCB. Circuito impreso con 2 onzas de cobre espesado y diseño Core Boost con circuito integrado PWM digital.
+Refrigeración. Disipador térmico en la zona del VRM con almohadillas térmicas de 7W/mK, almohadillas adicionales para los chokes y un disipador M.2 Shield Frozr para la primera ranura M.2.
+Funciones de diagnóstico y montaje. Incluye 4 LEDs de depuración (EZ Debug LED), botón Flash BIOS en el panel trasero, refuerzo de acero en la ranura PCIe principal (Steel Armor) y clip XL reforzado.
+Sistema operativo. Compatible con Windows 10 y Windows 11 (64 bits). [1, 2, 3, 4, 5, 6, 7]
+Especificaciones técnicas detalladas
+Categoría
+Especificación
+Socket y Chipset
+Socket AM4 / Chipset AMD B550
+Procesadores soportados
+AMD Ryzen™ Series 5000, 4000 G-Series y 3000 de escritorio (no compatible con Ryzen 5 3400G ni Ryzen 3 3200G)
+Memoria RAM
+• 4 ranuras DDR4 (Dual Channel), capacidad máxima de 128 GB
+• Soporta memorias ECC (en modo no-ECC) y no-ECC sin búfer, con perfiles A-XMP OC
+• Frecuencias JEDEC: 1866 / 2133 / 2400 / 2667 / 2800 / 2933 / 3000 / 3066 / 3200 MHz
+• Frecuencias OC (A-XMP): hasta 4400+ MHz
+Gráficos integrados (requiere CPU con gráficos)
+• 1× HDMI™ 2.1 (máx. 4K a 60Hz)
+• 1× DisplayPort 1.4 (máx. 4K a 60Hz)
+• 1× VGA / D-Sub (máx. 2048×1536 a 50Hz)
+Ranuras de expansión
+• PCI_E1: 1× ranura PCIe 4.0 / 3.0 x16 (desde CPU, velocidad depende del procesador instalado)
+• PCI_E2 y PCI_E3: 2× ranuras PCIe 3.0 x1 (desde Chipset)
+Almacenamiento
+• M.2_1: PCIe 4.0 / 3.0 x4 y SATA 6Gb/s (desde CPU), formatos 2242/2260/2280
+• M.2_2: PCIe 3.0 x4 (desde Chipset), formatos 2242/2260/2280
+• SATA: 4 puertos SATA 6Gb/s
+• RAID: Soporta RAID 0, RAID 1 y RAID 10 para almacenamiento SATA; RAID 0 y RAID 1 para M.2 NVMe
+Red y Conectividad Inalámbrica
+• LAN: Controlador Realtek® RTL8111HN Gigabit (1 Gbps)
+• Wi-Fi: Módulo Intel® Dual Band Wireless-AC 3168 (Wi-Fi 5, 802.11 a/b/g/n/ac, bandas 2.4/5 GHz, hasta 433 Mbps)
+• Bluetooth: Bluetooth® 4.2
+Audio
+Códec Realtek® ALC892 o ALC897 (según revisión de placa) de 7.1 canales de alta definición con Audio Boost
+Puertos USB totales
+• Traseros: 4× USB 3.2 Gen 1 Tipo-A (5 Gbps), 2× USB 2.0 Tipo-A
+• Internos (frontales): 1× USB 3.2 Gen 1 Tipo-C (5 Gbps), 2× USB 3.2 Gen 1 Tipo-A (5 Gbps), 4× USB 2.0
+
+Conectores internos y panel trasero
+Panel trasero (E/S): Botón Flash BIOS, 1× puerto combinado PS/2 (teclado/ratón), 1× VGA, 1× DisplayPort, 1× HDMI, 1× puerto LAN Gigabit (RJ45), 4× USB 3.2 Gen 1 Tipo-A, 2× USB 2.0, conectores de antena Wi-Fi/Bluetooth y 3 conectores de audio de 3.5 mm.
+Conectores internos en placa: 1× ATX 24 pines, 1× CPU 8 pines, 1× CPU Fan, 1× Pump Fan, 3× System Fan, 2× RGB direccionables (JRAINBOW), 2× RGB estándar (JRGB), 2× panel frontal (JFP), 1× audio frontal (JAUD), 1× intrusión de chasis (JCI), 1× puerto serial (JCOM), 1× cabecera TPM 2.0 y cabeceras USB frontales
+RAM
+1. Corsair Vengeance LPX 16 GB (2×8 GB) DDR4-3200 CL16
+Generalidades y diseño físico
+Público objetivo. Memoria DDR4 diseñada para equipos de escritorio enfocados en gaming, uso general y overclocking estable, especialmente útil en gabinetes compactos o con disipadores de aire voluminosos.
+Diseño de perfil bajo (Low Profile). Tiene una altura reducida de 34 mm, lo que evita interferencias físicas con ventiladores o radiadores de CPU de gran tamaño.
+Disipador de calor. Fabricado en aluminio anodizado puro (disponible en negro, blanco, rojo o azul según variante) para extraer rápidamente el calor de los circuitos integrados.
+Construcción de PCB y chips. Placa de circuito impreso (PCB) personalizada de 8 capas que mejora la gestión térmica y la integridad de la señal, acompañada de chips de memoria seleccionados a mano.
+Iluminación. Sin iluminación LED/RGB (estética sobria y minimalista).
+Garantía. Garantía limitada de por vida respaldada por Corsair.
+Especificaciones técnicas detalladas
+Categoría
+Especificación
+SKU / Códigos de modelo
+CMK16GX4M2B3200C16 / CMK16GX4M2E3200C16 (según revisión de timings)
+Serie y Tipo de memoria
+VENGEANCE LPX / DDR4 SDRAM
+Capacidad total y configuración
+16 GB en kit Dual Channel (2 módulos × 8 GB)
+Formato y pines
+UDIMM de 288 pines (sin búfer, Non-ECC)
+Velocidad probada (XMP)
+3200 MT/s (3200 MHz)
+Clasificación de ancho de banda
+PC4-25600 (hasta 25.6 GB/s por canal)
+Latencia probada (CL)
+CL16 (16-18-18-36 en versión B; 16-20-20-38 en versión E)
+Voltaje probado (XMP)
+1.35 V
+Valores base SPD (sin perfil activo)
+• Velocidad SPD: 2133 MHz
+• Latencia SPD: CL15 (15-15-15-36)
+• Voltaje SPD: 1.20 V
+Perfiles de rendimiento
+Intel XMP 2.0 (compatible también con perfiles DOCP / A-XMP en placas AMD)
+Compatibilidad de plataformas
+Placas base DDR4 de Intel (series 100 a 700, X99, X299) y AMD (series 300, 400, 500, X570)
+
+
+2. Corsair Vengeance 32 GB (2×16 GB) DDR5-6000 CL30
+Generalidades y diseño físico
+Público objetivo. Memoria DDR5 de alto rendimiento diseñada para plataformas de última generación, estaciones de trabajo, creación de contenido y gaming exigente.
+Diseño compacto. Formato sin iluminación RGB de altura contenida (~35 mm) que mantiene alta compatibilidad mecánica con disipadores de CPU por aire.
+Regulación de voltaje integrada (PMIC). Incorpora un circuito integrado de administración de energía (Overclock PMIC) directamente en cada módulo, lo que permite un ajuste fino y más estable del voltaje mediante BIOS o software.
+Disipador de calor. Cubierta de aluminio sólido de diseño moderno (disponible en negro o gris) que mantiene temperaturas bajas bajo cargas sostenidas.
+Software compatible. Compatible con CORSAIR iCUE para monitoreo de temperatura en tiempo real, lectura de voltaje y creación/guardado de perfiles XMP personalizados.
+Garantía. Garantía limitada de por vida respaldada por Corsair.
+Especificaciones técnicas detalladas
+Categoría
+Especificación
+SKU / Códigos de modelo
+• CMK32GX5M2B6000Z30 (optimizado AMD EXPO + Intel XMP)
+• CMK32GX5M2B6000C30 (optimizado Intel XMP)
+Serie y Tipo de memoria
+VENGEANCE DDR5 / DDR5 SDRAM (con doble subcanal interno de 32 bits por DIMM y ECC interno On-Die)
+Capacidad total y configuración
+32 GB en kit Dual Channel (2 módulos × 16 GB)
+Formato y pines
+UDIMM de 288 pines (sin búfer, Non-ECC externo)
+Velocidad probada (EXPO / XMP)
+6000 MT/s (6000 MHz)
+Clasificación de ancho de banda
+PC5-48000 (hasta 48 GB/s por canal)
+Latencia probada (CL)
+CL30 (30-36-36-76)
+Voltaje probado (EXPO / XMP)
+1.40 V
+Valores base SPD (sin perfil activo)
+• Velocidad SPD: 4800 MT/s (4800 MHz)
+• Latencia SPD: CL40 (40-40-40-77)
+• Voltaje SPD: 1.10 V
+Perfiles de rendimiento
+AMD EXPO e Intel XMP 3.0 (según SKU elegido)
+Compatibilidad de plataformas
+• AMD: Chipsets series 600 y 800 (Socket AM5 - Ryzen 7000, 8000 y 9000)
+• Intel: Chipsets series 600, 700 y 800 (procesadores Intel Core de 12.ª, 13.ª, 14.ª generación y Core Ultra Series 2)
+
+GPU
+1. MSI GeForce RTX 4060 VENTUS 2X BLACK 8G OC
+Generalidades y diseño físico
+Público objetivo. Tarjeta gráfica de gama media-entrada orientada a gaming en 1080p y creación de contenido, con diseño compacto y sobrio sin iluminación RGB. [1, 2, 3]
+Sistema de refrigeración. Disipador de doble ventilador con tecnología TORX FAN 4.0 (aspas unidas por pares con un anillo exterior para concentrar la presión de aire) y modo Zero Frozr (detiene los ventiladores por completo en bajas temperaturas para cero ruido). [1, 2]
+Construcción y protección. Placa posterior reforzada (Backplate) con diseño de flujo de aire (flow-through), almohadillas térmicas de arcilla de alta eficiencia y fusibles adicionales integrados en el PCB personalizado para protección contra daños eléctricos. [1, 2]
+Tecnologías NVIDIA incluidas. DLSS 3 (con Frame Generation y Super Resolution), Ray Tracing de 3.ª generación, NVIDIA Reflex, NVIDIA Broadcast, codificador NVIDIA NVENC (con soporte AV1) y compatibilidad con G-SYNC. [1, 2]
+Software. Compatible con MSI Center (para activar el perfil Extreme Performance y monitorear el hardware) y MSI Afterburner (overclocking y control de ventiladores). [1]
+Especificaciones técnicas detalladas
+Categoría
+Especificación
+Motor gráfico y Arquitectura
+NVIDIA® GeForce RTX™ 4060 (Chip AD107 / Arquitectura Ada Lovelace, proceso TSMC 4N de 5 nm)
+Núcleos y unidades de cómputo
+• 3072 núcleos CUDA
+• 96 núcleos Tensor (4.ª generación)
+• 24 núcleos RT (3.ª generación)
+• 96 TMUs / 48 ROPs
+Frecuencias del reloj (GPU)
+• Extreme Performance: 2505 MHz (mediante MSI Center)
+• Boost Clock: 2490 MHz
+• Base Clock: 1830 MHz
+Memoria de video (VRAM)
+• 8 GB GDDR6
+• Velocidad de memoria: 17 Gbps
+• Bus de memoria: 128-bit
+• Ancho de banda: 272 GB/s
+Interfaz de conexión
+PCI Express® Gen 4 x8
+Salidas de video
+• 3× DisplayPort v1.4a
+• 1× HDMI™ 2.1a (soporta hasta 4K@120Hz HDR, 8K@60Hz HDR y VRR)
+• Soporte máximo: hasta 4 pantallas simultáneas (resolución máxima digital 7680 × 4320)
+Consumo y alimentación
+• Consumo energético (TDP): 115 W
+• Conector de energía: 1× conector PCIe de 8 pines
+• Fuente de poder recomendada: 550 W
+Dimensiones y peso
+• Largo × Ancho × Alto: 199 × 120 × 41 mm (formato compacto de 2 ranuras)
+• Peso: 546 g (tarjeta) / 783 g (con empaque)
+APIs soportadas
+DirectX 12 Ultimate, OpenGL 4.6, Vulkan, soporte HDCP
+
+
+2. Sapphire PULSE AMD Radeon RX 7600 XT 16 GB
+Generalidades y diseño físico
+Público objetivo. Tarjeta gráfica enfocada en gaming en 1080p con ajustes al máximo y entrada a 1440p, destacando por duplicar la memoria VRAM estándar de su gama (16 GB) para cargas pesadas de texturas y tareas creativas.
+Sistema de refrigeración. Tecnología Dual-X Cooling con dos ventiladores de rodamiento de doble bola (Two-Ball Bearing, hasta un 85 % más duraderos que los rodamientos convencionales), control inteligente/preciso de ventiladores y tubos de calor compuestos optimizados (Composite Heatpipes) que cubren GPU, memorias y VRM.
+Construcción y protección. Placa posterior totalmente metálica de aluminio (Metal Backplate) para rigidez y disipación pasiva, además de protección por fusible integrada en el circuito del conector de alimentación PCIe.
+Tecnologías AMD incluidas. AMD FidelityFX™ Super Resolution (FSR), AMD Fluid Motion Frames (AFMF), AMD Radeon™ Anti-Lag, Radeon™ Boost, Smart Access Memory (SAM), FreeSync™ y codificación/decodificación por hardware AV1.
+Software. Compatible con AMD Software: Adrenalin Edition y Sapphire TriXX (incluye función TriXX Boost y monitoreo de hardware). [1, 2, 3, 4, 5]
+Especificaciones técnicas detalladas
+Categoría
+Especificación
+Motor gráfico y Arquitectura
+AMD Radeon™ RX 7600 XT (Chip Navi 33 XT / Arquitectura RDNA™ 3, proceso TSMC de 6 nm)
+Núcleos y unidades de cómputo
+• 32 Unidades de Cómputo (Compute Units)
+• 2048 Procesadores de flujo (Stream Processors)
+• 32 Aceleradores de Rayos (Ray Accelerators)
+• 64 Aceleradores de IA (AI Accelerators)
+• 128 TMUs / 64 ROPs
+Frecuencias del reloj (GPU)
+• Boost Clock: hasta 2810 MHz
+• Game Clock: hasta 2539 MHz
+Memoria de video (VRAM)
+• 16 GB GDDR6
+• AMD Infinity Cache: 32 MB
+• Velocidad de memoria: 18 Gbps efectivos
+• Bus de memoria: 128-bit
+• Ancho de banda: 288 GB/s
+Interfaz de conexión
+PCI Express® 4.0 x8
+Salidas de video
+• 2× HDMI™ 2.1
+• 2× DisplayPort™ 2.1
+• Soporte máximo: hasta 4 pantallas simultáneas (resolución máxima digital 7680 × 4320)
+Consumo y alimentación
+• Consumo energético típico (TBP): ~190 W – 192 W
+• Conectores de energía: 2× conectores PCIe de 8 pines
+• Fuente de poder recomendada: mínimo 600 W
+Dimensiones y formato
+• Largo × Ancho × Alto: 250 × 129.25 × 44.56 mm (formato de 2.2 ranuras / ATX)
+• Soporte de BIOS: UEFI
+APIs soportadas
+DirectX® 12 Ultimate, OpenGL 4.6, Vulkan
+
+DD
+Samsung 990 PRO 1 TB
+Generalidades y diseño físico
+Público objetivo.
+ Unidad NVMe PCIe 4.0 de gama alta diseñada para gaming de alto rendimiento, edición de video 4K/8K, modelado 3D, análisis de datos y consolas PlayStation 5 (en su variante con disipador).
+Controlador propio y eficiencia energética. Integra el controlador Samsung Pascal fabricado en proceso de 8 nm, que ofrece hasta un 50 % más de eficiencia energética por vatio respecto a la generación anterior (980 PRO).
+Control térmico. El controlador cuenta con un recubrimiento de níquel para disipar calor y una etiqueta trasera con lámina de cobre dispersora, gestionados por el algoritmo Dynamic Thermal Guard para evitar caídas de velocidad (thermal throttling). (Existe también una versión con disipador de aluminio e iluminación RGB).
+Tecnología inteligente. Usa Intelligent TurboWrite 2.0 (búfer pseudo-SLC dinámico) y memoria caché DRAM dedicada de baja energía para mantener velocidades sostenidas y baja latencia.
+Software. Compatible con Samsung Magician para monitoreo de salud, pruebas de rendimiento, cifrado y actualización de firmware.
+Garantía. Garantía limitada de 5 años o 600 TBW (lo que ocurra primero).
+Especificaciones técnicas detalladas
+Categoría
+Especificación
+Código de modelo (SKU)
+• MZ-V9P1T0B/AM / MZ-V9P1T0BW (versión estándar sin disipador)
+• MZ-V9P1T0CW (versión con disipador)
+Factor de forma y dimensiones
+M.2 2280 (80.15 × 22.15 × 2.38 mm en versión estándar; 80 × 24.3 × 8.2 mm con disipador)
+Peso
+Máximo 9.0 g (estándar) / 28.0 g (con disipador)
+Interfaz y Protocolo
+PCIe® Gen 4.0 x4, NVMe™ 2.0
+Capacidad total
+1000 GB (1 TB)
+Memoria NAND y Controlador
+• NAND: Samsung V-NAND 3-bit TLC (176 capas)
+• Controlador: Samsung Pascal (S4LV008) de 8 canales
+• Caché DRAM: 1 GB LPDDR4 dedicada
+Velocidades secuenciales
+• Lectura secuencial: hasta 7,450 MB/s
+• Escritura secuencial: hasta 6,900 MB/s
+Rendimiento aleatorio (4KB)
+• Lectura aleatoria (QD32): hasta 1,200,000 IOPS (hasta 1,400K IOPS en revisiones recientes)
+• Escritura aleatoria (QD32): hasta 1,550,000 IOPS
+Durabilidad y fiabilidad
+• Resistencia: 600 TBW (Terabytes Escritos)
+• MTBF (Tiempo medio entre fallos): 1.5 millones de horas
+Consumo energético
+• Promedio: 5.4 W (lectura) / 5.2 W (escritura)
+• Inactivo (Idle): ~50 mW / Modo reposo L1.2: 5 mW
+Cifrado y funciones
+Cifrado por hardware AES de 256 bits, TCG/Opal v2.0, IEEE1667 (Encrypted Drive), soporte TRIM, S.M.A.R.T., recolección de basura automática y modo Device Sleep
+Temperatura operativa
+0 °C a 70 °C
+
+
+
+Micro Crucial MX500 1 TB
+Generalidades y diseño físico
+Público objetivo. Unidad SSD SATA III clásica enfocada en almacenamiento masivo confiable, actualización de equipos antiguos o unidad secundaria de alta estabilidad para juegos y archivos.
+Protección contra cortes de energía. Incorpora Integrated Power Loss Immunity, una función de hardware/firmware que protege los datos en tránsito si ocurre un apagón repentino.
+Integridad de datos. Incluye Exclusive Data Defense (corrección de errores multicapa) y RAIN (Redundant Array of Independent NAND), que aplica paridad a nivel de componentes internos similar a un arreglo RAID para evitar corrupción de archivos.
+Caché DRAM dedicada. A diferencia de los SSD SATA económicos (DRAM-less), incluye memoria caché DDR3L dedicada, lo que evita caídas bruscas de rendimiento en transferencias pesadas o cuando la unidad está casi llena.
+Software. Compatible con Crucial Storage Executive (monitoreo y actualización de firmware) y Acronis True Image for Crucial (clonación de discos).
+Garantía. Garantía limitada de 5 años o 360 TBW (lo que ocurra primero).
+Especificaciones técnicas detalladas
+Categoría
+Especificación
+Código de modelo (SKU)
+• CT1000MX500SSD1 (formato 2.5 pulgadas)
+• CT1000MX500SSD4 (variante M.2 2280 SATA)
+Factor de forma y dimensiones
+• Estándar: 2.5 pulgadas, grosor de 7 mm (100.45 × 69.85 × 7.0 mm)
+• Variante M.2: 2280 (80 × 22 × 2.3 mm)
+Peso
+Aprox. 50 g (2.5 pulgadas) / 9 g (M.2)
+Interfaz y Protocolo
+SATA III 6.0 Gb/s (retrocompatible con SATA II 3 Gb/s y SATA I 1.5 Gb/s), protocolo AHCI
+Capacidad total
+1000 GB (1 TB)
+Memoria NAND y Controlador
+• NAND: Micron® 3D TLC NAND Flash (64/96/128/176 capas según revisión de fabricación)
+• Controlador: Silicon Motion SM2258 o SM2259 (4 canales)
+• Caché DRAM: 1 GB DDR3L dedicada
+Velocidades secuenciales
+• Lectura secuencial: hasta 560 MB/s
+• Escritura secuencial: hasta 510 MB/s
+Rendimiento aleatorio (4KB)
+• Lectura aleatoria: hasta 95,000 IOPS
+• Escritura aleatoria: hasta 90,000 IOPS
+Durabilidad y fiabilidad
+• Resistencia: 360 TBW (Terabytes Escritos, equivalente a ~197 GB diarios durante 5 años)
+• MTTF (Tiempo medio hasta el fallo): 1.8 millones de horas
+Consumo energético
+• Activo promedio: ~0.15 W – 3.0 W (picos máximos de lectura/escritura)
+• Inactivo / DevSleep: < 5 mW (soporta Device Sleep SATA)
+Cifrado y funciones
+Cifrado por hardware AES de 256 bits, TCG/Opal 2.0, Microsoft® eDrive, IEEE-1667, soporte TRIM, S.M.A.R.T., ECC, protección térmica adaptativa y aceleración dinámica de escritura (Dynamic Write Acceleration)
+Temperatura operativa
+0 °C a 70 °C
+
+Fuentes de poder
+Corsair RM750e
+
+Generalidades y diseño físico
+Público objetivo. Fuente de alimentación ATX de gama media-alta totalmente modular, diseñada para ofrecer alta eficiencia, bajo nivel sonoro y compatibilidad con tarjetas gráficas modernas.
+Cableado 100 % modular. Utiliza cables modulares CORSAIR Tipo 4 (en las revisiones más recientes con textura grabada/flexibles), permitiendo conectar únicamente los cables necesarios para mejorar el flujo de aire y la gestión interna.
+Topología y componentes. Construida con topología resonante LLC y conversión DC-DC para un voltaje limpio y estable, equipada con condensadores de grado industrial clasificados para 105 °C.
+Refrigeración silenciosa. Ventilador de 120 mm con rodamiento de rifle (Rifle Bearing) y curva de ventilación personalizada, equipado con Modo Zero RPM (detiene por completo el ventilador en cargas bajas y medias para silencio absoluto).
+Soporte Modern Standby. Compatible con el modo de suspensión moderna de Windows (Modern Standby), logrando tiempos de activación ultrarrápidos desde el reposo y mayor eficiencia en cargas bajas.
+Garantía. Garantía oficial limitada de 7 años respaldada por Corsair.
+Especificaciones técnicas detalladas
+Categoría
+Especificación
+Código de modelo (SKU)
+• CP-9020295-NA / CP-9020262 (versiones ATX 3.1 / PCIe 5.1)
+• CP-9020248-WW (revisión original ATX 2.53)
+Factor de forma y dimensiones
+ATX estándar (140 mm largo × 150 mm ancho × 86 mm alto)
+Peso
+2.0 kg
+Potencia continua total
+750 W (capacidad continua garantizada a 40 °C de temperatura ambiente)
+Estándares compatibles
+ATX 3.1 y PCIe 5.1 (en revisiones actuales; versiones iniciales eran ATX 3.0 / 2.53)
+Certificación de eficiencia y ruido
+• 80 PLUS Gold (hasta 90 % de eficiencia)
+• Cybenetics Gold (eficiencia) y Cybenetics A / A- (nivel sonoro)
+Entrada de CA
+100 V – 240 V CA, 10 A – 5 A, frecuencia 47 ~ 63 Hz
+Distribución de rieles (Salida CC)
+• +12V: 62.5 A (750 W máx.)
+• +3.3V: 20 A / +5V: 20 A (150 W combinados)
+• +5Vsb: 3 A (15 W)
+Conectores incluidos
+• 1× ATX (24 pines)
+• 2× EPS / ATX12V (4+4 pines para CPU)
+• 1× PCIe 5.1 12V-2x6 (12+4 pines, hasta 600 W en revisiones ATX 3.1)
+• 3× o 4× PCIe (6+2 pines, según revisión)
+• 7× SATA / 4× PATA (Molex)
+Protecciones eléctricas
+OVP (sobretensión), UVP (baja tensión), OCP (sobrecorriente), OTP (sobretemperatura), SCP (cortocircuito) y OPP (sobrepotencia)
+Fiabilidad (MTBF)
+100,000 horas
+
+
+MSI MAG A650BN PCIE5 III
+
+Generalidades y diseño físico
+Público objetivo. Fuente de alimentación de entrada/gama media actualizada a los últimos estándares ATX 3.1 y PCIe 5.1, pensada para equipos gaming modernos con presupuestos ajustados.
+Cableado fijo (No modular). Todos los cables vienen integrados directamente en el chasis de la fuente (planos y negros en su mayoría para facilitar el acomodo).
+Conector nativo 12V-2x6 de doble color. Incorpora un conector nativo PCIe 5.1 de 16 pines (12V-2x6 de 300 W) con punta de color amarillo/diferenciado que permite confirmar visualmente si el cable está insertado hasta el fondo para evitar fallos de contacto.
+Diseño eléctrico. Circuito DC-to-DC con riel único de +12V y corrección activa del factor de potencia (Active PFC).
+Refrigeración. Ventilador de 120 mm con cojinete hidráulico (Hydraulic Bearing), optimizado para equilibrar flujo de aire y durabilidad con bajo ruido.
+Tolerancia a picos de energía. Certificada bajo ATX 3.1 para soportar excursiones de potencia (Power Excursion) de hasta el 200 % de su capacidad nominal durante microsegundos.
+Especificaciones técnicas detalladas
+Categoría
+Especificación
+Factor de forma y dimensiones
+ATX estándar (140 mm largo × 150 mm ancho × 86 mm alto)
+Diseño modular
+No (cables fijos)
+Potencia total
+650 W
+Estándares compatibles
+ATX 3.1 y PCIe CEM 5.1
+Certificación de eficiencia
+80 PLUS Bronze (hasta 85 % de eficiencia energética)
+Entrada de CA
+100 – 240 V~, frecuencia 50 – 60 Hz, Active PFC
+Distribución de rieles (Salida CC)
+• +12V: 54 A (648 W máx.)
+• +3.3V: 15 A / +5V: 15 A (100 W combinados)
+• +5Vsb: 2.5 A / -12V: 0.3 A
+Conectores incluidos
+• 1× ATX (24 pines)
+• 2× EPS (4+4 pines para CPU)
+• 1× PCIe 5.1 12V-2x6 (16 pines, clasificado a 300 W)
+• 2× PCIe (6+2 pines)
+• 3× SATA (15 pines)
+• 2× Molex / Periféricos (4 pines)
+Ventilador
+1× 120 mm con rodamiento hidráulico (Hydraulic Bearing)
+Protecciones eléctricas
+OVP (sobretensión), OCP (sobrecorriente), SCP (cortocircuito), OPP (sobrepotencia) y UVP (baja tensión)
+
+Gabinetes
+Corsair 4000D Airflow
+Generalidades y diseño físico
+Público objetivo. Gabinete semitorre (Mid-Tower) ATX enfocado en maximizar el flujo de aire para configuraciones de gama media y alta, con estética limpia en blanco o negro.
+Panel frontal de alto flujo de aire. Panel frontal de acero sólido con perforaciones triangulares diseñado para minimizar la restricción de entrada de aire.
+Sistema de gestión de cables RapidRoute. Canal único dedicado detrás de la placa base con 25 mm de profundidad para enrutar los cables principales con facilidad mediante correas de velcro incluidas.
+Ventilación incluida. Incluye 2 ventiladores CORSAIR AirGuide de 120 mm (uno frontal y otro trasero) con paletas antirremolino para concentrar el flujo de aire.
+Construcción y visibilidad. Chasis de acero robusto con panel lateral de vidrio templado deslizante (sin tornillos visibles en el cristal) y 3 filtros antipolvo extraíbles (frontal, superior e inferior para la fuente).
+Garantía. Garantía oficial limitada de 2 años respaldada por Corsair.
+Especificaciones técnicas detalladas
+Categoría
+Especificación
+Código de modelo (SKU)
+• CC-9011200-WW
+(Negro)
+• CC-9011201-WW (Blanco)
+Factor de forma y dimensiones
+Semitorre (Mid-Tower) — 453 mm (L) × 230 mm (An) × 466 mm (Al)
+Peso y materiales
+• Peso neto: ~7.85 kg (9.0 kg con empaque)
+• Materiales: Acero, plástico y vidrio templado
+Placas base compatibles
+Mini-ITX, Micro-ATX, ATX y E-ATX (hasta 305 × 277 mm)
+Espacios máximos (Clearance)
+• Longitud máxima de GPU: 360 mm (menos de 340 mm si se monta radiador frontal)
+• Altura máxima disipador CPU: 170 mm
+• Longitud máxima fuente (PSU): 180 mm (hasta 220 mm si se retira la jaula de HDD)
+Ranuras de expansión
+7 horizontales + 2 verticales (requiere cable riser PCIe no incluido)
+Bahías de almacenamiento
+• 2× bahías internas de 3.5" (HDD)
+• 2× bandejas dedicadas de 2.5" (SSD)
+Panel frontal (E/S)
+• 1× USB 3.1 Tipo-C
+• 1× USB 3.0 Tipo-A
+• 1× conector combinado de audio/micrófono de 3.5 mm
+• Botones de encendido y reinicio
+Soporte de ventiladores
+• Frontal: 3× 120 mm o 2× 140 mm (1× 120 mm preinstalado)
+• Superior: 2× 120 mm o 2× 140 mm
+• Trasero: 1× 120 mm (1× 120 mm preinstalado)
+Soporte de radiadores
+• Frontal: 120 / 140 / 240 / 280 / 360 mm
+• Superior: 120 / 240 mm (o 280 mm usando memorias de perfil bajo CORSAIR LPX)
+• Trasero: 120 mm
+
+Cooler Master MasterBox Q300L
+Generalidades y diseño físico
+Público objetivo. Gabinete compacto y económico de formato Mini Torre (Mini-Tower), diseñado para ensambles Micro-ATX y Mini-ITX versátiles con buen aprovechamiento del espacio interior.
+Panel de E/S modular. El panel frontal de puertos y botones se puede reubicar en 6 posiciones diferentes (parte frontal, superior o inferior de ambos laterales del chasis).
+Orientación vertical u horizontal. Incluye patas de goma en el panel lateral metálico para poder colocar el gabinete de pie de forma tradicional o acostado horizontalmente.
+Filtros magnéticos estampados. Cubiertas magnéticas flexibles con patrón geométrico en el panel frontal y superior, además de filtro inferior para la fuente de poder, sobre una estructura perforada.
+Panel lateral transparente. Panel acrílico transparente de borde a borde fijado con 4 tornillos manuales.
+Gestión de cables. Ofrece 28 mm de espacio libre detrás de la bandeja de la placa base para ocultar el cableado.
+Garantía. Garantía oficial limitada de 2 años respaldada por Cooler Master.
+Especificaciones técnicas detalladas
+Categoría
+Especificación
+Código de modelo (SKU)
+• MCB-Q300L-KANN-S00 (Negro)
+• MCB-Q300L-WANN-S00 (Blanco)
+Factor de forma y dimensiones
+Mini Torre (Mini-Tower) — 387 mm (L) × 230 mm (An) × 381 mm (Al)
+Peso y materiales
+• Peso neto: ~3.7 kg
+• Materiales: Acero, plástico y panel lateral acrílico
+Placas base compatibles
+Micro-ATX y Mini-ITX (no admite placas ATX estándar)
+Espacios máximos (Clearance)
+• Longitud máxima de GPU: 360 mm
+• Altura máxima disipador CPU: 159 mm (157 mm según manual impreso)
+• Longitud máxima fuente (PSU): 160 mm (montaje inferior ATX PS2 mediante bracket trasero)
+Ranuras de expansión
+4 ranuras horizontales
+Bahías de almacenamiento
+• 1× bahía de 3.5" (HDD)
+• 2× soportes de 2.5" (SSD)
+• 0× bahías de 5.25"
+Panel frontal (E/S)
+• 2× puertos USB 3.0 Tipo-A
+• 1× entrada de micrófono de 3.5 mm y 1× salida de audio de 3.5 mm
+• Botones de encendido y reinicio
+Soporte de ventiladores
+• Frontal: 2× 120 mm o 2× 140 mm
+• Superior: 2× 120 mm
+• Trasero: 1× 120 mm (1× 120 mm negro preinstalado)
+• Inferior: 1× 120 mm
+Soporte de radiadores
+• Frontal: 120 mm / 240 mm
+• Trasero: 120 mm
+
+Refrigeración
+ARTIC Liquid Freezer lll pro 240
+Especificaciones técnicas y manual
+Especificaciones generales
+TIEMPO
+MX-6 (0,8 g)
+Garantía
+6 años
+Temperatura ambiente de funcionamiento
+0—40 °C
+Bomba
+800–2800 rpm
+(controlado por PWM)
+Corriente | Voltaje
+0,35 A | 12 V CC
+Placa fría
+Cobre, aletas microescaladas
+Longitud del tubo
+450 mm
+Diámetro del tubo
+Exterior: 12,4 mm
+Interior: 6,0 mm
+Peso
+1675 g
+Compatibilidad
+
+
+Intel
+LGA1851, LGA1700
+AMD
+AM5, AM4
+PI | NNPI
+330 | 238
+Radiador
+
+
+Material
+Aluminio
+Dimensiones
+277 (largo) x 120 (ancho) x 38 (alto) mm
+Módulo VRM
+
+
+Ventilador VRM
+400–2500 rpm
+(controlado por PWM)
+Corriente | Voltaje
+0,05 A | 12 V CC
+Ventilador del radiador
+
+
+General
+2x P12 Pro
+Velocidad
+600–3000 rpm
+flujo de aire
+77 cfm | 131 m³/h 3 /h
+Presión estática
+6,9 mmH 2 O
+Cojinete
+Cojinete dinámico de fluidos
+Corriente | Voltaje
+0,33 A | 12 V CC
+Conector
+Conector de ventilador de 4 pines
+Embalaje
+Ancho: 171 mm
+Altura: 142 mm
+Longitud: 294 mm
+Peso: 2,065 kg
+
+DeepCool AK400
+Generalidades y diseño físico
+Público objetivo. Disipador por aire de torre única diseñado para procesadores de gama de entrada y gama media, destacando por su equilibrio entre rendimiento térmico, bajo nivel sonoro y alta compatibilidad física.
+Tecnología Core Touch 2.0 (CTT 2.0). Los 4 tubos de calor de cobre hacen contacto directo con el IHS del procesador en una disposición optimizada para acelerar la transferencia térmica.
+Diseño de aletas matriciales y compatibilidad RAM. Torre con densidad de aletas de aluminio estilo tablero de ajedrez y cubierta superior decorativa. Su perfil delgado (45 mm en el bloque de aletas) deja 100 % libres las ranuras de memoria RAM sin importar la altura de los disipadores de las memorias.
+Ventilador FDB de alto rendimiento. Incluye un ventilador de 120 mm con rodamiento dinámico de fluido (Fluid Dynamic Bearing) que regula su velocidad por PWM y reduce las revoluciones automáticamente en cargas bajas.
+Instalación. Sistema de montaje totalmente metálico de 5 pasos con pasta térmica preaplicada en la base.
+Garantía. Garantía oficial limitada de 3 años respaldada por DeepCool.
+Especificaciones técnicas detalladas
+Categoría
+Especificación
+Código de modelo (P/N y EAN)
+• P/N: R-AK400-BKNNMN-G-1 (estándar) / R-AK400-BKNNMN-G-2 (Zero Dark)
+• EAN: 6933412727446
+Capacidad de disipación (TDP)
+Hasta 220 W
+Sockets compatibles
+• Intel: LGA1851 / LGA1700 / LGA1200 / LGA1151 / LGA1150 / LGA1155
+• AMD: AM5 / AM4
+Dimensiones totales
+127 mm (L) × 97 mm (An) × 155 mm (Al)
+Dimensiones del disipador
+120 mm (L) × 45 mm (An) × 152 mm (Al)
+Peso neto
+661 g
+Tubos de calor (Heatpipes)
+4× tubos de calor de cobre de Ø 6 mm
+Dimensiones del ventilador
+120 mm × 120 mm × 25 mm
+Velocidad del ventilador
+500 ~ 1,850 RPM ±10 %
+Flujo y presión de aire
+• Flujo de aire: 66.47 CFM
+• Presión estática: 2.04 mmAq
+Nivel de ruido
+≤ 29 dB(A)
+Rodamiento y conector
+• Rodamiento: Dinámico de fluido (Fluid Dynamic Bearing)
+• Conector: 4 pines PWM (12 VDC, 0.13 A, 1.56 W)
+
+Enlaces tiendas
+1. Procesadores
+
+AMD Ryzen™ 5 7600
+$ 765.000
+Tauret Computadoresy más
+4.8 ★ (1,2 K)
+Oficial: AMD Ryzen™ 5 7600 Especificaciones
+Tienda Colombia: Tauret Computadores Colombia
+
+
+AMD Ryzen™ 5 5600
+$ 590.000
+Computadores TigerTech SASy más
+4.9 ★ (4,1 K)
+Oficial: AMD Ryzen™ 5 5600 Soporte y Especificaciones
+Tienda Colombia: MercadoLibre Colombia [1, 2, 3, 4]
+
+2. Placas Madre
+
+MSI PRO B650-P WIFI
+$ 234.800/mesDurante 6 meses
+Mercadolibre Colombia
+3.9 ★ (11)
+Oficial: MSI Latinoamérica — PRO B650-P WIFI
+Tiendas Colombia: Enjoy Videogames Colombia | MercadoLibre Colombia
+
+
+MSI B550M PRO-VDH WIFI
+$ 360.000
+OneClicky más
+4.8 ★ (869)
+Oficial: MSI Latinoamérica — B550M PRO-VDH WIFI
+Tiendas Colombia: Tauret Computadores Colombia | Link Computer Colombia | Speed Logic Colombia [1, 2, 3, 4, 5, 6]
+
+3. Memorias RAM
+
+Corsair Vengeance LPX 16 GB (2×8 GB) DDR4-3200 CL16
+$ 560.000
+Enjoy Videogames
+4.7 ★ (5,9 K)
+Oficial: Corsair Memorias RAM
+Tiendas Colombia: Speed Logic Colombia | Enjoy Videogames Colombia | Compufy Colombia
+
+
+Corsair Vengeance 32 GB (2×16 GB) DDR5-6000 CL30
+$ 2.270.000
+Enjoy Videogamesy más
+4.8 ★ (539)
+Oficial: Corsair Memorias DDR5
+Tiendas Colombia: MercadoLibre Colombia | Enjoy Videogames Colombia (variante CL36) [1, 2, 3, 4, 5]
+
+4. Tarjetas Gráficas
+MSI GeForce RTX 4060 VENTUS 2X BLACK 8G OC
+Oficial: MSI Latinoamérica — RTX 4060 VENTUS 2X BLACK 8G OC
+Tiendas Colombia: Speed Logic Colombia | TheMark Colombia [1, 2, 3]
+
+
+Sapphire PULSE AMD Radeon RX 7600 XT 16 GB
+Oficial: Sapphire Tech Español — PULSE RX 7600 XT 16G
+Tiendas Colombia: MercadoLibre Colombia (Sapphire Pulse) | Listado RX 7600 XT MercadoLibre [1, 2]
+
+
+
+5. Almacenamiento (SSD)
+Samsung 990 PRO 1 TB
+Oficial: Samsung España — 990 PRO 1TB NVMe
+Tienda Colombia: Speed Logic Colombia
+
+
+Crucial MX500 1 TB (marca descontinuada por Micron en febrero de 2026)
+Oficial (aviso): Sitio oficial de Crucial
+Tiendas con inventario: Amazon Internacional | MercadoLibre Colombia
+
+
+
+6. Fuentes de Poder
+Corsair RM750e
+Oficial: Corsair Latinoamérica — RMe Series RM750e
+Tienda Colombia: MercadoLibre Colombia (RM750e ATX 3.1) [1]
+
+
+MSI MAG A650BN PCIE5 III
+Oficial: MSI Latinoamérica — MAG A650BN PCIE5 III
+Tienda Colombia: MercadoLibre Colombia [1]
+
+
+
+7. Gabinetes (Chasis)
+Corsair 4000D Airflow
+Oficial: Corsair — 4000D AIRFLOW Black
+Tiendas Colombia: MercadoLibre Colombia | Inpex Opción Colombia (Blanco) [1, 2]
+
+
+Cooler Master MasterBox Q300L
+Oficial: Cooler Master Español — MasterBox Q300L
+Tiendas Colombia: MercadoLibre Colombia | Tauret Computadores (versión Q300L V3) | Speed Logic (versión Q300L V2) [1, 2, 3]
+
+
+
+8. Refrigeración de CPU
+DeepCool AK400
+Oficial: DeepCool Español — AK400
+Tienda Colombia: MercadoLibre Colombia [1]
+
+
+ARCTIC Liquid Freezer III 240
+Oficial: ARCTIC — Liquid Freezer III 240
+Tienda Colombia: MercadoLibre Colombia (variante A-RGB)
+ [1]

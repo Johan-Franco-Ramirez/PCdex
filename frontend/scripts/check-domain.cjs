@@ -1,3 +1,4 @@
+// PCdex: Verifica restricciones del dominio del frontend mediante las comprobaciones configuradas.
 const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
@@ -11,26 +12,28 @@ function load(file) {
  new Function('require','exports',code)(name=>load(path.resolve(path.dirname(absolute),name+'.ts')),exports)
  return exports
 }
-const {catalog}=load('src/data/components.ts'),{categories}=load('src/data/categories.ts')
-const {diagnose,buildTotal}=load('src/services/builder.ts'),{parseImport}=load('src/services/admin.ts'),{searchCatalog}=load('src/services/catalog.ts')
+const {catalog}=load('../backend/tests/fixtures/frontend-legado/data/components.ts'),{categories}=load('src/data/categories.ts')
+const {diagnose,buildTotal}=load('../backend/tests/fixtures/frontend-legado/services/builder.ts'),{parseImport}=load('../backend/tests/fixtures/frontend-legado/services/admin.ts'),{searchCatalog}=load('src/services/catalog.ts')
 const {isAdmin,navigationFor,routeForUser}=load('src/routes/navigation.ts')
 const adminUser={username:'Admin',email:'admin@example.test',role:'ADMIN'}
 const regularUser={username:'Usuario',email:'user@example.test',role:'USUARIO'}
 const legacyUser={username:'Anterior',email:'legacy@example.test'}
 assert.deepEqual(navigationFor(adminUser),[...navigationFor(regularUser).filter(([route])=>route!=='profile'),['admin','Administración'],['profile','Mi perfil']])
-const publicRoutes=['home','catalog','builder','ai','comparison','component']
+const publicRoutes=['home','catalog','builder','comparison','component']
 for(const profile of [null,regularUser,legacyUser]) {
  assert.equal(isAdmin(profile),false)
  assert.deepEqual(navigationFor(profile).map(([route])=>route),[...publicRoutes.filter(route=>route!=='component'),...(profile?['profile']:[])])
- for(const route of publicRoutes)assert.equal(routeForUser(route,profile),route)
+ for(const route of publicRoutes)assert.equal(routeForUser(route,profile),!profile&&route==='builder'?'login':route)
+ assert.equal(routeForUser('ai',profile),'home')
 }
 for(const route of [...publicRoutes,'admin'])assert.equal(routeForUser(route,adminUser),route)
+assert.equal(routeForUser('ai',adminUser),'home')
 for(const route of ['login','register'])assert.equal(routeForUser(route,adminUser),'admin')
 assert.equal(routeForUser('admin',null),'login')
 assert.equal(routeForUser('admin',regularUser),'home')
 assert.equal(routeForUser('admin',legacyUser),'home')
 assert.equal(isAdmin({...regularUser,role:'ADMINISTRADOR'}),false)
-console.log('Roles correctos: ADMIN accede a todas las pestañas y Administración; usuarios y visitantes no acceden al panel.')
+console.log('Navegación verificada: constructor protegido, administración restringida y demo de IA sin enlazar.')
 assert.equal(categories.length,8)
 assert.equal(new Set(catalog.map(i=>i.id)).size,catalog.length)
 for(const category of categories)assert.ok(catalog.some(i=>i.category===category))
@@ -43,8 +46,8 @@ assert.equal(buildTotal({},catalog),0)
 assert.equal(buildTotal({Procesadores:'CPU-0042'},catalog),1849900)
 assert.equal(buildTotal({Procesadores:'DELETED'},catalog),0)
 assert.equal(diagnose({},catalog).some(c=>c.status==='pass'),false)
-assert.equal(searchCatalog('tarjetas graficas').length,1)
-assert.equal(searchCatalog('AK400')[0].category,'Refrigeración')
+assert.equal(searchCatalog('tarjetas graficas',catalog).length,1)
+assert.equal(searchCatalog('AK400',catalog)[0].category,'Refrigeración')
 assert.equal(searchCatalog('nuevo',[{...catalog[0],name:'Nuevo CPU'}]).length,1)
 assert.equal(parseImport(JSON.stringify(catalog)).length,catalog.length)
 assert.throws(()=>parseImport('{'))
@@ -56,9 +59,14 @@ assert.throws(()=>parseImport(JSON.stringify([{...catalog[0],specs:['bad']} ])))
 assert.throws(()=>parseImport(JSON.stringify([{...catalog[0],watts:'120'}])))
 assert.throws(()=>parseImport(JSON.stringify([{...catalog[0],generation:{}}])))
 console.log('Comprobaciones correctas: 8 categorías, búsqueda, totales, compatibilidad simulada e importaciones válidas e inválidas.')
+
+const {describeSpecification}=load('src/services/specifications.ts')
+assert.equal(describeSpecification('maxGpuLengthMm','360').value,'360 mm')
+assert.equal(describeSpecification('supportedFormFactors','ATX').label,'Tamaños de placa compatibles')
+assert.equal(describeSpecification('campoNuevo','valor').value,'valor')
 async function checkAI() {
- const {aiComponents}=load('src/data/aiComponents.ts')
- const {aiService,parseBudget}=load('src/services/aiService.ts')
+ const {aiComponents}=load('../backend/tests/fixtures/frontend-legado/data/aiComponents.ts')
+ const {aiService,parseBudget}=load('../backend/tests/fixtures/frontend-legado/services/aiService.ts')
  const items=[...catalog,...aiComponents]
  assert.equal(parseBudget('4 millones'),4000000)
  assert.equal(parseBudget('3,5 millones'),3500000)
@@ -85,6 +93,6 @@ async function checkAI() {
  assert.match(empty.content,/no permite/)
  const diagnosis=await aiService.reply('Verifica compatibilidad',context)
  assert.match(diagnosis.content,/Socket/)
- console.log('PCdex AI: generación completa, límite de presupuesto, cambios, eliminación, diagnóstico y catálogo vacío correctos.')
+ console.log('IA de demostración: pruebas históricas con datos simulados correctas; no valida el motor del backend.')
 }
 checkAI().catch(error=>{console.error(error);process.exitCode=1})

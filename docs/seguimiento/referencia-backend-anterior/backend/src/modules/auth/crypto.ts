@@ -1,28 +1,28 @@
-import { createCipheriv, createDecipheriv, randomBytes, scrypt as scryptCallback, timingSafeEqual, createHash } from 'node:crypto';
+/* PCdex: Agrupa operaciones criptográficas usadas por autenticación, contraseñas y TOTP. Cambiar claves puede afectar datos ya cifrados. */
+import { createCipheriv, createDecipheriv, randomBytes, scrypt as scryptCallback, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
 import * as OTPAuth from 'otpauth';
+import { verifyCompatiblePassword } from './password-compatibility.js';
 import { ApiError } from '../../domain.js';
 import { requiredSecret } from '../../config/database.js';
 const scrypt = promisify(scryptCallback);
+/** Deriva una huella de contraseña con sal para almacenarla sin guardar la contraseña original. */
 export async function hashPassword(password: string) {
     const salt = randomBytes(16).toString('hex');
     const key = await scrypt(password, salt, 64) as Buffer;
     return `${salt}:${key.toString('hex')}`;
 }
+/** Comprueba una contraseña candidata contra la huella almacenada. */
 export async function checkPassword(password: string, hash: string) {
-    const parts = hash.split(':');
-    if (parts.length !== 2 || !/^[a-f0-9]{32}$/i.test(parts[0] ?? '') || !/^[a-f0-9]{128}$/i.test(parts[1] ?? '')) return false;
-    const salt = parts[0]!;
-    const hex = parts[1]!;
-    const expected = Buffer.from(hex, 'hex');
-    const actual = await scrypt(password, salt, 64) as Buffer;
-    return expected.length === actual.length && timingSafeEqual(expected, actual);
+    return verifyCompatiblePassword(password, hash);
 }
+/** Cifra datos sensibles utilizando la clave configurada para el segundo factor. */
 export function encrypt(secret: string) {
     const key = createHash('sha256').update(requiredSecret('TOTP_ENCRYPTION_KEY')).digest(), iv = randomBytes(12), cipher = createCipheriv('aes-256-gcm', key, iv);
     const data = Buffer.concat([cipher.update(secret, 'utf8'), cipher.final()]);
     return [iv, cipher.getAuthTag(), data].map(x => x.toString('base64url')).join('.');
 }
+/** Descifra datos previamente protegidos; necesita la misma clave con la que se cifraron. */
 export function decrypt(value: string) {
     const parts = value.split('.');
     if (parts.length !== 3 || parts.some(part => !/^[A-Za-z0-9_-]+$/.test(part))) throw new Error('Secreto cifrado inválido.');
@@ -32,6 +32,7 @@ export function decrypt(value: string) {
     decipher.setAuthTag(tag);
     return Buffer.concat([decipher.update(data), decipher.final()]).toString('utf8');
 }
+/** Crea la configuración TOTP necesaria para vincular una aplicación de autenticación. */
 export function newTotp(email: string) {
     return new OTPAuth.TOTP({
         issuer: 'PCdex', label: email, algorithm: 'SHA1', digits: 6, period: 30, secret: new OTPAuth.Secret({
@@ -39,6 +40,7 @@ export function newTotp(email: string) {
         })
     });
 }
+/** Comprueba el código TOTP y obtiene el intervalo que permite impedir reutilizaciones. */
 export function totpStep(secret: string, token: string) {
     if (!/^\d{6}$/.test(token))
         throw new ApiError(400, 'Código TOTP inválido.');

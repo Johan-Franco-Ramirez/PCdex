@@ -1,5 +1,28 @@
 # Diagnóstico de Docker
 
+## 17 de noviembre de 2026: servicios nuevamente activos
+
+Johan informó que PCdex carga en el puerto 8081 y aportó `docker compose ... ps -a`: `pcdex-mysql-backend-1` y `pcdex-mysql-frontend-1` estaban `Up` desde hacía 52 minutos, y `pcdex-mysql-pcdex-db-1` estaba `Up` y `healthy`. El frontend exponía `127.0.0.1:8081` y MySQL `127.0.0.1:3307`. El asistente consultó `/api/components?limit=100`: se devolvieron 40 componentes, 40 con ambos enlaces de búsqueda y uno con imagen registrada. Se confirma el estado al momento de estas comprobaciones, no la causa exacta del error anterior ni el funcionamiento de todas las operaciones.
+
+Para un arranque posterior desde la raíz del proyecto puede utilizarse `docker compose --env-file backend/.env.mysql -f docker-compose.mysql.yml --profile app up -d --wait`. No es necesario reiniciar si ya funciona. No se cambió la contraseña ni se eliminaron volúmenes durante el diagnóstico. Falta probar en otra sesión que el arranque posterior funciona y, si el error se repite, capturar los logs y estado de ese mismo intento sin divulgar credenciales.
+
+## 17 de noviembre de 2026: MySQL no inicializado y contraseña ausente
+
+Johan compartió un error de Docker Desktop: `pcdex-db` no cumplió `service_healthy` y las aplicaciones dependientes no arrancaron; también compartió un registro de MySQL que indica que el directorio de datos parecía sin inicializar y no se proporcionó una opción de contraseña de root. El Compose local inspeccionado exige `MYSQL_ROOT_PASSWORD` y `MYSQL_PASSWORD` y publica la base en el volumen `pcdex-mysql-data`. Docker Desktop, los contenedores viejos y las ejecuciones con otro archivo o sin `--env-file` pueden tener una configuración diferente; por ahora no se conoce cuál produjo cada salida. `exited (0)` es un estado de salida del contenedor en ese momento y, sin contexto temporal, no explica por sí solo el error del registro. Johan confirmó código `0` al validar Compose. El primer comando de inspección falló por las comillas de la plantilla; el siguiente comando se simplificó para evitar comillas internas y aún debe ejecutarse.
+
+No se cambió ninguna contraseña, contenedor o volumen. El daemon rechazó el acceso desde la sesión del asistente. Queda pendiente que Johan comparta el estado y el volumen efectivamente montado, sin valores de `.env`. Primero ejecutar, desde la raíz del proyecto en PowerShell:
+
+```powershell
+docker compose --env-file backend/.env.mysql -f docker-compose.mysql.yml --profile app config -q
+docker compose --env-file backend/.env.mysql -f docker-compose.mysql.yml --profile app ps -a
+docker volume ls
+docker inspect pcdex-mysql-pcdex-db-1 --format '{{range .Mounts}}{{println .Type .Name .Destination}}{{end}}'
+```
+
+El volumen observado anteriormente se llamó `pcdex-mysql_pcdex-mysql-data`, pero debe verificarse en la ejecución actual. `config -q` valida la configuración sin imprimirla; si no muestra nada y termina con éxito es normal. No publicar el contenido de `.env`, ni usar `docker compose config` sin `-q` al compartir información, porque puede mostrar credenciales. No eliminar volúmenes, crear una nueva base, ejecutar migraciones/seed, ni reemplazar contraseñas mientras no se determine cuál volumen contiene los datos. En una base ya inicializada, editar variables de inicio no cambia automáticamente las contraseñas que MySQL ya tiene guardadas.
+
+**Resultado posterior:** Johan confirmó que `pcdex-mysql-pcdex-db-1` tiene montado `pcdex-mysql_pcdex-mysql-data` en `/var/lib/mysql`, el mismo nombre de volumen observado anteriormente. Esto confirma el montaje, pero no inspecciona su contenido ni confirma el estado actual del servicio. El asistente consultó `http://localhost:8081/api/components?limit=100` y recibió `success: true`, 40 componentes y una URL de imagen para `motherboard-1`, coincidentes con la comprobación anterior. Aún no se puede asegurar que esa respuesta provenga del mismo contenedor inspeccionado. El daemon sigue rechazando el acceso desde la sesión del asistente; queda pendiente el resultado de `docker compose ... ps -a` desde la terminal de Johan para relacionar los servicios con el error comunicado. No se reiniciaron ni modificaron contenedores o datos durante este diagnóstico.
+
 ## 17 de noviembre de 2026: acceso al puerto de MySQL desde el navegador
 
 La captura compartida muestra `ERR_INVALID_HTTP_RESPONSE` al abrir `127.0.0.1:3307` en Edge. Según `docker-compose.mysql.yml`, el puerto 3307 del equipo se dirige al 3306 de MySQL; este servicio usa el protocolo MySQL, no HTTP, por lo que el navegador no puede mostrarlo como página. La captura por sí sola no permite confirmar si MySQL está sano o si la aplicación está conectada.

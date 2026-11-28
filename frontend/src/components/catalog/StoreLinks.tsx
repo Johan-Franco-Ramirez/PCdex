@@ -1,6 +1,8 @@
+/* PCdex: Muestra enlaces externos de tiendas cuando están disponibles y permite abrirlos en una pestaña separada. */
 import { ArrowUpRight } from 'lucide-react'
 import type { StoreLinks as StoreLinksData } from '../../types/hardware'
 
+/** Valida una dirección externa antes de mostrarla como enlace de tienda. */
 function externalUrl(value: unknown): string | undefined {
   if (typeof value !== 'string' || !value.trim()) return undefined
   try {
@@ -12,8 +14,10 @@ function externalUrl(value: unknown): string | undefined {
   }
 }
 
+/** Renderiza los enlaces de compra externos disponibles para el componente. */
 export function StoreLinks({ links }: { links?: StoreLinksData | null }) {
   const stores = [
+    ...(links?.locales ?? []).map(link => ({ label: link.store, url: externalUrl(link.url) })),
     { label: 'Amazon', url: externalUrl(links?.amazon) },
     { label: 'Mercado Libre', url: externalUrl(links?.mercadolibre) },
   ].filter((store): store is { label: string; url: string } => Boolean(store.url))
@@ -38,7 +42,7 @@ export function StoreLinks({ links }: { links?: StoreLinksData | null }) {
           </a>
         ))}
       </div>
-      <p className="mt-2 text-xs text-slate-400">Son resultados de búsqueda; comprueba el modelo y su disponibilidad en la tienda.</p>
+      <p className="mt-2 text-xs text-slate-400">Comprueba el modelo, el precio y la disponibilidad directamente en cada tienda. Algunos enlaces son búsquedas.</p>
     </section>
   )
 }

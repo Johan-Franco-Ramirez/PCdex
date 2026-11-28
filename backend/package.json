@@ -12,32 +12,60 @@
     "start": "node dist/src/server.js",
     "prisma:generate": "prisma generate",
     "prisma:validate": "prisma validate",
-    "prisma:migrate": "prisma migrate dev",
-    "prisma:deploy": "prisma migrate deploy",
-    "db:push": "prisma db push",
-    "seed": "tsx prisma/seed.ts",
-    "test": "tsx --test tests/*.test.ts",
-    "typecheck": "tsc -p tsconfig.test.json"
-  },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
+    "prisma:migrate": "tsx scripts/run-prisma-safely.ts migrate-dev",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "seed": "tsx src/seed.ts",
+    "test": "tsx --test tests/unit.test.ts",
+    "test:api:v1": "tsx --test tests/api-v1.test.ts",
+    "test:auth-providers": "node --import tsx --test tests/auth-providers.test.mjs",
+    "test:auth-mysql-isolated": "node --import tsx --test tests/auth-mysql-isolated.test.mjs",
+    "admin:create": "tsx scripts/create-admin.ts",
+    "import:json": "tsx scripts/import-json.ts",
+    "db:deploy": "tsx scripts/run-prisma-safely.ts deploy",
+    "test:integration": "tsx --test tests/sql.integration.ts",
+    "test:sql": "node scripts/tests-pendientes.mjs",
+    "local:init": "node scripts/init-mysql.mjs",
+    "dev:local": "node --env-file=.env.mysql --import tsx src/server.ts",
+    "admin:create:local": "node --env-file=.env.mysql --import tsx scripts/create-admin.ts",
+    "test:sql:local": "node scripts/tests-pendientes.mjs",
+    "db:prepare:local": "node --env-file=.env.mysql --import tsx scripts/prepare-db.ts",
+    "seed:local": "node --env-file=.env.mysql --import tsx src/seed.ts",
+    "db:prepare": "tsx scripts/prepare-db.ts",
+    "test:browser:local": "node scripts/tests-pendientes.mjs",
+    "test:security": "tsx --test tests/security.integration.ts",
+    "test:favorites": "tsx --test tests/favorites-isolated.test.ts tests/favorites-routes.test.ts",
+    "db:check:local": "node --env-file=.env.mysql --import tsx scripts/check-mysql.ts",
+    "validate:catalog:example": "tsx scripts/validar-ejemplo-catalogo.ts",
+    "prisma:deploy": "tsx scripts/run-prisma-safely.ts deploy",
+    "db:push": "tsx scripts/run-prisma-safely.ts push",
+    "seed:main": "tsx prisma/seed.ts",
+    "test:main:unit": "tsx --test tests/builds.test.ts tests/compatibility.test.ts tests/import.test.ts",
+    "typecheck:main": "tsc -p tsconfig.test.json"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
     "cors": "^2.8.5",
     "dotenv": "^16.6.1",
-    "express": "^5.1.0",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.7.3",
+    "express-session": "^1.19.0",
     "google-auth-library": "^11.3.4",
     "nodemailer": "^10.5.0",
+    "otpauth": "^9.6.0",
     "zod": "^4.1.0"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.0",
-    "@types/node": "^24.0.0",
+    "@types/express-session": "^1.19.0",
+    "@types/node": "^22.0.0",
     "@types/nodemailer": "^7.0.12",
     "prisma": "6.19.0",
-    "tsx": "^4.20.0",
-    "typescript": "~5.9.3"
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  },
+  "allowScripts": {
+    "prisma@6.19.0": true,
+    "@prisma/engines@6.19.0": true
   }
 }

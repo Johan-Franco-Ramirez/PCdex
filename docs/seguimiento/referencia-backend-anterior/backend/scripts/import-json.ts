@@ -1,3 +1,4 @@
+// PCdex: Importa datos JSON al proyecto. Antes de ejecutarlo se deben revisar el archivo de entrada y la base de destino.
 import 'dotenv/config';
 import { readFile } from 'node:fs/promises';
 import { prisma } from '../src/config/database.js';

@@ -1,4 +1,6 @@
+/* PCdex: Compone la pantalla de registro mediante el formulario de autenticación compartido. */
 import AuthForm from '../Login/AuthForm'
-import type { DemoUser } from '../../types/auth'
+import type { AuthUser } from '../../services/api'
 import type { Route } from '../../routes/navigation'
-export default function RegisterPage(props: { onSuccess: (user: DemoUser) => void; navigate: (route: Route) => void }) { return <AuthForm mode="register" {...props}/> }
+/** Compone la pantalla de registro. */
+export default function RegisterPage(props: { onSuccess: (user: AuthUser) => void; navigate: (route: Route) => void }) { return <AuthForm mode="register" {...props}/> }

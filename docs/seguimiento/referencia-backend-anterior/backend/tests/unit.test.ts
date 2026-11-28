@@ -1,3 +1,4 @@
+// PCdex: Agrupa pruebas unitarias de reglas y funciones compartidas del backend.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { seedData } from './fixtures.remote.js';

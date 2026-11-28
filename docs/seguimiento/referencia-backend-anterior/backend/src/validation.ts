@@ -1,14 +1,18 @@
+/* PCdex: Comprueba y transforma datos recibidos antes de que entren en la lógica de negocio o lleguen a la base. */
 import { ApiError, categories, profiles, type Category, type Component, type Specs, type Profile } from './domain.js';
+/** Comprueba que la entrada sea un objeto antes de acceder a sus campos. */
 export function object(value: unknown): Record<string, unknown> {
     if (!value || typeof value !== 'object' || Array.isArray(value))
         throw new ApiError(400, 'Se esperaba un objeto JSON.');
     return value as Record<string, unknown>;
 }
+/** Valida y normaliza una cadena utilizando el nombre y límite indicados para informar errores. */
 export function text(value: unknown, field: string, max = 300): string {
     if (typeof value !== 'string' || !value.trim() || value.length > max)
         throw new ApiError(400, `${field}: texto requerido (máximo ${max}).`);
     return value.trim();
 }
+/** Valida un identificador de entrada antes de utilizarlo en consultas. */
 export function id(value: unknown): string {
     const v = text(value, 'id', 100);
     if (!/^[a-zA-Z0-9_-]+$/.test(v))
@@ -20,21 +24,25 @@ export function id(value: unknown): string {
 export function componentId(value: unknown): string {
     return text(value, 'id', 100);
 }
+/** Comprueba que un valor numérico cumpla las restricciones positivas esperadas. */
 export function positive(value: unknown, field: string): number {
     if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0 || value > 1e12)
         throw new ApiError(400, `${field} debe ser numérico y mayor que cero.`);
     return value;
 }
+/** Valida la categoría frente a las categorías admitidas por el dominio. */
 export function category(value: unknown): Category {
     if (!categories.includes(value as Category))
         throw new ApiError(400, 'Categoría inválida.');
     return value as Category;
 }
+/** Valida el perfil de uso para que la lógica trabaje con valores admitidos. */
 export function profile(value: unknown): Profile {
     if (!profiles.includes(value as Profile))
         throw new ApiError(400, 'Perfil inválido.');
     return value as Profile;
 }
+/** Valida la colección de identificadores suministrada por la solicitud. */
 export function ids(value: unknown): string[] {
     if (!Array.isArray(value) || value.length > 8)
         throw new ApiError(400, 'componentIds debe ser un arreglo de hasta ocho IDs.');
@@ -62,6 +70,7 @@ export const fields: Record<Category, Record<string, 'text' | 'number' | 'list'>
         type: 'text', sockets: 'list', heightMm: 'number'
     }
 };
+/** Valida la estructura y especificaciones de un componente según su categoría. */
 export function component(value: unknown, componentId: string): Component {
     const v = object(value), c = category(v.category), raw = object(v.specs), specs: Record<string, unknown> = {};
     for (const [key, val] of Object.entries(raw)) {
@@ -96,6 +105,7 @@ export function component(value: unknown, componentId: string): Component {
         }), estimatedPrice: v.estimatedPrice === null ? null : money(v.estimatedPrice, 'estimatedPrice'), priceSource: v.priceSource == null ? null : text(v.priceSource, 'priceSource'), priceReferenceDate: date, priceKind: v.priceKind, currency: 'COP', active: v.active, specs: specs as Specs[Category]
     } as Component;
 }
+/** Valida un importe monetario antes de utilizarlo en cálculos o persistencia. */
 export function money(value: unknown, field: string): number {
     const amount = positive(value, field);
     if (Math.abs(amount * 100 - Math.round(amount * 100)) > 0.001)

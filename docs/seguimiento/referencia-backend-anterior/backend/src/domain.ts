@@ -1,3 +1,4 @@
+/* PCdex: Define las categorías, estructuras y errores compartidos que utiliza la lógica del backend. */
 export const categories = ['cpu', 'gpu', 'motherboard', 'ram', 'storage', 'psu', 'case', 'cooler'] as const;
 export type Category = typeof categories[number];
 export const labels: Record<Category, string> = { cpu: 'Procesadores', gpu: 'Tarjetas gráficas', motherboard: 'Motherboards', ram: 'Memoria RAM', storage: 'Almacenamiento', psu: 'Fuentes de poder', case: 'Gabinetes', cooler: 'Refrigeración' };

@@ -44,3 +44,5 @@ El archivo **no se carga automáticamente** ni modifica registros existentes. El
 - Definir trazabilidad de fuentes en el propio modelo/API, soporte de `MT/s`, revisión de BIOS y granularidad de modelos de GPU. El esquema actual no incluye campos para fuente técnica por especificación ni datos históricos de precios reales.
 - Verificar la persistencia de cuentas MySQL y probar la importación y consultas de extremo a extremo sobre una base de pruebas aislada.
 - Reconciliar las métricas de potencia de CPU y GPU: el TDP nominal de CPU y los vatios de tarjeta GPU no son directamente un consumo máximo garantizado. La regla actual es una estimación que necesita revisión para recomendaciones reales.
+
+> Actualización posterior: el archivo catalogo-verificado.json contiene 74 componentes de procedencias distintas y no todos están verificados. Se conservó la muestra de ocho. Ver [catálogo consolidado](catalogo-74-integracion.md).

@@ -1,5 +1,7 @@
 # Bitácora consolidada de PCdex
 
+**28 de noviembre de 2026:** se retiraron 104 archivos de dependencias del seguimiento en el commit local `4759ded`, tras autorización; sus huellas confirmaron que permanecen intactos en el equipo. Se actualizó la guía de instalación y el alias Docker de la API. En contenedores temporales se instalaron dependencias, generó el cliente Prisma y compilaron ambos proyectos; la configuración inicial rechazó una segunda escritura y Nginx conectó con una API simulada sin puertos publicados. La base activa no se migró ni se reiniciaron servicios. npm indicó cuatro alertas altas en backend y trece en frontend, de ellas cuatro altas y nueve moderadas; quedan pendientes de revisión.
+
 Una consulta de solo lectura encontró dos migraciones completadas y ninguna de las seis tablas de integración consultadas en la base activa. El esquema dual no se aplicó a esa base; no reconstruir los servicios contra ella hasta acordar y autorizar una migración específica.
 
 La integración `927444e` se trasladó a la carpeta oficial por avance rápido desde `af462cb`, con una rama local de respaldo. Antes se creó un respaldo privado de MySQL y se comprobó su restauración y conservación en un servidor temporal. Pasaron en aislamiento compilaciones, tipos, lint, pruebas seleccionadas, cuentas y doce migraciones; Google y correo se simularon y Playwright solo enumeró sus pruebas. No se migró ni modificó la base de trabajo, ni se reiniciaron los servicios. Permanecen la protección del esquema dual y cuatro alertas altas de npm para revisión.

@@ -1,5 +1,7 @@
 # Estado de PCdex
 
+> 28 de noviembre: las 104 rutas de dependencias del backend dejaron de seguirse en Git, conservando sus archivos locales. Se verificó instalación en limpio, compilación y conexión de Nginx con una API simulada; no se verificó el arranque integrado contra la base activa. Siguen pendientes la migración autorizada de la base y la revisión de alertas npm.
+
 > Base activa: dos migraciones completadas y ninguna de las seis tablas nuevas consultadas. El código integrado no implica que esta base esté migrada; no reconstruir servicios contra ella antes de acordar y autorizar la migración.
 
 > Estado posterior: la carpeta oficial avanzó a `927444e` mediante fast-forward. Su versión compiló y pasó pruebas revisadas en aislamiento, incluidas cuentas y migraciones en MySQL temporal; Google y correo se simularon. Se restauró un respaldo privado para verificarlo, sin modificar la base activa. Las anotaciones siguientes describen estados anteriores. No se hizo push.

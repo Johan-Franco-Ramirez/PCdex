@@ -1,3 +1,5 @@
+# PCdex: conserva el volumen y los nombres de servicios de la instalación local.
+# La definición alternativa de main permanece en backend/compose.yaml para su revisión.
 name: pcdex-mysql
 services:
   pcdex-db:

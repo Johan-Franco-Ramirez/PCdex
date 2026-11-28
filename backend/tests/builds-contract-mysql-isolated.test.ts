@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import type { AddressInfo } from 'node:net';
+import { createApp } from '../src/app.js';
+import { prisma } from '../src/config/database.js';
+import { categories, labels } from '../src/domain.js';
+import { seedData } from '../src/seed-data.js';
+import { createComponent } from '../src/modules/catalog/catalog.repository.js';
+
+test('ambas rutas de generación requieren sesión y conservan el motor local', async () => {
+    assert.equal(process.env.PCDEX_BUILDS_TEST_ISOLATED, 'yes');
+    assert.equal(process.env.DATABASE_URL, process.env.TEST_DATABASE_URL);
+    assert.match(new URL(process.env.DATABASE_URL!).pathname, /^\/pcdex_test_[a-zA-Z0-9_]+$/);
+    await prisma.category.createMany({ data: categories.map(category => ({ id: category, name: labels[category] })) });
+    await prisma.role.create({ data: { name: 'USER' } });
+    const ids = new Set(['cpu-1','gpu-1','motherboard-1','ram-1','storage-1','psu-1','case-1','cooler-1']);
+    const items = seedData().components.filter(item => ids.has(item.id));
+    for (const item of items) await createComponent(item);
+    const budget = items.reduce((sum, item) => sum + item.estimatedPrice!, 0) + 100;
+    const server = createApp().listen(0, '127.0.0.1');
+    try {
+        await once(server, 'listening');
+        const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+        const ready = await fetch(`${base}/health/ready`);
+        assert.equal(ready.status, 200);
+        assert.equal(((await ready.json()) as {status:string}).status, 'ready');
+        const mainCatalog = await (await fetch(`${base}/api/componentes?limit=100`)).json() as {data:unknown[]; meta:{total:number}};
+        assert.equal(mainCatalog.meta.total, 8);
+        assert.equal(mainCatalog.data.length, 8);
+        const session = await fetch(`${base}/api/auth/session`);
+        const guestCookie = session.headers.get('set-cookie')!.split(';')[0];
+        assert.ok(guestCookie);
+        const guestCsrf = ((await session.json()) as {data:{csrfToken:string}}).data.csrfToken;
+        const post = (path: string, cookie: string, csrf: string, body: unknown) => fetch(base + path, { method: 'POST', headers: { cookie, 'x-csrf-token': csrf, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+        assert.equal((await post('/api/builds/validar', guestCookie, guestCsrf, { componente_ids: [...ids] })).status, 200);
+        assert.equal((await post('/api/builds/generar', guestCookie, guestCsrf, { presupuesto: budget, uso: 'gaming' })).status, 401);
+        assert.equal((await post('/api/v1/builds/generate', guestCookie, guestCsrf, { presupuesto: budget, uso: 'gaming' })).status, 401);
+        const registered = await post('/api/auth/register', guestCookie, guestCsrf, { email: 'prueba@example.invalid', username: 'Prueba', password: 'clave-ficticia-123' });
+        assert.equal(registered.status, 201);
+        const cookie = registered.headers.get('set-cookie')!.split(';')[0];
+        assert.ok(cookie);
+        const csrf = ((await registered.json()) as {data:{csrfToken:string}}).data.csrfToken;
+        const main = await post('/api/builds/generar', cookie, csrf, { presupuesto: budget, uso: 'gaming' });
+        assert.equal(main.status, 200);
+        const result = (await main.json()) as {data:{componente_ids:string[]; compatible:boolean; componentes:{priceKind:string}[]}; meta:{nota:string}};
+        assert.deepEqual(new Set(result.data.componente_ids), ids);
+        assert.equal(result.data.compatible, true);
+        assert.ok(result.data.componentes.every(item => item.priceKind === 'DEMO'));
+        assert.match(result.meta.nota, /provisionales/);
+        const local = await post('/api/v1/builds/generate', cookie, csrf, { presupuesto: budget, uso: 'gaming' });
+        assert.equal(local.status, 200);
+        const invalid = await post('/api/builds/generar', cookie, csrf, { presupuesto: -1, uso: 'gaming' });
+        assert.equal(invalid.status, 400);
+        const noCsrf = await post('/api/builds/generar', cookie, '', { presupuesto: budget, uso: 'gaming' });
+        assert.equal(noCsrf.status, 403);
+    } finally {
+        await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+        await prisma.$disconnect();
+    }
+});

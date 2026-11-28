@@ -28,6 +28,8 @@ test('refrigeración líquida no usa el límite de altura de un disipador de air
   const data = seedData();
   const cooler = data.components.find(item => item.id === 'cooler-1')!;
   const box = data.components.find(item => item.id === 'case-1')!;
+  assert.equal(cooler.category, 'cooler');
+  assert.equal(box.category, 'case');
   const get = () => compatibility([cooler, box]).checks.find(check => check.rule === 'Altura del refrigerador')!;
   cooler.specs.type = 'Liquid (AIO)'; cooler.specs.heightMm = 10;
   assert.equal(get().status, 'UNVERIFIED');

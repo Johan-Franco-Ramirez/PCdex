@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { seedData } from '../src/seed-data.js';
+import { AppError } from '../src/shared/errors.js';
+import { seleccionarBuildLocal } from '../src/modules/builds/builds.exact.js';
+
+test('la búsqueda exacta usa el motor local y respeta criterios, presupuesto y límites', async () => {
+    const ids = new Set(['cpu-1','gpu-1','motherboard-1','ram-1','storage-1','psu-1','case-1','cooler-1']);
+    const items = seedData().components.filter(item => ids.has(item.id));
+    const gpu = items.find(item => item.category === 'gpu');
+    assert.ok(gpu && gpu.category === 'gpu' && gpu.estimatedPrice !== null);
+    const better = structuredClone(gpu);
+    better.id = 'gpu-mas-vram';
+    better.specs.vramGB = 16;
+    better.estimatedPrice = gpu.estimatedPrice + 100;
+    const cpu = items.find(item => item.category === 'cpu');
+    assert.ok(cpu && cpu.category === 'cpu' && cpu.estimatedPrice !== null);
+    const workCpu = structuredClone(cpu);
+    workCpu.id = 'cpu-mas-nucleos';
+    workCpu.specs.cores = 8;
+    workCpu.estimatedPrice = cpu.estimatedPrice + 100;
+    const options = [...items, better, workCpu];
+    const budget = items.reduce((sum, item) => sum + item.estimatedPrice!, 0) + 100;
+    const limits = { maxNodos: 10000, timeoutMs: 10000 };
+    const gaming = await seleccionarBuildLocal(options, budget, 'gaming', limits);
+    assert.ok(gaming.componentes.some(item => item.id === better.id));
+    assert.ok(gaming.componentes.some(item => item.id === cpu.id));
+    assert.ok(gaming.total.lte(budget));
+    const work = await seleccionarBuildLocal(options, budget, 'trabajo', limits);
+    assert.ok(work.componentes.some(item => item.id === workCpu.id));
+    assert.ok(work.componentes.some(item => item.id === gpu.id));
+    const office = await seleccionarBuildLocal(options, budget, 'ofimatica', limits);
+    assert.ok(office.componentes.some(item => item.id === gpu.id));
+    assert.ok(office.total.lt(gaming.total));
+    await assert.rejects(seleccionarBuildLocal(options, budget, 'gaming', { ...limits, maxNodos: 1 }), (error: unknown) => error instanceof AppError && error.status === 503);
+    const noMetrics = options.map(item => item.category === 'gpu' ? { ...item, specs: { ...item.specs, vramGB: undefined } } : item);
+    await assert.rejects(seleccionarBuildLocal(noMetrics, budget, 'gaming', limits), (error: unknown) => error instanceof AppError && error.code === 'CATALOGO_INSUFICIENTE');
+});

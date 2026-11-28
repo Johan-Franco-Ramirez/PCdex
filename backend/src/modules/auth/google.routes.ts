@@ -4,7 +4,6 @@ import { OAuth2Client, CodeChallengeMethod } from 'google-auth-library';
 import { Prisma } from '@prisma/client';
 import { Router, type Request, type Response } from 'express';
 import { prisma, frontendOrigin } from '../../config/database.js';
-import { hashPassword } from './crypto.js';
 
 export const googleAuth = Router();
 const save = (req: Request) => new Promise<void>((resolve, reject) => req.session.save(error => error ? reject(error) : resolve()));
@@ -33,18 +32,23 @@ function config() {
 googleAuth.get('/google', async (req, res) => {
     const settings = config();
     if (!settings) return fail(res, 'no_configurado');
-    // state vincula la respuesta a esta sesión; nonce vincula el token a este intento.
-    // PKCE añade un verificador secreto que se comprobará al intercambiar el código.
+    const setup = req.query.intent === 'crear_contrasena';
+    if (setup) {
+        const user = req.session.userId ? await prisma.user.findUnique({where:{id:req.session.userId},include:{roles:true,googleIdentity:true}}) : null;
+        if (!user || user.passwordHash !== null || !user.googleIdentity || (req.session.credentialVersion ?? 0) !== user.credentialVersion || (user.roles.some(role=>role.roleName==='ADMIN') && !req.session.mfa))
+            return res.redirect(303, front('profile?google_setup_error=no_disponible'));
+    }
+    // state y nonce vinculan la respuesta al intento; PKCE protege el intercambio.
     const state = randomBytes(32).toString('hex');
     const nonce = randomBytes(32).toString('hex');
     const verifier = randomBytes(32).toString('base64url');
     const challenge = createHash('sha256').update(verifier).digest('base64url');
-    req.session.googleOAuth = { state, nonce, verifier, expiresAt: Date.now() + 10 * 60_000 };
+    req.session.googleOAuth = { state, nonce, verifier, expiresAt: Date.now() + 10 * 60_000, mode:setup?'setup':'login', ...(setup?{userId:req.session.userId}:{}) };
     await save(req);
     const client = new OAuth2Client({ clientId: settings.clientId, clientSecret: settings.clientSecret, redirectUri: settings.redirectUri });
     return res.redirect(302, client.generateAuthUrl({
         response_type: 'code', scope: ['openid', 'email', 'profile'], state, nonce,
-        code_challenge: challenge, code_challenge_method: CodeChallengeMethod.S256
+        code_challenge: challenge, code_challenge_method: CodeChallengeMethod.S256, ...(setup?{prompt:'login'}:{})
     }));
 });
 
@@ -66,15 +70,27 @@ googleAuth.get('/google/callback', async (req, res) => {
         const client = new OAuth2Client({ clientId: settings.clientId, clientSecret: settings.clientSecret, redirectUri: settings.redirectUri });
         const { tokens } = await client.getToken({ code, codeVerifier: attempt.verifier });
         if (!tokens.id_token) return fail(res, 'fallo');
-        // Google firma el token: se verifica para este cliente y después se comprueban
-        // el nonce y el correo verificado antes de crear o recuperar una identidad.
+        // Se comprueban la firma, el cliente previsto, el nonce y el correo verificado.
         const ticket = await client.verifyIdToken({ idToken: tokens.id_token, audience: settings.clientId });
         const profile = ticket.getPayload();
         if (!profile || profile.nonce !== attempt.nonce || !profile.sub || profile.sub.length > 255 ||
             !profile.email || profile.email_verified !== true) return fail(res, 'fallo');
         const email = profile.email.trim().toLowerCase();
         if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(res, 'fallo');
-        const randomPassword = await hashPassword(randomBytes(32).toString('base64url'));
+        if (attempt.mode === 'setup') {
+            const user = req.session.userId && req.session.userId === attempt.userId ? await prisma.user.findUnique({where:{id:req.session.userId},include:{googleIdentity:true,roles:true}}) : null;
+            if (!user || user.passwordHash !== null || user.googleIdentity?.googleSub !== profile.sub || (req.session.credentialVersion ?? 0) !== user.credentialVersion || (user.roles.some(role=>role.roleName==='ADMIN') && !req.session.mfa))
+                return res.redirect(303, front('profile?google_setup_error=no_disponible'));
+            const proof = randomBytes(32).toString('hex');
+            const tokenHash = createHash('sha256').update(proof).digest('hex');
+            await prisma.$transaction(async tx => {
+                await tx.googleReauthProof.deleteMany({where:{sessionId:req.sessionID}});
+                await tx.googleReauthProof.create({data:{tokenHash,sessionId:req.sessionID,expiresAt:new Date(Date.now()+5*60_000)}});
+            });
+            req.session.googleReauthProof = proof;
+            await save(req);
+            return res.redirect(303, front('profile?google_setup=1'));
+        }
         const user = await prisma.$transaction(async tx => {
             const identity = await tx.googleIdentity.findUnique({
                 where: { googleSub: profile.sub }, include: { user: { include: { roles: true } } }
@@ -84,7 +100,7 @@ googleAuth.get('/google/callback', async (req, res) => {
             const name = (profile.name?.trim() || email.split('@')[0] || 'Usuario').slice(0, 80);
             const created = await tx.user.create({
                 data: {
-                    email, username: name, passwordHash: randomPassword,
+                    email, username: name, passwordHash: null,
                     roles: { create: { role: { connect: { name: 'USER' } } } },
                     googleIdentity: { create: { googleSub: profile.sub } }
                 },
@@ -97,6 +113,7 @@ googleAuth.get('/google/callback', async (req, res) => {
         if (user.user.roles.some(role => role.roleName === 'ADMIN')) return fail(res, 'admin_requiere_acceso');
         await regenerate(req);
         req.session.userId = user.user.id;
+        req.session.credentialVersion = user.user.credentialVersion;
         req.session.csrf = randomBytes(32).toString('hex');
         await save(req);
         return res.redirect(303, front('home'));

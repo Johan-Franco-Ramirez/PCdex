@@ -5,3 +5,5 @@ Esta copia conserva una ficha de demostración, sus ofertas y su componente visu
 También se conservan aquí las fuentes previas de ofertas y benchmarks de demostración, trasladados al módulo demo del backend.
 
 Se conserva saved.ts como referencia: no tenía consumidores en la aplicación ni en las pruebas revisadas; no se borraron datos de navegador.
+
+Las pantallas y estilos de la demo de IA de main también se conservan aquí. Su lógica y datos ficticios están en los fixtures históricos de backend; no forman parte del constructor activo.

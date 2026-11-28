@@ -4,11 +4,13 @@ import { prisma, requiredSecret } from '../../config/database.js';
 declare module 'express-session' {
     interface SessionData {
         userId?: string;
+        credentialVersion?: number;
         pendingUserId?: string;
         pendingUntil?: number;
         csrf?: string;
         mfa?: boolean;
-        googleOAuth?: { state: string; nonce: string; verifier: string; expiresAt: number };
+        googleOAuth?: { state: string; nonce: string; verifier: string; expiresAt: number; mode?: 'login' | 'setup'; userId?: string };
+        googleReauthProof?: string;
     }
 }
 export class SqlSessionStore extends Store {

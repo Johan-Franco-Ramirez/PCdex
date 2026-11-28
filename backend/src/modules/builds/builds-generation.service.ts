@@ -37,17 +37,23 @@ export async function generarBuild(presupuesto: number, uso: string) {
     if (minimos.reduce((a, b) => a + b, 0) > limite)
         throw new ApiError(422, 'El presupuesto es insuficiente para cubrir el precio mínimo de todas las categorías.');
     const restantes = Array(orden.length + 1).fill(0) as number[];
-    for (let i = orden.length - 1; i >= 0; i--) restantes[i] = restantes[i + 1] + minimos[i];
+    for (let i = orden.length - 1; i >= 0; i--) {
+        const next = restantes[i + 1], minimum = minimos[i];
+        if (next === undefined || minimum === undefined) throw new Error('Límites de búsqueda incompletos.');
+        restantes[i] = next + minimum;
+    }
     let intentos = 0;
     let agotado = false;
     const buscar = (indice: number, elegidos: Component[], costo: number): Component[] | undefined => {
         // Avanza una categoría por nivel. Al completar las ocho se exige que las reglas
         // sean verificables; las combinaciones con errores se descartan anticipadamente.
         if (indice === orden.length) return evaluarBuild(elegidos).compatible ? elegidos : undefined;
-        for (const candidato of pools.get(orden[indice])!) {
+        const categoria = orden[indice], minimoRestante = restantes[indice + 1];
+        if (!categoria || minimoRestante === undefined) throw new Error('Límites de búsqueda incompletos.');
+        for (const candidato of pools.get(categoria) ?? []) {
             if (++intentos > MAX_INTENTOS) { agotado = true; return undefined; }
             const nuevoCosto = costo + Math.round(candidato.estimatedPrice! * 100);
-            if (nuevoCosto + restantes[indice + 1] > limite) continue;
+            if (nuevoCosto + minimoRestante > limite) continue;
             const seleccion = [...elegidos, candidato];
             // Las reglas con datos incompletos permanecen pendientes hasta el final.
             if (evaluarBuild(seleccion).errores.length) continue;

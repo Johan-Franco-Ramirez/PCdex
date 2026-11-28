@@ -1,5 +1,25 @@
 # Estado de PCdex
 
+> `prisma:migrate` también está protegido mientras coexistan los dos historiales; se verificó sin conexión a la base. La última consulta de GitHub mantuvo `main` en `a522222` y `feature/backend-api` en `316bd00`. Los candidatos de pruebas y documentación no incluidos se conservan localmente, pendientes de clasificación.
+
+> Dos pruebas de favoritos seleccionadas pasaron con repositorios simulados, sin base MySQL. El conjunto restante de archivos candidatos no se ha incorporado automáticamente.
+
+> El contenido exacto preparado se probó en contenedores sin red: compilación, tipos y pruebas seleccionadas pasaron. Playwright solo listó sus dos pruebas funcionales. Una búsqueda limitada de patrones de secretos no halló coincidencias; no sustituye una auditoría completa.
+
+> Revisión posterior del 27 de noviembre: los comandos habituales de migración quedan bloqueados mientras coexistan los dos historiales; la prueba aislada de main usa por defecto el código integrado. Pasaron compilaciones, lint, pruebas revisadas y ensayos en MySQL temporal; Google y correo se simularon. Se construyó la imagen backend y se comprobó su bloqueo de migración. La auditoría npm reportó cuatro vulnerabilidades altas. El merge sigue abierto en HEAD separado: Git rechazó cambiar de rama durante el merge. No se hizo pull ni se modificó la carpeta oficial o su base.
+
+> Última comprobación del 27 de noviembre: las compilaciones de frontend y backend, lint y pruebas frontend, tipos del backend y pruebas unitarias y HTTP simuladas revisadas pasaron en Docker aislado. Se corrigió una respuesta CSRF que inicialmente devolvía 500. Esto no comprueba Google, correo ni la base real; el pull y el traslado al proyecto oficial siguen pendientes.
+
+> También pasaron tres recorridos de cuentas, perfil y favoritos y dos pruebas de migración desde main con MySQL temporal y doce migraciones. Los proveedores Google y correo se simularon; aún se debe revisar el índice y la integración oficial.
+
+> Conciliación actual: Git ya no muestra archivos en conflicto en la copia aislada. Antes de integrar en VS Code se deben comprobar el índice, las compilaciones y las pruebas completas. El commit local de resguardo es `af462cb`; no se ha hecho pull ni push, y no se ha migrado la base real. Las anotaciones siguientes conservan el estado observado en sus respectivas fechas.
+
+> 27 de noviembre, revisión posterior: los cuatro errores de tipos en pruebas históricas quedaron corregidos y la revisión completa de tipos pasó. Los recorridos adaptados de registro, credenciales y perfil/favoritos pasaron con MySQL temporal; Google y correo se simularon. La integración aún debe revisarse y trasladarse al proyecto oficial antes del pull. Ver [integración](integracion-git-base-2026-11-25.md).
+
+> 27 de noviembre, comprobación anterior: las pruebas de catálogo y API revisadas pasaron, igual que el ensayo de doce migraciones en MySQL temporal con Windows PowerShell 5. En ese momento la revisión de tipos tenía cuatro errores en pruebas históricas; después se corrigieron. El pull en la carpeta oficial sigue pendiente. Ver [integración de Git y base](integracion-git-base-2026-11-25.md).
+
+> 27 de noviembre de 2026: no quedan conflictos marcados en el área aislada. La integración todavía no está lista para el pull en VS Code: falta revisar equivalencias y migración de datos, el índice y el traslado al proyecto oficial. Pasaron pruebas de autenticación, ensambles y favoritos con MySQL temporal; Google y correo reales no se probaron. Ver [integración de Git y base](integracion-git-base-2026-11-25.md).
+
 > 18 de noviembre de 2026: se corrigió la prueba funcional y se verificaron casos simulados de API y Google/correo. La integración en copia aislada aún tiene conflictos sin resolver y no debe mezclarse. Ver [revisión](revision-actualizacion-2026-11-18.md).
 
 > 18 de noviembre de 2026: `feature/backend-api` está publicada, pero aún no está integrada en el `main` remoto (`b5a601d`). La simulación muestra conflictos que requieren conciliación. Ver [revisión de actualización](revision-actualizacion-2026-11-18.md).
@@ -111,9 +131,19 @@ Integración aislada iniciada: quedan 23 rutas divergentes pendientes; la API in
 
 > 25 de noviembre: compatibilidad de huellas históricas añadida en la copia de VS Code y probada en imagen aislada; la integración de main y sus conflictos siguen pendientes. Ver [bitácora](bitacora.md).
 
+## Registros históricos de integración de main
+
+Verificación de integración: frontend compila y pasa prueba de dominio; backend no compila y API v1 no está integrada. Se requieren conciliación de modelos, dependencias, autenticación y migraciones antes de preparar la rama.
+
+Consulta de main de PCdex: el worktree aislado ya está en 545663e, el mismo SHA del remoto al consultarlo. Incluye código OAuth Google, aún sin validación funcional; los contenedores en ejecución no se reconstruyeron y la integración sigue incompleta.
+
+## Registros adicionales de la rama local
+
+### Verificación Git — 17 de noviembre de 2026
+
 > 25 de noviembre: edición del nombre del perfil incorporada y probada con datos ficticios; la interfaz de perfil y la integración de main siguen pendientes. Ver [bitácora](bitacora.md).
 
-## 25 de noviembre de 2026 — Interfaz oficial y datos mostrados
+### 25 de noviembre de 2026 — Interfaz oficial y datos mostrados
 
 Se trasladaron a la carpeta oficial del proyecto los cambios revisados de navegación, comparación, ficha y perfil. Se guardó fuera del repositorio un respaldo local de los cuatro archivos reemplazados; no contiene credenciales. La interfaz oficial dejó de consumir /api/demo y de mostrar benchmarks y ofertas simuladas; Ofertas presenta enlaces del catálogo y remite a cada tienda para consultar precio y disponibilidad. Los precios provisionales del catálogo se conservan identificados como estimaciones. El backend demo se mantiene por compatibilidad y no constituye una fuente de precios reales.
 
@@ -123,13 +153,13 @@ Pendiente: conciliar las funciones y datos de main, completar y probar los puent
 
 Jira propuesta, no creada: integrar favoritos persistentes y conciliación de cuentas. Pasos: comparar esquemas, implementar puente sin equivalencias supuestas y probar con copia recuperable aislada. Aceptación: cada usuario conserva y recupera únicamente sus propios favoritos y cuentas existentes; depende de validar migraciones y respaldo restaurable.
 
-## 25 de noviembre de 2026 — Reanudación de conflictos Git
+### 25 de noviembre de 2026 — Reanudación de conflictos Git
 
 Se comprobó por consulta de referencias, sin fetch ni pull, que main sigue en a522222 y feature/backend-api en 316bd00. En la copia aislada se concilió la bitácora preservando íntegramente la versión oficial y las dos versiones en conflicto, con rótulos históricos; se guardó copia previa y se comprobó ausencia de marcadores. Quedan 25 rutas en conflicto en la copia aislada; la carpeta oficial no tiene conflictos activos pero todavía no integra main. No se cambió ningún dato ni configuración de la base, y no se hizo commit, push ni merge.
 
 La inspección de rutas rastreadas encontró 104 archivos de backend/node_modules tanto en el índice local como en main, ningún archivo privado .env rastreado por nombre y ningún respaldo detectado por las rutas o extensiones comprobadas. La búsqueda por nombre no garantiza ausencia de secretos. Retirar dependencias del índice requiere revisión coordinada del conjunto final de cambios; no se borraron archivos ni se modificó el índice oficial.
 
-## 25 de noviembre de 2026 — Repositorio existente y propuesta de favoritos
+### 25 de noviembre de 2026 — Repositorio existente y propuesta de favoritos
 
 El resultado de git status entregado por Johan confirma la rama feature/backend-api y cambios preparados, sin preparar y nuevos; no se creó otro repositorio. En el pull aislado se concilió el README principal con la descripción de main y el arranque oficial comprobado: quedan 24 archivos en conflicto. Se validó en modo silencioso la configuración Compose oficial y se comprobaron los enlaces de ese README. La solución aislada debe revisarse de nuevo al resolver Compose y todavía no se trasladó a VS Code.
 

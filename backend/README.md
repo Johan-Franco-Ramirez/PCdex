@@ -1,4 +1,6 @@
-# PCdex: primera entrega funcional
+# Backend PCdex
+
+> Los dos historiales de migración aún requieren conciliación. `db:prepare`, `db:deploy`, `prisma:deploy`, `prisma:migrate` y `db:push` se bloquean mientras coexistan; por ello el servicio de migración de `backend/compose.yaml` tampoco completará. No ejecutes Prisma directamente para eludir esta protección. Primero se debe revisar la base y disponer de un respaldo recuperable.
 
 > Configuración actual: utiliza `backend/.env.mysql` y `docker-compose.mysql.yml` como se explica en el [README principal](../README.md). La plantilla sin secretos es `backend/.env.example`. El resto de este documento conserva instrucciones históricas y puede mencionar archivos de entorno o SQL Server que ya no se utilizan en el flujo actual.
 
@@ -6,219 +8,134 @@
 
 ## Estado real
 
-La primera entrega manual está verificada de extremo a extremo con React/Vite, Express y Prisma/SQL Server. Pasaron las pruebas HTTP de autenticación, roles, TOTP, propiedad, snapshots y persistencia, y el recorrido en Chromium con un reinicio real del proceso del backend. La aplicación Docker está disponible localmente en http://localhost:8080.
+API REST con Node.js, Express, Prisma 6.19 y MySQL 8.4. El catálogo y la validación de ensambles se consumen desde el frontend.
 
-Hay 40 componentes demo en la base de desarrollo, cinco por categoría. El seed repetido no añade duplicados. Las pruebas utilizan bases SQL independientes, credenciales temporales y servidores en puertos libres; no usan cuentas ni ensambles de desarrollo. No hay un administrador predeterminado: crea el tuyo mediante los pasos de este documento.
+## Arranque con Docker
 
-El fallo anterior de Docker está resuelto. Consulta VERIFICATION.md para los comandos ejecutados, los resultados y los pendientes de las siguientes entregas.
-
-## Requisitos
-
-- Node.js 22 LTS o posterior compatible con las dependencias.
-- npm.
-- SQL Server 2022 local o Docker Desktop con motor Linux operativo.
-- Dos terminales para backend y frontend durante desarrollo.
-- Google Authenticator u otra aplicación TOTP para el administrador.
-
-## Inicio local recomendado (PowerShell)
-
-Desde la raíz del repositorio:
+Inicia Docker Desktop y, desde la raíz del proyecto, utiliza la configuración local existente:
 
 ```powershell
-npm ci --prefix backend
-npm ci --prefix frontend
-npm --prefix backend run local:init
-docker compose --env-file backend/.env.functional -f docker-compose.functional.yml up -d pcdex-db
-npm --prefix backend run prisma:generate
-npm --prefix backend run db:prepare:local
-npm --prefix backend run dev:local
+docker compose --env-file backend/.env.mysql -f docker-compose.mysql.yml --profile app up -d --wait
 ```
 
-En otra terminal:
+La aplicación usa por defecto http://localhost:8081. El archivo de entorno es privado y no debe subirse a Git. El Compose local conserva el volumen configurado; revisa las migraciones antes de aplicarlas y no elimines volúmenes para reiniciar. El endpoint `/health/ready` comprueba la conexión a la base.
 
-```powershell
-npm --prefix frontend run dev
+La definición alternativa de main en `backend/compose.yaml` usa el volumen `mysql-data`, puede crear una base vacía y ejecuta migraciones. Revísala antes de usarla con datos existentes. No importa componentes automáticamente.
+
+Para ejecutar Node fuera de Docker, ajusta `DATABASE_URL` en `.env` a `mysql://pcdex:CONTRASEÑA@localhost:3307/pcdex`, usando la contraseña de `.env.mysql`; usa caracteres alfanuméricos o codifica los caracteres especiales de la URL. Prisma lee `.env` automáticamente. Si creas el archivo desde `.env.example`, configura tus propias contraseñas. El usuario y la contraseña se aplican cuando se crea el volumen de MySQL; cambiarlos después requiere actualizar también la cuenta en la base de datos.
+
+## Estructura de datos
+
+El catálogo se almacena en `Componente` y sus ocho tablas de especificaciones. `Usuario` guarda la cuenta y un hash de contraseña; `Sesion` guarda un hash del token y su vencimiento. `Favorito` enlaza usuarios con componentes, y `Ensamble` y `PiezaEnsamble` guardan las configuraciones de cada usuario. Los correos, tokens y favoritos tienen restricciones de unicidad; las claves foráneas protegen las referencias existentes.
+
+El registro e inicio de sesión usan `Usuario` y `Sesion`. El perfil y los favoritos se guardan en MySQL. Ensambles guardados y administración siguen siendo demostraciones locales. Los componentes y precios reales se cargan por separado con el importador; no se crean cuentas ni productos de ejemplo.
+
+## Autenticación
+
+`POST /api/auth/verificacion/correo` recibe `email` y envía un código si la dirección está disponible. `POST /api/auth/registro` recibe `username`, `email`, `password` y `codigo`; crea la cuenta únicamente al consumir el código válido. El código tiene seis dígitos, dura 15 minutos y permite cinco intentos. Se usa una vez y se protege con HMAC y un secreto privado; solicitarlo no reserva la dirección. `POST /api/auth/login` recibe `email` y `password`. Registro y login devuelven el perfil y una cookie HttpOnly con vencimiento de siete días. `GET /api/auth/sesion` recupera el perfil y `POST /api/auth/logout` invalida la sesión. Las contraseñas se protegen con scrypt y una sal aleatoria; solo se guarda el hash del token de sesión. Las peticiones de escritura comprueban el origen y registro e inicio de sesión tienen un límite básico de intentos por proceso.
+
+`PATCH /api/auth/perfil` actualiza el nombre del usuario autenticado. `GET /api/auth/favoritos` lista sus componentes; `PUT` y `DELETE /api/auth/favoritos/:id` los agregan o retiran de manera idempotente. Las operaciones usan la sesión activa y no reciben el identificador del usuario desde el cliente.
+
+`PATCH /api/auth/perfil/correo` recibe `email`, `currentPassword` y un `codigo` de seis dígitos enviado a la dirección nueva; `PATCH /api/auth/perfil/contrasena` recibe `currentPassword` y `newPassword`. Ambos comprueban la contraseña actual y el origen de la solicitud. Al cambiar la contraseña se invalidan las otras sesiones, manteniendo la sesión actual. Las cuentas que solo tienen Google pueden crear primero una contraseña local tras verificar de nuevo la misma cuenta de Google; la autorización es de un solo uso, está vinculada a la sesión y vence en cinco minutos.
+
+Para desplegar con HTTPS, configura `COOKIE_SECURE=true` y `CORS_ORIGIN` con el origen autorizado; si frontend y API usan dominios diferentes, debe revisarse la política de cookies. El límite de intentos en memoria es local a cada proceso y debe sustituirse por un control compartido al operar varias instancias. Aún no hay recuperación de contraseña. Las cuentas existentes se conservan y no se han verificado retroactivamente; los correos reservados antes de esta actualización necesitan revisión y un proceso seguro de recuperación.
+
+### Correo de verificación con Gmail
+
+Activa la verificación en dos pasos de la cuenta remitente de Google y crea una contraseña de aplicación. En `backend/.env.mysql` añade `SMTP_USER` con la dirección completa de Gmail y `SMTP_PASSWORD` con esa contraseña de aplicación; no uses la contraseña normal ni compartas el archivo. Por defecto se usan `smtp.gmail.com`, puerto `465` y TLS. Si el proveedor no está configurado, el envío falla sin crear una cuenta. Reinicia con `docker compose --env-file .env.mysql up -d --build` para aplicar la migración y la configuración. Configura también `EMAIL_CODE_SECRET` con al menos 32 caracteres aleatorios; es una clave separada que protege los códigos de baja entropía. El archivo `.env.mysql` ya tiene una clave local generada; no la publiques ni la compartas. En desarrollo sin Docker usa las mismas variables en `backend/.env`.
+
+### Acceso con Google
+
+En Google Cloud, configura la pantalla de consentimiento y crea un cliente OAuth de tipo aplicación web. Para Docker local, usa `http://localhost:8081` como origen y `http://localhost:8081/api/auth/google/callback` como URI de redirección autorizada. Si la aplicación está en modo de prueba, agrega la cuenta de Google a los usuarios de prueba.
+
+Agrega a `.env.mysql` los valores privados `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`. Mantén `GOOGLE_REDIRECT_URI=http://localhost:8081/api/auth/google/callback` y `FRONTEND_URL=http://localhost:8081` para el entorno Docker. Reinicia con `docker compose --env-file .env.mysql up -d --build`. Para Vite local, configura en `.env` el origen y la redirección correspondientes a `http://localhost:5173` y autorízalos en Google Cloud. En producción, usa HTTPS y las direcciones reales.
+
+El servidor comprueba la firma, audiencia, emisor y vencimiento del ID token con la biblioteca de Google, y valida `state`, PKCE, nonce y correo verificado. El identificador estable de Google se guarda en `Usuario.google_sub`. Una cuenta local con el mismo correo no se vincula automáticamente: usa su contraseña hasta que exista una función explícita de vinculación. Las cuentas creadas con Google pueden crear una contraseña local desde su perfil tras volver a autenticarse con Google.
+
+## Datos reales y precios
+
+Coloca el JSON que descargues en `data/buildcores.json`. El formato está documentado en `data/README.md`; el importador acepta registros agrupados por categoría o un arreglo con categoría explícita. No adivina un payload de API desconocido.
+
+OpenDB no publica precios. `Componente.precio` es `Decimal?` y se almacena como NULL si no hay una cotización. La generación consulta exclusivamente piezas con precio positivo. El catálogo puede mostrar piezas no cotizadas y la validación técnica no inventa precios.
+
+Puedes suministrar `data/precios-cop.json`: un objeto cuyas claves son IDs de OpenDB y cuyos valores contienen `precio` y `moneda: "COP"`. Una alternativa es enriquecer cada registro con `precio` y `moneda: "COP"`. Los USD u otras monedas nunca se convierten automáticamente.
+
+Refrigeracion.tdp_soportado es nullable porque OpenDB no proporciona esa capacidad en su esquema actual. La API emite una advertencia si no puede comprobarla. No inventa capacidad térmica ni deduce TDP de la cantidad de ventiladores.
+
+El importador preserva el `opendb_id`, mapea unidades explícitas (GB y W) y exige los datos técnicos requeridos por cada subtipo. Los registros incompletos se reportan y el lote se rechaza antes de escribir. No hay seeds de catálogo inventado. RAM usa capacidad total; si falta, multiplica cantidad de módulos por capacidad individual.
+
+El seed es idempotente mediante upsert. No cambia la categoría de IDs existentes. Valida todo el archivo antes de escribir, pero las transacciones se ejecutan en lotes de 100 para no bloquear una importación grande: un fallo de BD revierte el lote actual y reporta cuántos registros quedaron confirmados. Reejecutarlo permite completar la carga. Los precios previamente cargados se conservan si el nuevo archivo no trae una cotización.
+
+En `prisma/seed.ts` está señalado el punto futuro `actualizarPreciosDesdeMercadoLibre()`. No hay scraping implementado ni peticiones ocultas a Mercado Libre.
+
+## Contrato HTTP
+
+Categorías canónicas: `CPU`, `GPU`, `MOTHERBOARD`, `RAM`, `PSU`, `STORAGE`, `CASE`, `COOLER`. El frontend actual usa nombres españoles; debe adaptarlos al consumir esta API.
+
+- `GET /api/componentes`: filtros `categoria`, `marca`, `precio_min`, `precio_max`, `q`, `page`, `limit`. Marca es coincidencia exacta según collation de MySQL; `q` busca nombre o marca con contains. Paginación por defecto 1/20, máximo 100 por página. Orden estable por ID; filtro, conteo y paginación se ejecutan en BD. La respuesta es `{data, meta: {page, limit, total, pages}}`.
+- `GET /api/componentes/:id`: devuelve `{data}` con todos los subtipos; el no aplicable es null. Un ID desconocido devuelve 404.
+- `POST /api/builds/validar`: `{ "componente_ids": [ ...IDs reales de la BD... ] }`. Respuesta `{compatible, errores, advertencias}`. Un resultado incompatible devuelve HTTP 200 con `compatible:false`; una petición mal formada devuelve 400.
+- `POST /api/builds/generar`: `{ "presupuesto": 4000000, "uso": "gaming" }`. Usos permitidos: `gaming`, `trabajo`, `ofimatica`. No acepta sobreescrituras de datos técnicos desde el cliente. Devuelve IDs, componentes, presupuesto, total, restante, moneda, uso y validación; los importes monetarios se serializan como cadenas decimales para conservar centavos.
+
+Ejemplo de búsqueda:
+
+```text
+GET /api/componentes?categoria=CPU&marca=AMD&precio_min=100000&precio_max=2000000&page=1&limit=20
 ```
 
-Abre http://localhost:5173. El backend escucha en 127.0.0.1:3000. Vite redirige /api al backend. Usa el origen localhost y no 127.0.0.1 en el navegador para coincidir con FRONTEND_ORIGIN.
+No hay respuestas con productos prefijados: con BD vacía, el catálogo devuelve una lista vacía y el generador devuelve un error de catálogo insuficiente.
 
-`local:init` genera contraseñas y claves aleatorias en `backend/.env.functional`, ignorado por Git. Nunca sobrescribe un archivo existente. En este equipo ese archivo ya se ha creado; no vuelvas a ejecutar el inicializador si existe. No se modificó el `.env` anterior. `db:prepare:local` crea solo una base con prefijo pcdex_ si no existe, ejecuta migraciones pendientes y carga el seed. No borra ni reinicia tablas.
+## Compatibilidad estricta y alcance
 
-El compose funcional usa un volumen nuevo `pcdex-functional-sql-data` y el puerto 1434. Conserva los volúmenes anteriores. Las variables y contraseñas deben mantenerse estables después de crear el volumen: cambiar el archivo no cambia la contraseña de una instancia existente. No uses `down -v` para solucionar un problema de conexión.
+`validarBuild(ids)` consulta la base de datos y evalúa los registros, sin confiar en el frontend o en una IA. Para una build completa se exige exactamente un componente de cada una de las ocho categorías. Se rechazan IDs desconocidos, repetidos, categorías duplicadas y relaciones ausentes o inconsistentes.
 
-Si ya tienes SQL Server, configura su cadena de conexión y usa los comandos sin sufijo `:local` desde backend. `npm run dev`, `npm run db:deploy`, `npm run seed`, `npm run admin:create` leen `.env` y las variables del proceso. `db:prepare` es un inicializador opcional que requiere permisos para crear bases; `db:deploy` necesita una base ya disponible.
+Reglas:
 
-### Variables
+1. Socket CPU = socket de motherboard (normalización de espacios, guiones y mayúsculas).
+2. Tipo de RAM de motherboard = tipo del kit RAM.
+3. `(TDP_CPU + TDP_GPU + 100 W) <= 0.8 * vatios_PSU`.
+4. Si se conoce el TDP soportado del cooler, debe alcanzar el TDP del CPU.
 
-| Variable | Uso |
-|---|---|
-| DATABASE_URL | Cadena Prisma de SQL Server; incluye database, user, password y opciones TLS |
-| SESSION_SECRET | Secreto aleatorio de al menos 32 caracteres para firmar cookies |
-| TOTP_ENCRYPTION_KEY | Otra clave aleatoria estable de al menos 32 caracteres para AES-256-GCM |
-| FRONTEND_ORIGIN | Origen exacto permitido; desarrollo http://localhost:5173 |
-| HOST / PORT | Interfaz y puerto del backend; predeterminados 127.0.0.1 y 3000 |
-| NODE_ENV | production activa cookies Secure; requiere HTTPS |
-| TRUST_PROXY | 1 solo cuando exista exactamente un proxy confiable delante del servidor |
-| MSSQL_SA_PASSWORD | Contraseña local de la instancia Docker |
-| DOCKER_DATABASE_URL | Cadena SQL que utiliza el hostname pcdex-db dentro de Compose |
-| VITE_API_URL | Opcional al compilar frontend para un backend en otro origen; normalmente vacío |
+El cálculo eléctrico usa multiplicación entera para no redondear a favor de una fuente insuficiente. Se advierte sobre BIOS, conectores, dimensiones, formatos admitidos y capacidad térmica desconocida. El margen fijo de 100 W cubre el resto del sistema según la regla solicitada, no representa consumos individuales medidos. El esquema mínimo no permite certificar toda la compatibilidad física. La IA recibe el resultado; no decide si es compatible.
 
-No cambies las claves de sesiones/TOTP sin un procedimiento de rotación: invalidarías sesiones o impedirías descifrar secretos. `trustServerCertificate=true` se reserva al entorno local. Producción requiere certificados válidos y HTTPS; no se ha desplegado ningún servicio público.
+## Generación automática
 
-### Aplicación completa con Docker
+Consulta un snapshot de componentes cotizados en MySQL. Busca una pieza por cada categoría, realiza poda por coste mínimo, socket, RAM, potencia y cooler, y vuelve a ejecutar las reglas completas antes de aceptar cada solución.
 
-Cuando el motor esté operativo:
+Criterios transparentes basados en especificaciones, sin benchmarks ficticios:
+- gaming: maximiza VRAM, luego núcleos y capacidad RAM; a igualdad, menor coste.
+- trabajo: maximiza núcleos, luego RAM y VRAM; a igualdad, menor coste.
+- ofimatica: menor coste compatible.
 
-```powershell
-docker compose --env-file backend/.env.functional -f docker-compose.functional.yml --profile app build
-docker compose --env-file backend/.env.functional -f docker-compose.functional.yml --profile app run --rm backend npm run db:prepare
-docker compose --env-file backend/.env.functional -f docker-compose.functional.yml --profile app up -d
-```
+Ningún criterio equivale a una predicción de FPS o rendimiento real. El presupuesto se comprueba con Prisma.Decimal. No devuelve builds por encima del presupuesto. La solución es exacta para los datos consultados si termina dentro de los límites.
+
+Límites de seguridad de trabajo: máximo 10000 candidatos cotizados, número de nodos y tiempo configurables por entorno. La búsqueda cede periódicamente el event loop. Un límite excedido devuelve 503; no se presenta como inexistencia de combinaciones ni se devuelve una solución parcial como óptima. Presupuesto insuficiente, catálogo incompleto o ausencia de combinación comprobada: HTTP 422. No hay selección silenciosa de las primeras N piezas por categoría.
+
+### Registro histórico de un despliegue anterior
+
+La siguiente nota describe una configuración comprobada en su fecha; el puerto y el Compose actuales pueden ser diferentes.
 
 Abre http://localhost:8080. Nginx sirve React y redirige /api al backend. Si el puerto 8080 está ocupado o reservado en Windows, define `$env:APP_HOST_PORT = '8081'` antes de ejecutar Compose y abre http://localhost:8081. La construcción y el arranque de ambas imágenes se verificaron. También se ejecutaron migraciones y seed desde el contenedor Linux del backend, y Chromium comprobó el catálogo público, las cookies HttpOnly y el bloqueo del panel administrativo. El compose original conserva su volumen anterior y ahora exige variables externas, sin contraseñas incrustadas; no lo utilices con claves nuevas contra un volumen antiguo sin revisar antes su configuración. `docker-compose.backend.yml` es un alias del compose funcional.
 
 En el perfil `app`, el backend solo se publica dentro de la red de Compose; Nginx lo alcanza como `backend:3000` y expone la aplicación en `localhost:${APP_HOST_PORT:-8080}`. Esto evita chocar con el backend local de desarrollo, que usa el puerto 3000. Para comprobar la API en Docker, usa `http://localhost:8080/api/...` (o el puerto configurado en `APP_HOST_PORT`).
 
-## Crear administrador y configurar TOTP
+## Archivos y responsabilidades
 
-Una vez preparada la base:
+- `src/modules/catalog/`: tipos, validación de filtros, consultas Prisma, controladores y rutas.
+- `src/modules/compatibility/`: reglas deterministas, validación del cuerpo, servicio de consulta, controlador y router montado en `/api/builds/validar`.
+- `src/modules/builds/`: contrato de generación, búsqueda acotada, servicio de BD, controlador y router.
+- `src/config/`: entorno y cliente Prisma.
+- `src/shared/`: errores tipados y middleware de respuesta.
+- `prisma/schema.prisma`: esquema 1:1 con PK compartida para cada subtipo.
+- `prisma/buildcores.mapper.ts`: transformación comprobable del JSON externo.
+- `prisma/seed.ts`: lectura, validación, upsert e informe.
+- `prisma/migrations/`: migración inicial generada desde el esquema.
+- `tests/`: fixtures exclusivos de pruebas, nunca servidos ni insertados por el seed.
 
-```powershell
-$env:ADMIN_EMAIL = Read-Host 'Correo del administrador'
-$adminSecret = Read-Host 'Contraseña (mínimo 12 caracteres)' -AsSecureString
-$env:ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', $adminSecret).Password
-npm --prefix backend run admin:create:local
-Remove-Item Env:ADMIN_PASSWORD
-Remove-Item Env:ADMIN_EMAIL
-```
+## Fuentes consultadas
 
-La contraseña solo se usa para ese comando y se almacena mediante scrypt con sal aleatoria. El comando rechaza cuentas existentes para evitar cambiar sus privilegios o contraseñas sin revisión. El registro público siempre crea USER.
+- Prisma 6 / MySQL: https://www.prisma.io/docs/orm/v6/overview/databases/mysql
+- OpenDB: https://github.com/buildcores/buildcores-open-db
+- Esquemas originales: https://github.com/buildcores/buildcores-open-db/tree/main/schemas
 
-Inicia sesión desde la web. En el primer acceso administrativo aparecerá la clave de configuración para añadir PCdex a Google Authenticator. Confirma con el código de seis dígitos. Mientras no se complete este paso, el servidor no concede acceso administrativo. Los accesos posteriores requieren contraseña y un nuevo código. El mismo intervalo TOTP aceptado no se puede reutilizar: espera el siguiente código si acabas de verificarlo.
-
-El secreto se cifra con AES-256-GCM y solo se devuelve durante el alta pendiente, después de validar la contraseña. No aparece en el perfil ni en el catálogo. No hay todavía recuperación de contraseña ni recuperación automática del segundo factor: conserva las claves y define un procedimiento administrativo antes de producción.
-
-## Arquitectura
-
-- `src/modules/auth`: sesiones persistidas en SQL, acceso, roles, CSRF y TOTP.
-- `src/modules/catalog`: consultas y escrituras de componentes mediante Prisma.
-- `src/modules/builds`: propiedad, transacciones y snapshots de configuraciones.
-- `src/config/database.ts`: cliente Prisma y configuración compartida.
-- `src/compatibility.ts`: motor determinista reutilizado.
-- `src/services.ts`: selección, totales y recomendador existente.
-- `src/validation.ts`: validación por categoría e importes.
-- `prisma/schema.prisma`: usuarios, roles, sesiones, categorías, componentes, ocho tablas técnicas y configuraciones con detalles.
-- `prisma/migrations`: migración inicial no destructiva; no se utiliza db push ni migrate reset.
-- `scripts`: preparación local, importación, administrador y pruebas SQL aisladas.
-
-Las especificaciones se guardan en tablas especializadas. Las listas técnicas cortas se serializan en columnas NVARCHAR de su tabla; no hay una tabla de hardware llena de campos ajenos a la categoría. Diagnósticos y snapshots se serializan en NVARCHAR(MAX), porque Prisma para SQL Server no ofrece el tipo Json de otros conectores.
-
-Los importes usan DECIMAL(18,2) en SQL y suma de centavos enteros en los servicios. Se aceptan importes positivos hasta 10^12 COP con máximo dos decimales. Un precio desconocido es null; el total parcial genera advertencia.
-
-## Contrato REST
-
-Éxito: `{ "success": true, "data": ... }`. Error: `{ "success": false, "error": { "message": "..." } }`. Se utilizan 200, 201, 400, 401, 403, 404, 409, 413, 429 y 500. Los errores no exponen credenciales ni detalles del servidor.
-
-| Método | Ruta | Acceso |
-|---|---|---|
-| GET | /health | Público; comprueba SELECT 1 en SQL Server |
-| GET | /api/auth/session | Público; usuario actual y token CSRF |
-| POST | /api/auth/register | Público, con CSRF; crea USER |
-| POST | /api/auth/login | Público, con CSRF; contraseña |
-| POST | /api/auth/totp/setup | Administrador pendiente de TOTP |
-| POST | /api/auth/totp/verify | Administrador pendiente de TOTP |
-| POST | /api/auth/logout | Invalida la sesión y elimina cookie |
-| GET | /api/categories | Público |
-| GET, POST | /api/components | Consulta pública / creación ADMIN con MFA |
-| GET, PUT, DELETE | /api/components/:id | Consulta pública / edición y desactivación ADMIN con MFA |
-| GET | /api/components/category/:category | Público |
-| GET, POST | /api/builds | Solo sesión autenticada; configuraciones propias |
-| GET, PUT, DELETE | /api/builds/:id | Exclusivamente propietario |
-| POST | /api/compatibility/check | Público con CSRF; buildId privado exige propietario |
-| POST | /api/recommendations | Público con CSRF; recomendador básico conservado |
-
-Para Postman/Insomnia: primero GET /api/auth/session, conserva las cookies y envía `X-CSRF-Token` en toda mutación, incluso login. Después del registro, login o TOTP, utiliza el nuevo csrfToken de la respuesta. Si envías Origin, debe coincidir con FRONTEND_ORIGIN. Las cookies son HttpOnly y SameSite=Lax; se firman, las sesiones se guardan en SQL y expiran en ocho horas. El reto TOTP caduca a los cinco minutos. Se limita el módulo de autenticación a 30 solicitudes por IP cada 15 minutos; ese limitador es por proceso y debe sustituirse por almacenamiento compartido si se despliegan varias instancias.
-
-GET components admite `category`, `q`, `page` y `limit` (1 a 100), y `active=true|false`. Incluye meta con total y paginación. Los IDs permiten letras, números, guiones y guiones bajos hasta 60 caracteres. DELETE components desactiva: no borra piezas de configuraciones existentes. PUT reemplaza todos los campos editables y no permite cambiar de categoría. Los campos técnicos omitidos se eliminan de la ficha.
-
-### Ejemplos de cuerpos JSON
-
-Registro:
-
-```json
-{"email":"usuario@example.invalid","username":"Explorador","password":"Reemplaza por una contraseña privada"}
-```
-
-Selección manual y cálculo (COMPATIBLE para el seed completo):
-
-```json
-{"budget":5000000,"componentIds":["cpu-1","gpu-1","motherboard-1","ram-1","storage-1","psu-1","case-1","cooler-1"]}
-```
-
-Guardar ensamble:
-
-```json
-{"name":"Mi PC","mode":"manual","profile":"gaming","budget":5000000,"componentIds":["cpu-1","gpu-1","motherboard-1","ram-1","storage-1","psu-1","case-1","cooler-1"]}
-```
-
-El servidor deriva ownerId de la sesión; rechaza ownerId, owner y visibility enviados por el cliente. Configuraciones ajenas devuelven 404. Al consultar una configuración, se devuelven sus piezas y precios históricos y la lista changes si el catálogo actual ha variado. Al editar/guardar se recalcula con las fichas y precios actuales. Se admiten borradores incompletos o incompatibles con estado visible. Una pieza desactivada solo puede conservarse si ya pertenecía al borrador del propietario. La evaluación de ese borrador admite buildId para validar esta excepción sin permitir agregar piezas inactivas nuevas.
-
-Para probar incompatibilidad, combina cpu-4 con motherboard-1. Una selección vacía devuelve UNVERIFIED. COMPATIBLE significa que pasaron las reglas implementadas; no es una garantía universal de montaje. BIOS, conectores adicionales y aspectos no modelados requieren revisión con el fabricante. Las recomendaciones no usan IA ni garantizan un óptimo global.
-
-## Conservar e importar los datos JSON anteriores
-
-El servidor ya no utiliza el archivo JSON como persistencia. `backend/data/pcdex.json` se conserva intacto. No se importa silenciosamente porque sus configuraciones carecen de propietario.
-
-Desde backend, con DATABASE_URL y claves configuradas:
-
-```powershell
-$env:IMPORT_OWNER_EMAIL = Read-Host 'Cuenta existente que recibirá los ensambles antiguos'
-node --env-file=.env.functional --import tsx scripts/import-json.ts data/pcdex.json
-Remove-Item Env:IMPORT_OWNER_EMAIL
-```
-
-El importador conserva IDs válidos. Si un ID ya existe, lo informa y mantiene la versión SQL sin sobrescribirla. Repetirlo no duplica IDs. Las configuraciones se vuelven a validar y valorar con el catálogo SQL, por lo que los importes antiguos no se transfieren como si siguieran vigentes. El proceso puede completarse parcialmente ante un conflicto; revisa sus mensajes y vuelve a ejecutarlo después de resolverlo. Haz una copia del archivo original antes de una migración operativa; el comando no lo modifica.
-
-## Pruebas
-
-```powershell
-npm --prefix backend run build
-npm --prefix backend run typecheck
-npm --prefix backend test
-npm --prefix backend run test:sql:local
-npm --prefix backend run test:browser:local
-npm --prefix frontend run build
-npm --prefix frontend run lint
-npm --prefix frontend test
-npm --prefix frontend run test:e2e
-npm --prefix frontend run test:docker
-```
-
-`typecheck` incluye código, scripts y pruebas. `test:sql:local` crea una base nueva pcdex_test_<UUID>, aplica migraciones y ejecuta el recorrido HTTP real. Usa claves aleatorias de prueba; no toca las tablas de desarrollo. Conserva la base de pruebas para inspección y muestra su nombre; no elimina ninguna base ni volumen. El usuario de conexión necesita permiso para crear bases. La prueba verifica también cierre y reapertura del servidor HTTP y lectura con el mismo cliente de sesión SQL; el reinicio real del proceso forma parte del guion manual.
-
-Playwright requiere Chromium: `node frontend/node_modules/playwright/cli.js install chromium`.
-
-`npm --prefix backend run test:browser:local` automatiza la prueba completa: crea una base pcdex_test_browser_<UUID>, aplica migraciones, ejecuta el seed y el comando de creación del administrador con una contraseña aleatoria, inicia backend y Vite en puertos libres y recorre la aplicación con Chromium. Configura TOTP desde la propia interfaz, modifica el catálogo, registra un usuario, comprueba el cambio, detecta y resuelve una incompatibilidad, guarda y edita un ensamble, reinicia el proceso backend y comprueba su recuperación y la privacidad ante otra cuenta. Los servidores temporales se cierran al terminar y la base se conserva para inspección. Los secretos no se muestran ni se escriben en archivos.
-
-Para ejecutar `npm --prefix frontend run test:e2e` directamente, arranca antes la aplicación contra una base exclusiva de pruebas y configura E2E_BASE_URL, E2E_ADMIN_EMAIL y E2E_ADMIN_PASSWORD. Si el administrador aún no tiene TOTP, la prueba lo configura mediante la interfaz; si ya está configurado, requiere E2E_ADMIN_TOTP_SECRET. El recorrido modifica una ficha y crea cuentas: no lo ejecutes contra una base operativa. La prueba de errores intercepta respuestas 503 para comprobar la interfaz; no sustituye al recorrido real. El límite de intentos permanece activo. Una conexión de diagnóstico puede registrar ECONNRESET durante el reinicio intencionado del backend; las verificaciones posteriores deben completarse correctamente.
-
-`npm --prefix frontend run test:docker` comprueba la aplicación de los contenedores en http://localhost:8080 (o DOCKER_APP_URL): catálogo de al menos 40 componentes, ocho categorías, proxy Nginx/API, cookie HttpOnly y rechazo del panel administrativo sin sesión. Solo consulta datos y crea una sesión anónima; no registra usuarios ni modifica piezas. Guarda una captura del catálogo en frontend/test-results/docker-catalog.png, ignorada por Git.
-
-## Guion de aceptación de la primera entrega
-
-1. Preparar SQL y seed, crear administrador y confirmar TOTP.
-2. Iniciar sesión como administrador y modificar la descripción de AMD Ryzen 5 7600.
-3. Registrar un usuario normal y comprobar el cambio en catálogo. La cuenta normal no debe ver administración ni poder usar su API de escritura.
-4. En Constructor, indicar presupuesto y combinar cpu-4 con motherboard-1: debe aparecer un conflicto de socket.
-5. Sustituir la CPU por cpu-1 y completar con gpu-1, ram-1, storage-1, psu-1, case-1, cooler-1: deben actualizarse diagnóstico y total del servidor.
-6. Guardar y comprobar que aparece en Mis configuraciones privadas.
-7. Cerrar sesión, detener y volver a iniciar el backend sin borrar datos. Entrar de nuevo y cargar el mismo ensamble.
-8. Modificarlo y verificar que conserva sus cambios después de recargar.
-9. Iniciar sesión con otra cuenta. No debe aparecer el ensamble de la primera cuenta; GET, PUT y DELETE sobre su ID deben devolver 404.
-10. Desactivar una pieza utilizada: el ensamble histórico debe seguir siendo consultable y advertir el cambio al cargarlo.
-
-## Límites de esta entrega
-
-El flujo central es manual. Se conserva el recomendador REST; los modos automático y mixto aún no tienen integración visual completa. Quedan pendientes Google OAuth, compartir/duplicar, IA, recuperación de cuenta y segundo factor, auditoría ampliada e integración con comercios. Los favoritos y la selección aún no guardada son temporales; las ofertas de comparación están identificadas como demo. No hay pagos, carritos, ventas ni inventario comercial.
-
-Las dependencias instaladas mantienen vulnerabilidades reportadas por npm; no se ejecutó audit fix --force ni una migración de versiones mayores. Antes de producción deben revisarse esas dependencias, el despliegue TLS, la recuperación de cuentas, la limpieza programada de sesiones caducadas y los respaldos de SQL Server.
+La diferencia entre un esquema de especificaciones y una fuente de precios es deliberada. Conserva la atribución y licencia del conjunto de datos descargado. No se incluye ni redistribuye una descarga del catálogo en este paquete.

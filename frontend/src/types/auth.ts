@@ -1,5 +1,6 @@
 /* PCdex: Declara tipos de TypeScript para representar datos relacionados con autenticación en la interfaz. */
-export interface DemoUser { username: string; email: string }
+import type { AuthUser } from '../services/api'
+export interface DemoUser extends AuthUser { role?: 'USUARIO' | 'ADMIN'; hasPassword?: boolean }
 export interface AuthFields { username: string; email: string; password: string; confirmation: string }
 export type FieldErrors = Partial<Record<keyof AuthFields, string>>
 export type SavedAction = 'favorite' | 'added'

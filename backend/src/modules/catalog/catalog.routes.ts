@@ -3,6 +3,7 @@ import { Router } from 'express';
 import * as validate from '../../validation.js';
 import { listarComponentes, obtenerComponente } from './catalog.service.js';
 import { catalogResponse } from './catalog.presenter.js';
+import { listar, detalle } from './catalog.controller.js';
 
 export const catalogRoutes = Router();
 catalogRoutes.get('/', async (req, res) => {
@@ -13,3 +14,6 @@ catalogRoutes.get('/', async (req, res) => {
 catalogRoutes.get('/:id', async (req, res) => {
     res.json({ success: true, data: catalogResponse(await obtenerComponente(validate.id(req.params.id))) });
 });
+export const catalogRouter = Router();
+catalogRouter.get('/',listar);
+catalogRouter.get('/:id',detalle);

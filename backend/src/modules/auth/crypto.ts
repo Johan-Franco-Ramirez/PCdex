@@ -25,6 +25,7 @@ export function encrypt(secret: string) {
 /** Descifra datos previamente protegidos; necesita la misma clave con la que se cifraron. */
 export function decrypt(value: string) {
     const [iv, tag, data] = value.split('.').map(x => Buffer.from(x, 'base64url'));
+    if (!iv || !tag || !data) throw new Error('Los datos cifrados están incompletos.');
     const decipher = createDecipheriv('aes-256-gcm', createHash('sha256').update(requiredSecret('TOTP_ENCRYPTION_KEY')).digest(), iv);
     decipher.setAuthTag(tag);
     return Buffer.concat([decipher.update(data), decipher.final()]).toString('utf8');

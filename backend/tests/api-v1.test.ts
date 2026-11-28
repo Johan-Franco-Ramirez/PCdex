@@ -14,7 +14,9 @@ const selection = ['cpu-1', 'gpu-1', 'motherboard-1', 'ram-1', 'storage-1', 'psu
 const selected = () => seedData().components.filter(x => selection.includes(x.id));
 
 test('los enlaces codifican el nombre y no alteran los datos guardados', () => {
-    const original = { ...seedData().components[0], name: 'CPU X & Y / 100%' };
+    const first = seedData().components[0];
+    assert.ok(first);
+    const original = { ...first, name: 'CPU X & Y / 100%' };
     const response = catalogResponse(original);
     assert.equal(new URL(response.links_tiendas.amazon).searchParams.get('k'), original.name);
     assert.equal(decodeURIComponent(new URL(response.links_tiendas.mercadolibre).pathname.slice(1)), original.name);
@@ -69,6 +71,7 @@ test('endpoints v1: consultas, CSRF y generación con Prisma simulado', async ()
     Object.assign(referencePsu, { id: 'psu-msi-mag-a650bn-pcie5-iii', name: 'MSI MAG A650BN PCIE5 III', brand: 'MSI', model: 'MAG A650BN PCIE5 III', estimatedPrice: null });
     Object.assign(referencePsu.specs, { watts: 650, certification: '80 PLUS Bronze' });
     rows.push(asRow(referencePsu));
+    assert.ok(rows[0]);
     rows[0].image = 'https://example.test/componente.png';
     const sessions = new Map<string, { id: string; data: string; expiresAt: Date }>();
     const originalComponent = prisma.component;
@@ -124,6 +127,7 @@ test('endpoints v1: consultas, CSRF y generación con Prisma simulado', async ()
         assert.equal((await post('/api/v1/compatibility/validate', { componente_ids: selection })).status, 403);
         const session = await fetch(`${base}/api/auth/session`);
         const cookie = session.headers.get('set-cookie')!.split(';')[0];
+        assert.ok(cookie);
         const token = (await session.json() as any).data.csrfToken;
         const headers = { Cookie: cookie, 'X-CSRF-Token': token };
         const validation = await post('/api/v1/compatibility/validate', { componente_ids: selection }, headers);
@@ -209,7 +213,7 @@ test('endpoints v1: consultas, CSRF y generación con Prisma simulado', async ()
         const storedSession = [...sessions.values()].find(row => JSON.parse(row.data).csrf === token);
         assert.ok(storedSession);
         storedSession.data = JSON.stringify({ ...JSON.parse(storedSession.data), userId: 'usuario-prueba' });
-        Object.defineProperty(prisma, 'user', { value: { findUnique: async () => ({ id: 'usuario-prueba', email: 'prueba@example.invalid', username: 'Prueba', roles: [] }) }, configurable: true });
+        Object.defineProperty(prisma, 'user', { value: { findUnique: async () => ({ id: 'usuario-prueba', email: 'prueba@example.invalid', username: 'Prueba', credentialVersion: 0, roles: [] }) }, configurable: true });
         const generated = await post('/api/v1/builds/generate', { presupuesto: 6000000, uso: 'gaming' }, headers);
         assert.equal(generated.status, 200);
         const build: any = (await generated.json() as any).data;

@@ -26,3 +26,7 @@ Descripción: integrar main de PCdex preservando API v1 local. Pasos: conciliar 
 ## Avance de integración aislada
 
 Se generó backups/integracion-pcdex-20261117 a partir de main 545663e y backups/base-integracion-20261117 desde 098226d. Se incorporaron 69 archivos locales sin divergencia y se combinó automáticamente la prueba SQL; 23 rutas requieren resolución manual, enumeradas en integration-report.json. Los archivos divergentes conservan la versión remota en la copia; las versiones locales permanecen en el proyecto y respaldo. Se omitieron los .env y node_modules modificado. No es una integración terminada, ni se ejecutaron pruebas o migraciones. El worktree administrado integracion-pcdex se creó desde el mismo commit y permanece intacto.
+
+## Verificación posterior en worktree
+
+Se instalaron dependencias y se generó el cliente Prisma del esquema remoto. El frontend compiló y pasó npm test tras ajustar tipos y expectativas de navegación. El backend no compiló ni pasó npm test: faltan dependencias locales y modelos y campos Prisma requeridos por el código incorporado; también falta seed-data y configuración para algunas pruebas. No se ha integrado la API v1 ni se han conciliado las cuentas ni los historiales de migración. No se ejecutaron migraciones ni se subió rama. No se debe considerar esta copia apta para merge.

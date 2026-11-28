@@ -69,8 +69,11 @@ test('recorrido MySQL: sesiones, MFA, catálogo, propiedad, snapshots y reinicio
                     })
                 });
                 const setCookie = response.headers.get('set-cookie');
-                if (setCookie)
-                    cookie = setCookie.split(';')[0];
+                if (setCookie) {
+                    const receivedCookie = setCookie.split(';')[0];
+                    assert.ok(receivedCookie);
+                    cookie = receivedCookie;
+                }
                 const json = await response.json() as TestBody;
                 if (json.data?.csrfToken)
                     csrf = json.data.csrfToken;

@@ -21,6 +21,7 @@ test('los ejemplos verificados alimentan las reglas sin atribuir datos ausentes 
     assert.equal(byRule('Longitud GPU').status, 'COMPATIBLE');
     assert.equal(byRule('Anclaje de refrigeración').status, 'UNVERIFIED');
     assert.equal(byRule('Altura del refrigerador').status, 'UNVERIFIED');
+    assert.ok(items[4]);
     assert.notEqual(items[4].id, 'cooler-arctic-liquid-freezer-iii-240');
 });
 

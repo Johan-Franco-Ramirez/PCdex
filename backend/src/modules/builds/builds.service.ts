@@ -7,6 +7,10 @@ import { object, ids, text, money, profile } from '../../validation.js';
 import { compatibility } from '../../compatibility.js';
 import { totals } from '../../services.js';
 import { includeSpecs, fromRow } from '../catalog/catalog.repository.js';
+import { toMainCatalogResponse } from '../catalog/catalog.main-adapter.js';
+import { AppError } from '../../shared/errors.js';
+import { seleccionarBuildLocal } from './builds.exact.js';
+import { generarBodySchema, type GenerarBody } from './builds.schemas.js';
 const includeItems = {
     items: {
         include: {
@@ -141,5 +145,39 @@ export async function deleteBuild(id: string, ownerId: string) {
         throw new ApiError(404, 'Configuración no encontrada.');
     return {
         id, deleted: true
+    };
+}
+
+function limitFromEnv(name: string, fallback: number, minimum: number, maximum: number) {
+    const raw = process.env[name];
+    const value = raw === undefined || raw === '' ? fallback : Number(raw);
+    if (!Number.isInteger(value) || value < minimum || value > maximum) throw new AppError(500, 'CONFIGURACION_INVALIDA', 'Los límites de generación no son válidos.');
+    return value;
+}
+
+/** Contrato de main con búsqueda exacta y el catálogo y motor locales. */
+export async function generarBuildMain(input: GenerarBody) {
+    const body = generarBodySchema.parse(input);
+    const rows = await prisma.$transaction(tx => tx.component.findMany({
+        where: { active: true, estimatedPrice: { not: null, lte: new Prisma.Decimal(body.presupuesto.toFixed(2)) } },
+        include: includeSpecs, orderBy: [{ category: 'asc' }, { estimatedPrice: 'asc' }, { id: 'asc' }], take: 10001,
+    }), { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 10000 });
+    if (rows.length > 10000) throw new AppError(503, 'CATALOGO_DEMASIADO_GRANDE', 'La búsqueda admite hasta 10000 candidatos; no se truncó el resultado.');
+    const result = await seleccionarBuildLocal(rows.map(fromRow), body.presupuesto, body.uso, {
+        maxNodos: limitFromEnv('GENERATION_MAX_NODES', 250000, 1, 2000000),
+        timeoutMs: limitFromEnv('GENERATION_TIMEOUT_MS', 3000, 50, 30000),
+    });
+    const budget = new Prisma.Decimal(body.presupuesto.toFixed(2));
+    return {
+        data: {
+            componente_ids: result.componentes.map(item => item.id), componentes: result.componentes.map(toMainCatalogResponse),
+            presupuesto: budget.toFixed(2), total: result.total.toFixed(2), restante: budget.sub(result.total).toFixed(2), moneda: 'COP', uso: body.uso,
+            ...result.compatibilidad,
+        },
+        meta: {
+            nodos_evaluados: result.nodos,
+            criterio: body.uso === 'gaming' ? 'VRAM, núcleos, RAM; empate por menor coste' : body.uso === 'trabajo' ? 'Núcleos, RAM, VRAM; empate por menor coste' : 'Menor coste compatible',
+            nota: 'Criterios de especificaciones, no benchmarks. Los precios pueden ser provisionales y no garantizan disponibilidad.',
+        },
     };
 }

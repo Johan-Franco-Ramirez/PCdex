@@ -1,7 +1,8 @@
 /* PCdex: Define los flujos de registro, sesión, acceso con contraseña y segundo factor; también conecta los proveedores adicionales. */
 import { Router, type Request, type RequestHandler } from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
+import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/database.js';
 import { ApiError } from '../../domain.js';
 import { object, text } from '../../validation.js';
@@ -20,7 +21,7 @@ export async function userFor(req: Request) {
             roles: true
         }
     });
-    if (!user)
+    if (!user || (req.session.credentialVersion ?? 0) !== user.credentialVersion)
         return null;
     return {
         id: user.id, email: user.email, username: user.username, roles: user.roles.map(x => x.roleName), mfa: req.session.mfa === true
@@ -110,6 +111,7 @@ auth.post('/register', async (req, res) => {
     }
     await regenerate(req);
     req.session.userId = user.id;
+    req.session.credentialVersion = user.credentialVersion;
     req.session.csrf = randomBytes(32).toString('hex');
     await save(req);
     res.status(201).json({
@@ -135,6 +137,7 @@ auth.post('/login', async (req, res) => {
         throw new ApiError(401, 'Correo o contraseña incorrectos.');
     await regenerate(req);
     req.session.csrf = randomBytes(32).toString('hex');
+    req.session.credentialVersion = user.credentialVersion;
     if (user.roles.some(x => x.roleName === 'ADMIN')) {
         req.session.pendingUserId = user.id;
         req.session.pendingUntil = Date.now() + 5 * 60000;
@@ -147,6 +150,7 @@ auth.post('/login', async (req, res) => {
         return;
     }
     req.session.userId = user.id;
+    req.session.credentialVersion = user.credentialVersion;
     await save(req);
     res.json({
         success: true, data: {
@@ -165,7 +169,7 @@ async function pending(req: Request) {
             roles: true
         }
     });
-    if (!user || !user.roles.some(x => x.roleName === 'ADMIN'))
+    if (!user || (req.session.credentialVersion ?? 0) !== user.credentialVersion || !user.roles.some(x => x.roleName === 'ADMIN'))
         throw new ApiError(403, 'Acceso administrativo requerido.');
     return user;
 }
@@ -215,6 +219,7 @@ auth.post('/totp/verify', async (req, res) => {
         throw new ApiError(401, 'El código ya fue utilizado; espera el siguiente.');
     await regenerate(req);
     req.session.userId = user.id;
+    req.session.credentialVersion = user.credentialVersion;
     req.session.mfa = true;
     req.session.csrf = randomBytes(32).toString('hex');
     await save(req);
@@ -223,6 +228,102 @@ auth.post('/totp/verify', async (req, res) => {
             user: await userFor(req), csrfToken: req.session.csrf
         }
     });
+});
+// La creación de contraseña requiere una reautenticación Google de un solo uso.
+auth.post('/perfil/contrasena/crear', requireUser, async (req, res) => {
+    const v = object(req.body);
+    if (Object.keys(v).some(key => key !== 'newPassword')) throw new ApiError(400, 'Datos de contraseña inválidos.');
+    const next = password(v.newPassword), proof = req.session.googleReauthProof;
+    if (!proof || !/^[a-f0-9]{64}$/.test(proof)) throw new ApiError(403, 'Confirma tu cuenta con Google antes de crear una contraseña.');
+    const user = await userFor(req);
+    if (!user) throw new ApiError(401, 'Inicia sesión para continuar.');
+    const current = await prisma.user.findUnique({where:{id:user.id}});
+    if (!current || current.passwordHash !== null) throw new ApiError(409, 'La cuenta ya tiene contraseña o cambió.');
+    const hash = await hashPassword(next), tokenHash = createHash('sha256').update(proof).digest('hex');
+    await prisma.$transaction(async tx => {
+        const consumed = await tx.googleReauthProof.deleteMany({where:{tokenHash,sessionId:req.sessionID,expiresAt:{gt:new Date()}}});
+        if (consumed.count !== 1) throw new ApiError(403, 'La verificación de Google venció o ya se utilizó.');
+        const updated = await tx.user.updateMany({where:{id:current.id,passwordHash:null,credentialVersion:current.credentialVersion},data:{passwordHash:hash,credentialVersion:{increment:1}}});
+        if (updated.count !== 1) throw new ApiError(409, 'La cuenta cambió; vuelve a intentarlo.');
+    }, {isolationLevel:'Serializable'});
+    const mfa = req.session.mfa === true;
+    await regenerate(req);
+    req.session.userId = current.id;
+    req.session.credentialVersion = current.credentialVersion + 1;
+    req.session.mfa = mfa;
+    req.session.csrf = randomBytes(32).toString('hex');
+    await save(req);
+    res.json({success:true,data:{user:await userFor(req),csrfToken:req.session.csrf}});
+});
+// El correo nuevo se confirma antes de modificar la cuenta autenticada.
+auth.patch('/perfil/correo', requireUser, async (req, res) => {
+    if (process.env.REQUIRE_EMAIL_VERIFICATION !== 'true')
+        throw new ApiError(503, 'La verificación por correo aún no está activada.');
+    const v = object(req.body);
+    if (Object.keys(v).some(key => !['email', 'currentPassword', 'codigo'].includes(key)))
+        throw new ApiError(400, 'Datos del correo inválidos.');
+    const nextEmail = email(v.email);
+    if (typeof v.currentPassword !== 'string' || v.currentPassword.length < 8 || v.currentPassword.length > 128)
+        throw new ApiError(400, 'La contraseña actual no es válida.');
+    const currentUser = await userFor(req);
+    if (!currentUser) throw new ApiError(401, 'Inicia sesión para continuar.');
+    if (nextEmail === currentUser.email) throw new ApiError(400, 'El correo es igual al actual.');
+    const current = await prisma.user.findUnique({where:{id:currentUser.id}});
+    if (!current?.passwordHash || !await checkPassword(v.currentPassword, current.passwordHash))
+        throw new ApiError(401, 'No se pudo verificar la contraseña actual.');
+    const challengeHash = await reserveEmailCode(nextEmail, v.codigo);
+    try {
+        await prisma.$transaction(async tx => {
+            const consumed = await tx.emailVerification.deleteMany({where:{email:nextEmail,codeHash:challengeHash,expiresAt:{gt:new Date()},attempts:{lte:5}}});
+            if (consumed.count !== 1) throw new ApiError(400, 'El código ya fue utilizado o venció.');
+            const changed = await tx.user.updateMany({
+                where:{id:current.id,email:current.email,passwordHash:current.passwordHash,credentialVersion:current.credentialVersion},
+                data:{email:nextEmail,credentialVersion:{increment:1}},
+            });
+            if (changed.count !== 1) throw new ApiError(409, 'La cuenta cambió; vuelve a intentarlo.');
+        }, {isolationLevel:'Serializable'});
+    } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')
+            throw new ApiError(409, 'No se pudo actualizar la cuenta con esos datos.');
+        throw error;
+    }
+    const mfa = req.session.mfa === true;
+    await regenerate(req);
+    req.session.userId = current.id;
+    req.session.credentialVersion = current.credentialVersion + 1;
+    req.session.mfa = mfa;
+    req.session.csrf = randomBytes(32).toString('hex');
+    await save(req);
+    res.json({success:true,data:{user:await userFor(req),csrfToken:req.session.csrf}});
+});
+// Al cambiar la contraseña se incrementa la versión y se invalidan sesiones antiguas.
+auth.patch('/perfil/contrasena', requireUser, async (req, res) => {
+    const v = object(req.body);
+    if (Object.keys(v).some(key => !['currentPassword', 'newPassword'].includes(key)))
+        throw new ApiError(400, 'Datos de contraseña inválidos.');
+    if (typeof v.currentPassword !== 'string' || v.currentPassword.length < 8 || v.currentPassword.length > 128)
+        throw new ApiError(400, 'La contraseña actual no es válida.');
+    const next = password(v.newPassword);
+    if (next === v.currentPassword) throw new ApiError(400, 'La contraseña nueva debe ser distinta.');
+    const currentUser = await userFor(req);
+    if (!currentUser) throw new ApiError(401, 'Inicia sesión para continuar.');
+    const current = await prisma.user.findUnique({where:{id:currentUser.id}});
+    if (!current?.passwordHash || !await checkPassword(v.currentPassword, current.passwordHash))
+        throw new ApiError(401, 'No se pudo verificar la contraseña actual.');
+    const nextHash = await hashPassword(next);
+    const changed = await prisma.user.updateMany({
+        where:{id:current.id,passwordHash:current.passwordHash,credentialVersion:current.credentialVersion},
+        data:{passwordHash:nextHash,credentialVersion:{increment:1}},
+    });
+    if (changed.count !== 1) throw new ApiError(409, 'La cuenta cambió; vuelve a intentarlo.');
+    const mfa = req.session.mfa === true;
+    await regenerate(req);
+    req.session.userId = current.id;
+    req.session.credentialVersion = current.credentialVersion + 1;
+    req.session.mfa = mfa;
+    req.session.csrf = randomBytes(32).toString('hex');
+    await save(req);
+    res.json({success:true,data:{ok:true,csrfToken:req.session.csrf}});
 });
 auth.post('/logout', async (req, res) => {
     await new Promise<void>((resolve, reject) => req.session.destroy(error => error ? reject(error) : resolve()));

@@ -1,4 +1,4 @@
-/* PCdex: Construye la aplicación Express: registra middlewares, sesiones, rutas y el manejo centralizado de errores. El servidor se inicia por separado en server.ts. */
+/* PCdex: Construye la aplicación Express, sus rutas, sesiones y manejo de errores. */
 import 'dotenv/config';
 import express, { type ErrorRequestHandler } from 'express';
 import cors from 'cors';
@@ -14,14 +14,19 @@ import { auth, requireAdmin, requireUser, userFor } from './modules/auth/auth.ro
 import * as catalog from './modules/catalog/catalog.repository.js';
 import * as builds from './modules/builds/builds.service.js';
 import { securityHeaders, apiRateLimiter } from './middlewares/security.js';
-import { catalogRoutes } from './modules/catalog/catalog.routes.js';
+import { catalogRoutes, catalogRouter } from './modules/catalog/catalog.routes.js';
 import { compatibilityRoutes } from './modules/compatibility/compatibility.routes.js';
-import { buildsRoutes } from './modules/builds/builds.routes.js';
+import { buildsRoutes, buildsRouter } from './modules/builds/builds.routes.js';
 import { catalogResponse } from './modules/catalog/catalog.presenter.js';
 import { demoRoutes } from './modules/demo/demo.routes.js';
 import { createProfileRoutes } from './modules/profile/profile.routes.js';
 import { createProfileStore } from './modules/profile/profile.repository.js';
-/** Crea y configura la aplicación Express. Devuelve la aplicación sin abrir por sí misma un puerto de red. */
+import { createFavoritesRoutes } from './modules/favorites/favorites.routes.js';
+import { createFavoritesRepository } from './modules/favorites/favorites.repository.js';
+import { createLegacyFavoritesRoutes } from './modules/favorites/favorites.legacy-routes.js';
+import { errorHandler as mainErrorHandler } from './shared/error-handler.js';
+import { legacyAuthContract } from './modules/auth/legacy-contract.js';
+/** Crea y configura la aplicación sin abrir por sí misma un puerto de red. */
 export function createApp() {
     const app = express();
     app.disable('x-powered-by');
@@ -50,12 +55,25 @@ export function createApp() {
     const ok = (data: unknown) => ({
         success: true, data
     });
+    // Los alias históricos pasan antes por el mismo control de sesión y CSRF.
+    app.use('/api/auth', legacyAuthContract);
     app.use('/api/v1/components', catalogRoutes);
     app.use('/api/v1/compatibility', compatibilityRoutes);
     app.use('/api/v1/builds', buildsRoutes);
     app.use('/api/demo', demoRoutes);
-    // El perfil reutiliza la sesión y CSRF existentes.
     app.use('/api/auth/perfil', createProfileRoutes({ requireUser, userFor, parseBody: validate.object, parseText: validate.text, store: createProfileStore(prisma) }));
+    app.use('/api/favorites', createFavoritesRoutes({ requireUser, userFor, validateId: validate.id, repository: createFavoritesRepository(prisma) }));
+    // No se inventan equivalencias de identificadores entre catálogos históricos.
+    app.use('/api/auth/favoritos', createLegacyFavoritesRoutes({ requireUser, userFor, validateId: validate.id, repository: createFavoritesRepository(prisma), getComponent: catalog.getComponent }));
+    app.use('/api/componentes', catalogRouter);
+    app.use('/api/componentes', mainErrorHandler);
+    // Las rutas de main y locales comparten sesión, CSRF, catálogo y motor.
+    app.use('/api/builds', buildsRouter);
+    app.use('/api/builds', mainErrorHandler);
+    app.get('/health/ready', async (_req, res) => {
+        await prisma.$queryRaw`SELECT 1`;
+        res.json({ status: 'ready' });
+    });
     app.get('/health', async (_req, res) => {
         await prisma.$queryRaw `SELECT 1`;
         res.json(ok({

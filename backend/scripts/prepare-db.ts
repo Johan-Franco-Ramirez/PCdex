@@ -1,7 +1,10 @@
 // PCdex: Prepara la base de datos del entorno configurado mediante las operaciones definidas por el proyecto.
 import 'dotenv/config';
 import { spawnSync } from 'node:child_process';
+import { assertCurrentMigrationHistorySafe } from './migration-safety.js';
 
+// No avanzar con los dos historiales hasta definir y validar su conciliación.
+assertCurrentMigrationHistorySafe();
 const source = process.env.DATABASE_URL;
 if (!source || !source.startsWith('mysql://'))
     throw new Error('DATABASE_URL debe apuntar a una base MySQL existente.');

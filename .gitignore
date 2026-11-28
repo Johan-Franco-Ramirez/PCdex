@@ -3,7 +3,9 @@ node_modules/
 dist/
 dist-ssr/
 *.tsbuildinfo
-/backend/data/
+/backend/data/*
+!/backend/data/*.example.json
+!/backend/data/README.md
 
 # Configuración privada; conservar las plantillas de ejemplo
 .env
@@ -29,7 +31,8 @@ backups/
 
 # Editores y sistema operativo
 .idea/
-.vscode/
+**/.vscode/*
+!**/.vscode/extensions.json
 .DS_Store
 *.suo
 *.ntvs*
@@ -37,5 +40,5 @@ backups/
 *.sln
 *.sw?
 
-# Configuración local previamente excluida
-.github/
+# Copias temporales de integración
+.pcdex-*/

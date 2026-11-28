@@ -1,13 +1,14 @@
-/* PCdex: Comparte el formulario de acceso y registro, incluida la interacción con códigos, Google y segundo factor. */
+/* PCdex: Comparte el formulario de acceso, registro y segundo factor. */
 import {useEffect,useState,type FormEvent} from 'react'
-import {ArrowLeft,ArrowRight,ShieldCheck} from 'lucide-react'
+import {ArrowLeft,ArrowRight,Eye,EyeOff,ShieldCheck} from 'lucide-react'
 import Brand from '../../components/layout/Brand'
 import type {Route} from '../../routes/navigation'
 import {api,session,type AuthUser} from '../../services/api'
-/** Renderiza y procesa el formulario compartido de acceso, registro y verificación. */
+/** Procesa acceso, registro y verificación sin revelar contraseñas. */
 export default function AuthForm({mode,onSuccess,navigate}:{mode:'login'|'register';onSuccess:(user:AuthUser)=>void;navigate:(route:Route)=>void}){
  const register=mode==='register'
  const [username,setUsername]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[confirmation,setConfirmation]=useState('')
+ const [visible,setVisible]=useState(false)
  const [error,setError]=useState(()=>{
   const code=new URLSearchParams(window.location.hash.split('?')[1]??'').get('google_error')
   const messages:Record<string,string>={
@@ -41,7 +42,7 @@ export default function AuthForm({mode,onSuccess,navigate}:{mode:'login'|'regist
  {register&&<label className="module-field">Nombre de usuario<input required maxLength={80} autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)}/></label>}
  <label className="module-field">Correo electrónico<input required type="email" autoComplete="email" maxLength={254} value={email} onChange={e=>setEmail(e.target.value)}/></label>
 {register&&emailRequired&&<><button type="button" className="module-button" disabled={sendingCode||!email.trim()} onClick={()=>void sendCode()}>{sendingCode?'Enviando código…':'Enviar código al correo'}</button>{codeNotice&&<p role="status" className="muted">{codeNotice}</p>}<label className="module-field">Código de verificación<input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={emailCode} onChange={e=>setEmailCode(e.target.value)}/></label></>}
-<label className="module-field">Contraseña<input required type="password" autoComplete={register?'new-password':'current-password'} minLength={register?12:8} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)}/></label><p className="muted">{register?'Entre 12 y 128 caracteres.':'Usa la contraseña de tu cuenta.'}</p>
- {register&&<label className="module-field">Confirmar contraseña<input required type="password" autoComplete="new-password" value={confirmation} onChange={e=>setConfirmation(e.target.value)}/></label>}</>}
+<label className="module-field">Contraseña<input required type={visible?'text':'password'} autoComplete={register?'new-password':'current-password'} minLength={register?12:8} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)}/></label><button type="button" className="module-button" aria-label={visible?'Ocultar contraseñas':'Mostrar contraseñas'} aria-pressed={visible} onClick={()=>setVisible(!visible)}>{visible?<EyeOff size={16}/>:<Eye size={16}/>} {visible?'Ocultar':'Mostrar'}</button><p className="muted">{register?'Entre 12 y 128 caracteres.':'Usa la contraseña de tu cuenta.'}</p>
+ {register&&<label className="module-field">Confirmar contraseña<input required type={visible?'text':'password'} autoComplete="new-password" value={confirmation} onChange={e=>setConfirmation(e.target.value)}/></label>}</>}
  {error&&<p className="field-error" role="alert">{error}</p>}<button className="auth-submit" disabled={busy}>{busy?'Procesando…':pending?'Verificar código':register?'Crear cuenta':'Iniciar sesión'}<ArrowRight size={18}/></button></form>{!pending&&<a className="module-button mt-4 flex min-h-11 items-center justify-center gap-2 rounded-lg border border-cyan-400/40 px-4 text-cyan-300" href={`${(import.meta.env.VITE_API_URL??'').replace(/\/$/,'')}/api/auth/google`}>Continuar con Google</a>}{pending?<button className="module-button" onClick={()=>{setPending(false);setSecret('');setUri('');setCode('')}}>Volver al acceso</button>:<div className="auth-switch"><button className="module-button" onClick={()=>navigate(register?'login':'register')}>{register?'Ya tengo una cuenta':'Crear una cuenta'}</button></div>}<div className="auth-session-note"><ShieldCheck size={14}/> Sesión protegida mediante cookie HttpOnly</div></div></section>
 }

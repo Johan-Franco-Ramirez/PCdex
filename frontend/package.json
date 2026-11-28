@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node scripts/check-domain.cjs",
+    "test": "node scripts/check-domain.cjs && npm run test:auth-ui",
+    "test:auth-ui": "node scripts/test-api-session.mjs && node scripts/test-auth-service.mjs && node scripts/test-google-setup-ui.mjs",
     "test:store-links": "node scripts/test-store-links.mjs",
     "test:e2e": "playwright test",
     "test:docker": "node scripts/smoke-docker.mjs"

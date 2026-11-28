@@ -1,5 +1,9 @@
 # Estado de PCdex
 
+> Base activa: dos migraciones completadas y ninguna de las seis tablas nuevas consultadas. El código integrado no implica que esta base esté migrada; no reconstruir servicios contra ella antes de acordar y autorizar la migración.
+
+> Estado posterior: la carpeta oficial avanzó a `927444e` mediante fast-forward. Su versión compiló y pasó pruebas revisadas en aislamiento, incluidas cuentas y migraciones en MySQL temporal; Google y correo se simularon. Se restauró un respaldo privado para verificarlo, sin modificar la base activa. Las anotaciones siguientes describen estados anteriores. No se hizo push.
+
 > `prisma:migrate` también está protegido mientras coexistan los dos historiales; se verificó sin conexión a la base. La última consulta de GitHub mantuvo `main` en `a522222` y `feature/backend-api` en `316bd00`. Los candidatos de pruebas y documentación no incluidos se conservan localmente, pendientes de clasificación.
 
 > Dos pruebas de favoritos seleccionadas pasaron con repositorios simulados, sin base MySQL. El conjunto restante de archivos candidatos no se ha incorporado automáticamente.

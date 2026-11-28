@@ -1,5 +1,9 @@
 # Bitácora consolidada de PCdex
 
+Una consulta de solo lectura encontró dos migraciones completadas y ninguna de las seis tablas de integración consultadas en la base activa. El esquema dual no se aplicó a esa base; no reconstruir los servicios contra ella hasta acordar y autorizar una migración específica.
+
+La integración `927444e` se trasladó a la carpeta oficial por avance rápido desde `af462cb`, con una rama local de respaldo. Antes se creó un respaldo privado de MySQL y se comprobó su restauración y conservación en un servidor temporal. Pasaron en aislamiento compilaciones, tipos, lint, pruebas seleccionadas, cuentas y doce migraciones; Google y correo se simularon y Playwright solo enumeró sus pruebas. No se migró ni modificó la base de trabajo, ni se reiniciaron los servicios. Permanecen la protección del esquema dual y cuatro alertas altas de npm para revisión.
+
 ## 27 de noviembre de 2026
 
 Se protegió también `prisma:migrate` y se comprobó en un contenedor sin red que bloquea los historiales coexistentes antes de conectar. `otpauth` se mantiene porque lo usa la prueba funcional. La consulta de las ramas remotas confirmó sin cambios `main` y `feature/backend-api`. Las propuestas experimentales permanecen locales y se aclararon los enlaces históricos que no estarán en la integración compartida.

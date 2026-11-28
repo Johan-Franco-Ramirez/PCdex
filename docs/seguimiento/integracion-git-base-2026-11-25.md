@@ -1,5 +1,9 @@
 # Integración de Git: base de datos y cuentas — 25 de noviembre de 2026
 
+Una consulta de metadatos de solo lectura posterior al avance encontró dos migraciones completadas en la base activa y ninguna de las seis tablas consultadas (`Favorite`, `GoogleReauthProof`, `Componente`, `Usuario`, `Favorito`, `Ensamble`). No se leyeron registros de usuarios ni se modificó la base. La migración real sigue pendiente de un plan y autorización específica; no reconstruir servicios contra ella antes de resolverla.
+
+La rama oficial `feature/backend-api` avanzó de `af462cb` a `927444e` con `git merge --ff-only`, sin push. La rama de respaldo local conserva `af462cb`. Un respaldo privado de la base activa se restauró y comprobó en MySQL temporal antes del avance; la base activa no se modificó. Sobre el proyecto oficial pasaron compilación, tipos, lint, pruebas seleccionadas, cuentas y migraciones aisladas. Google y correo fueron simulados; Playwright solo enumeró dos pruebas. El esquema dual sigue protegido y npm mantiene cuatro alertas altas pendientes de revisión.
+
 ## Revisión del 27 de noviembre: compilación y contratos
 
 ### Revisión adicional del índice y carpeta oficial

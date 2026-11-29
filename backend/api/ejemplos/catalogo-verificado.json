@@ -23,7 +23,7 @@
         "maxGpuLengthMm": 360,
         "maxCoolerHeightMm": 170
       },
-      "image": null
+      "image": "/assets/images/components/case-1.jpg"
     },
     {
       "id": "case-2",
@@ -47,7 +47,7 @@
         "maxGpuLengthMm": 360,
         "maxCoolerHeightMm": 170
       },
-      "image": null
+      "image": "/assets/images/components/case-2.jpg"
     },
     {
       "id": "case-3",
@@ -71,7 +71,7 @@
         "maxGpuLengthMm": 360,
         "maxCoolerHeightMm": 170
       },
-      "image": null
+      "image": "/assets/images/components/case-3.jpg"
     },
     {
       "id": "case-4",
@@ -94,7 +94,7 @@
         "maxGpuLengthMm": 360,
         "maxCoolerHeightMm": 159
       },
-      "image": null
+      "image": "/assets/images/components/case-4.jpg"
     },
     {
       "id": "case-5",
@@ -118,7 +118,7 @@
         "maxGpuLengthMm": 360,
         "maxCoolerHeightMm": 170
       },
-      "image": null
+      "image": "/assets/images/components/case-5.jpg"
     },
     {
       "id": "cooler-1",
@@ -142,7 +142,7 @@
         ],
         "heightMm": 155
       },
-      "image": null
+      "image": "/assets/images/components/cooler-1.jpg"
     },
     {
       "id": "cooler-2",
@@ -166,7 +166,7 @@
         ],
         "heightMm": 155
       },
-      "image": null
+      "image": "/assets/images/components/cooler-2.jpg"
     },
     {
       "id": "cooler-3",
@@ -190,7 +190,7 @@
         ],
         "heightMm": 158
       },
-      "image": null
+      "image": "/assets/images/components/cooler-3.jpg"
     },
     {
       "id": "cooler-4",
@@ -214,7 +214,7 @@
         ],
         "heightMm": 155
       },
-      "image": null
+      "image": "/assets/images/components/cooler-4.jpg"
     },
     {
       "id": "cooler-5",
@@ -238,7 +238,7 @@
         ],
         "heightMm": 159
       },
-      "image": null
+      "image": "/assets/images/components/cooler-5.jpg"
     },
     {
       "id": "CPU-0042",
@@ -261,7 +261,7 @@
         "tdp": 120,
         "generation": "Zen 4"
       },
-      "image": null
+      "image": "/assets/images/components/CPU-0042.jpg"
     },
     {
       "id": "cpu-1",
@@ -284,7 +284,7 @@
         "tdp": 88,
         "generation": "Zen 4"
       },
-      "image": null
+      "image": "/assets/images/components/cpu-1.jpg"
     },
     {
       "id": "cpu-2",
@@ -307,7 +307,7 @@
         "tdp": 88,
         "generation": "Zen 4"
       },
-      "image": null
+      "image": "/assets/images/components/cpu-2.jpg"
     },
     {
       "id": "cpu-4",
@@ -330,7 +330,7 @@
         "tdp": 117,
         "generation": "Alder Lake"
       },
-      "image": null
+      "image": "/assets/images/components/cpu-4.jpg"
     },
     {
       "id": "cpu-5",
@@ -353,7 +353,7 @@
         "tdp": 88,
         "generation": "Zen 3"
       },
-      "image": null
+      "image": "/assets/images/components/cpu-5.jpg"
     },
     {
       "id": "GPU-0001",
@@ -374,7 +374,7 @@
         "watts": 320,
         "lengthMm": 340
       },
-      "image": null
+      "image": "/assets/images/components/GPU-0001.jpg"
     },
     {
       "id": "gpu-1",
@@ -395,7 +395,7 @@
         "watts": 115,
         "lengthMm": 240
       },
-      "image": null
+      "image": "/assets/images/components/gpu-1.jpg"
     },
     {
       "id": "gpu-2",
@@ -416,7 +416,7 @@
         "watts": 165,
         "lengthMm": 240
       },
-      "image": null
+      "image": "/assets/images/components/gpu-2.jpg"
     },
     {
       "id": "gpu-3",
@@ -437,7 +437,7 @@
         "watts": 200,
         "lengthMm": 280
       },
-      "image": null
+      "image": "/assets/images/components/gpu-3.jpg"
     },
     {
       "id": "gpu-4",
@@ -458,7 +458,7 @@
         "watts": 263,
         "lengthMm": 300
       },
-      "image": null
+      "image": "/assets/images/components/gpu-4.jpg"
     },
     {
       "id": "motherboard-1",
@@ -514,7 +514,7 @@
           "SATA"
         ]
       },
-      "image": null
+      "image": "/assets/images/components/motherboard-2.jpg"
     },
     {
       "id": "motherboard-3",
@@ -542,7 +542,7 @@
           "SATA"
         ]
       },
-      "image": null
+      "image": "/assets/images/components/motherboard-3.jpg"
     },
     {
       "id": "motherboard-4",
@@ -570,7 +570,7 @@
           "SATA"
         ]
       },
-      "image": null
+      "image": "/assets/images/components/motherboard-4.jpg"
     },
     {
       "id": "motherboard-5",
@@ -598,7 +598,7 @@
           "SATA"
         ]
       },
-      "image": null
+      "image": "/assets/images/components/motherboard-5.jpg"
     },
     {
       "id": "psu-1",
@@ -617,7 +617,7 @@
         "watts": 550,
         "certification": "80 PLUS Bronze"
       },
-      "image": null
+      "image": "/assets/images/components/psu-1.jpg"
     },
     {
       "id": "psu-2",
@@ -636,7 +636,7 @@
         "watts": 650,
         "certification": "80 PLUS Gold"
       },
-      "image": null
+      "image": "/assets/images/components/psu-2.jpg"
     },
     {
       "id": "psu-3",
@@ -655,7 +655,7 @@
         "watts": 750,
         "certification": "80 PLUS Gold"
       },
-      "image": null
+      "image": "/assets/images/components/psu-3.jpg"
     },
     {
       "id": "psu-4",
@@ -674,7 +674,7 @@
         "watts": 850,
         "certification": "80 PLUS Gold"
       },
-      "image": null
+      "image": "/assets/images/components/psu-4.jpg"
     },
     {
       "id": "psu-5",
@@ -693,7 +693,7 @@
         "watts": 1000,
         "certification": "80 PLUS Gold"
       },
-      "image": null
+      "image": "/assets/images/components/psu-5.jpg"
     },
     {
       "id": "ram-1",
@@ -714,7 +714,7 @@
         "frequencyMHz": 6000,
         "modules": 2
       },
-      "image": null
+      "image": "/assets/images/components/ram-1.jpg"
     },
     {
       "id": "ram-2",
@@ -735,7 +735,7 @@
         "frequencyMHz": 6000,
         "modules": 2
       },
-      "image": null
+      "image": "/assets/images/components/ram-2.jpg"
     },
     {
       "id": "ram-3",
@@ -756,7 +756,7 @@
         "frequencyMHz": 6000,
         "modules": 2
       },
-      "image": null
+      "image": "/assets/images/components/ram-3.jpg"
     },
     {
       "id": "ram-4",
@@ -777,7 +777,7 @@
         "frequencyMHz": 3200,
         "modules": 2
       },
-      "image": null
+      "image": "/assets/images/components/ram-4.jpg"
     },
     {
       "id": "ram-5",
@@ -798,7 +798,7 @@
         "frequencyMHz": 3200,
         "modules": 2
       },
-      "image": null
+      "image": "/assets/images/components/ram-5.jpg"
     },
     {
       "id": "storage-1",
@@ -818,7 +818,7 @@
         "capacityGB": 500,
         "interface": "NVMe"
       },
-      "image": null
+      "image": "/assets/images/components/storage-1.jpg"
     },
     {
       "id": "storage-2",
@@ -838,7 +838,7 @@
         "capacityGB": 1000,
         "interface": "NVMe"
       },
-      "image": null
+      "image": "/assets/images/components/storage-2.jpg"
     },
     {
       "id": "storage-3",
@@ -858,7 +858,7 @@
         "capacityGB": 1000,
         "interface": "NVMe"
       },
-      "image": null
+      "image": "/assets/images/components/storage-3.jpg"
     },
     {
       "id": "storage-4",
@@ -878,7 +878,7 @@
         "capacityGB": 1000,
         "interface": "SATA"
       },
-      "image": null
+      "image": "/assets/images/components/storage-4.jpg"
     },
     {
       "id": "storage-5",
@@ -898,7 +898,7 @@
         "capacityGB": 2000,
         "interface": "SATA"
       },
-      "image": null
+      "image": "/assets/images/components/storage-5.jpg"
     },
     {
       "id": "cpu-intel-core-i5-14600k",
@@ -906,7 +906,7 @@
       "name": "Intel Core i5-14600K",
       "brand": "Intel",
       "model": "Core i5-14600K",
-      "image": "/assets/images/components/cpu-intel-core-i5-14600k.webp",
+      "image": "/assets/images/components/cpu-intel-core-i5-14600k.jpg",
       "description": "Procesador híbrido desbloqueado de gama media-alta (6 P-cores + 8 E-cores) para socket LGA1700 con gráficos Intel UHD 770 integrados.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -929,7 +929,7 @@
       "name": "AMD Ryzen 7 9800X3D",
       "brand": "AMD",
       "model": "Ryzen 7 9800X3D",
-      "image": "/assets/images/components/cpu-amd-ryzen-7-9800x3d.webp",
+      "image": "/assets/images/components/cpu-amd-ryzen-7-9800x3d.jpg",
       "description": "Procesador de gama alta para gaming sobre socket AM5 equipado con 96 MB de caché L3 y gráficos integrados básicos.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -952,7 +952,7 @@
       "name": "MSI GeForce RTX 4060 VENTUS 2X BLACK 8G OC",
       "brand": "MSI",
       "model": "GeForce RTX 4060 VENTUS 2X BLACK 8G OC",
-      "image": "/assets/images/components/gpu-msi-rtx-4060-ventus-2x-black-8g-oc.webp",
+      "image": "/assets/images/components/gpu-msi-rtx-4060-ventus-2x-black-8g-oc.jpg",
       "description": "Tarjeta gráfica compacta de gama de entrada para 1080p basada en arquitectura NVIDIA Ada Lovelace con soporte DLSS 3 y bajo consumo energético.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -972,7 +972,7 @@
       "name": "Sapphire PULSE AMD Radeon RX 7600 XT 16GB",
       "brand": "Sapphire",
       "model": "PULSE AMD Radeon RX 7600 XT 16GB",
-      "image": "/assets/images/components/gpu-sapphire-pulse-rx-7600-xt-16gb.webp",
+      "image": "/assets/images/components/gpu-sapphire-pulse-rx-7600-xt-16gb.jpg",
       "description": "Tarjeta gráfica de gama de entrada-media con arquitectura AMD RDNA 3 y 16 GB de memoria GDDR6 orientada a juegos en 1080p con texturas de alta resolución.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -992,7 +992,7 @@
       "name": "MSI GeForce RTX 5070 12G VENTUS 2X OC",
       "brand": "MSI",
       "model": "GeForce RTX 5070 12G VENTUS 2X OC",
-      "image": "/assets/images/components/gpu-msi-rtx-5070-12g-ventus-2x-oc.webp",
+      "image": "/assets/images/components/gpu-msi-rtx-5070-12g-ventus-2x-oc.jpg",
       "description": "Tarjeta gráfica de gama media-alta con arquitectura NVIDIA Blackwell, memoria GDDR7 de 12 GB y formato compacto de doble ventilador.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1012,7 +1012,7 @@
       "name": "Sapphire PULSE AMD Radeon RX 9070 XT 16GB",
       "brand": "Sapphire",
       "model": "PULSE AMD Radeon RX 9070 XT 16GB",
-      "image": "/assets/images/components/gpu-sapphire-pulse-rx-9070-xt-16gb.webp",
+      "image": "/assets/images/components/gpu-sapphire-pulse-rx-9070-xt-16gb.jpg",
       "description": "Tarjeta gráfica de gama alta basada en arquitectura AMD RDNA 4 para 1440p y 4K con 16 GB GDDR6 y soporte DisplayPort 2.1a.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1032,7 +1032,7 @@
       "name": "MSI GeForce RTX 5080 16G VENTUS 3X OC",
       "brand": "MSI",
       "model": "GeForce RTX 5080 16G VENTUS 3X OC",
-      "image": "/assets/images/components/gpu-msi-rtx-5080-16g-ventus-3x-oc.webp",
+      "image": "/assets/images/components/gpu-msi-rtx-5080-16g-ventus-3x-oc.jpg",
       "description": "Tarjeta gráfica de gama alta para 4K y creación avanzada con 16 GB GDDR7 sobre bus de 256 bits y disipación de triple ventilador.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1052,7 +1052,7 @@
       "name": "MSI B550M PRO-VDH WIFI",
       "brand": "MSI",
       "model": "B550M PRO-VDH WIFI",
-      "image": "/assets/images/components/mb-msi-b550m-pro-vdh-wifi.webp",
+      "image": "/assets/images/components/mb-msi-b550m-pro-vdh-wifi.jpg",
       "description": "Placa base Micro-ATX de entrada-media para procesadores AMD AM4 con soporte DDR4, dos ranuras M.2 y conectividad inalámbrica integrada.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1077,7 +1077,7 @@
       "name": "ASUS PRIME B760M-A D4",
       "brand": "ASUS",
       "model": "PRIME B760M-A D4",
-      "image": "/assets/images/components/mb-asus-prime-b760m-a-d4.webp",
+      "image": "/assets/images/components/mb-asus-prime-b760m-a-d4.jpg",
       "description": "Placa base Micro-ATX para socket LGA1700 compatible con procesadores Intel Core de 12.ª, 13.ª y 14.ª generación y memoria DDR4.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1098,7 +1098,7 @@
       "name": "MSI B650 GAMING PLUS WIFI",
       "brand": "MSI",
       "model": "B650 GAMING PLUS WIFI",
-      "image": "/assets/images/components/mb-msi-b650-gaming-plus-wifi.webp",
+      "image": "/assets/images/components/mb-msi-b650-gaming-plus-wifi.jpg",
       "description": "Placa base ATX de gama media para plataforma AMD AM5 con soporte DDR5, dos ranuras M.2 PCIe 4.0, Wi-Fi 6E y red 2.5G.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1119,7 +1119,7 @@
       "name": "MSI MAG Z790 TOMAHAWK MAX WIFI",
       "brand": "MSI",
       "model": "MAG Z790 TOMAHAWK MAX WIFI",
-      "image": "/assets/images/components/mb-msi-mag-z790-tomahawk-max-wifi.webp",
+      "image": "/assets/images/components/mb-msi-mag-z790-tomahawk-max-wifi.jpg",
       "description": "Placa base ATX de gama alta para socket LGA1700 con soporte para overclocking, ranura PCIe 5.0 x16, cuatro ranuras M.2 y Wi-Fi 7.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1140,7 +1140,7 @@
       "name": "MSI MAG X870 TOMAHAWK WIFI",
       "brand": "MSI",
       "model": "MAG X870 TOMAHAWK WIFI",
-      "image": "/assets/images/components/mb-msi-mag-x870-tomahawk-wifi.webp",
+      "image": "/assets/images/components/mb-msi-mag-x870-tomahawk-wifi.jpg",
       "description": "Placa base ATX de gama alta para socket AM5 con VRM 14+2+1 de 80 A, ranuras M.2 PCIe 5.0, USB4 40 Gbps, Wi-Fi 7 y LAN 5G.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1161,7 +1161,7 @@
       "name": "Corsair Vengeance LPX 16GB (2x8GB) DDR4-3200 CL16",
       "brand": "Corsair",
       "model": "Vengeance LPX 16GB (2x8GB) DDR4-3200",
-      "image": "/assets/images/components/ram-corsair-vengeance-lpx-16gb-ddr4-3200.webp",
+      "image": "/assets/images/components/ram-corsair-vengeance-lpx-16gb-ddr4-3200.jpg",
       "description": "Kit de memoria DDR4 de perfil bajo en configuración doble canal para sistemas de entrada sobre plataformas AM4 o LGA1700 D4.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1181,7 +1181,7 @@
       "name": "G.Skill Ripjaws V 32GB (2x16GB) DDR4-3200 CL16",
       "brand": "G.Skill",
       "model": "Ripjaws V 32GB (2x16GB) DDR4-3200",
-      "image": "/assets/images/components/ram-gskill-ripjaws-v-32gb-ddr4-3200.webp",
+      "image": "/assets/images/components/ram-gskill-ripjaws-v-32gb-ddr4-3200.jpg",
       "description": "Kit de 32 GB en dos módulos DDR4-3200 con disipador de aluminio para gaming exigente y multitarea en plataformas DDR4.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1201,7 +1201,7 @@
       "name": "Corsair Vengeance 32GB (2x16GB) DDR5-6000 CL30",
       "brand": "Corsair",
       "model": "CMK32GX5M2B6000C30",
-      "image": "/assets/images/components/ram-corsair-vengeance-32gb-ddr5-6000-cl30.webp",
+      "image": "/assets/images/components/ram-corsair-vengeance-32gb-ddr5-6000-cl30.jpg",
       "description": "Kit de memoria DDR5 de formato compacto y baja latencia (CL30) a 6000 MT/s con regulación de voltaje integrada para plataformas DDR5.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1221,7 +1221,7 @@
       "name": "Kingston FURY Beast 32GB (2x16GB) DDR5-6000 CL30",
       "brand": "Kingston",
       "model": "KF560C30BBEK2-32",
-      "image": "/assets/images/components/ram-kingston-fury-beast-32gb-ddr5-6000-cl30.webp",
+      "image": "/assets/images/components/ram-kingston-fury-beast-32gb-ddr5-6000-cl30.jpg",
       "description": "Kit DDR5 de 32 GB en doble canal optimizado para alto rendimiento en plataformas de generación reciente con latencia CL30.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1241,7 +1241,7 @@
       "name": "Corsair Vengeance 64GB (2x32GB) DDR5-6000 CL40",
       "brand": "Corsair",
       "model": "Vengeance 64GB (2x32GB) DDR5-6000",
-      "image": "/assets/images/components/ram-corsair-vengeance-64gb-ddr5-6000-cl40.webp",
+      "image": "/assets/images/components/ram-corsair-vengeance-64gb-ddr5-6000-cl40.jpg",
       "description": "Kit de alta capacidad de 64 GB DDR5 orientado a estaciones de trabajo, edición de video y compilación con perfiles EXPO y XMP 3.0.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1261,7 +1261,7 @@
       "name": "Crucial P3 Plus 1TB",
       "brand": "Crucial",
       "model": "CT1000P3PSSD8",
-      "image": "/assets/images/components/storage-crucial-p3-plus-1tb.webp",
+      "image": "/assets/images/components/storage-crucial-p3-plus-1tb.jpg",
       "description": "Unidad de estado sólido M.2 2280 NVMe PCIe 4.0 x4 de gama de entrada con retrocompatibilidad para ranuras PCIe 3.0.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1280,7 +1280,7 @@
       "name": "Kingston NV3 1TB",
       "brand": "Kingston",
       "model": "NV3 1TB",
-      "image": "/assets/images/components/storage-kingston-nv3-1tb.webp",
+      "image": "/assets/images/components/storage-kingston-nv3-1tb.jpg",
       "description": "SSD M.2 2280 NVMe PCIe 4.0 sin caché DRAM (HMB) diseñado para sistemas operativos y bibliotecas de juegos con bajo consumo térmico.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1299,7 +1299,7 @@
       "name": "WD_BLACK SN770 1TB",
       "brand": "Western Digital",
       "model": "WD_BLACK SN770 1TB",
-      "image": "/assets/images/components/storage-wd-black-sn770-1tb.webp",
+      "image": "/assets/images/components/storage-wd-black-sn770-1tb.jpg",
       "description": "Unidad SSD M.2 2280 PCIe 4.0 x4 de gama media con memoria 3D TLC NAND orientada a cargas sostenidas de gaming y productividad.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1318,7 +1318,7 @@
       "name": "Samsung 990 PRO 2TB",
       "brand": "Samsung",
       "model": "MZ-V9P2T0B/AM",
-      "image": "/assets/images/components/storage-samsung-990-pro-2tb.webp",
+      "image": "/assets/images/components/storage-samsung-990-pro-2tb.jpg",
       "description": "SSD NVMe PCIe 4.0 x4 de alto rendimiento con memoria 3-bit TLC V-NAND, caché LPDDR4 integrada y resistencia de 1200 TBW.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1337,7 +1337,7 @@
       "name": "Crucial T705 2TB",
       "brand": "Crucial",
       "model": "CT2000T705SSD3",
-      "image": "/assets/images/components/storage-crucial-t705-2tb.webp",
+      "image": "/assets/images/components/storage-crucial-t705-2tb.jpg",
       "description": "Unidad SSD entusiasta PCIe 5.0 x4 con velocidades secuenciales superiores a 14 GB/s. Requiere ranura M.2 Gen5 y disipador térmico adecuado.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1356,7 +1356,7 @@
       "name": "Corsair CX650",
       "brand": "Corsair",
       "model": "CX650",
-      "image": "/assets/images/components/psu-corsair-cx650.webp",
+      "image": "/assets/images/components/psu-corsair-cx650.jpg",
       "description": "Fuente de alimentación de 650 W con certificación 80 PLUS Bronze orientada a equipos de gama de entrada y media.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1375,7 +1375,7 @@
       "name": "MSI MAG A650BN PCIE5 III",
       "brand": "MSI",
       "model": "MAG A650BN PCIE5 III",
-      "image": "/assets/images/components/psu-msi-mag-a650bn-pcie5-iii.webp",
+      "image": "/assets/images/components/psu-msi-mag-a650bn-pcie5-iii.jpg",
       "description": "Fuente de poder no modular de 650 W con diseño DC-to-DC, soporte ATX 3.1, PCIe 5.1 y conector nativo 12V-2x6.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1394,7 +1394,7 @@
       "name": "Corsair RM1000e",
       "brand": "Corsair",
       "model": "RM1000e",
-      "image": "/assets/images/components/psu-corsair-rm1000e.webp",
+      "image": "/assets/images/components/psu-corsair-rm1000e.jpg",
       "description": "Fuente de alimentación modular de 1000 W con certificación 80 PLUS Gold para configuraciones entusiastas y estaciones de trabajo de alto consumo.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1413,7 +1413,7 @@
       "name": "Cooler Master Q300L V3",
       "brand": "Cooler Master",
       "model": "Q300L V3",
-      "image": "/assets/images/components/case-cooler-master-q300l-v3.webp",
+      "image": "/assets/images/components/case-cooler-master-q300l-v3.jpg",
       "description": "Versión renovada para Micro-ATX y Mini-ITX con lateral en cristal templado y conectividad frontal USB 3.2 Gen 2x2 Tipo C.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1434,7 +1434,7 @@
       "name": "Lian Li LANCOOL 216",
       "brand": "Lian Li",
       "model": "LANCOOL 216",
-      "image": "/assets/images/components/case-lian-li-lancool-216.webp",
+      "image": "/assets/images/components/case-lian-li-lancool-216.jpg",
       "description": "Semitorre enfocada en refrigeración por aire y líquida con dos ventiladores frontales de 160 mm, uno trasero de 140 mm y soporte de radiadores de hasta 360 mm.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1459,7 +1459,7 @@
       "name": "NZXT H7 Flow",
       "brand": "NZXT",
       "model": "H7 Flow",
-      "image": "/assets/images/components/case-nzxt-h7-flow.webp",
+      "image": "/assets/images/components/case-nzxt-h7-flow.jpg",
       "description": "Gabinete Mid Tower de gama alta con gran holgura interna de hasta 400 mm para tarjetas gráficas y soporte doble para radiadores de 360 mm.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1484,7 +1484,7 @@
       "name": "Thermalright Assassin Spirit 120 V2",
       "brand": "Thermalright",
       "model": "Assassin Spirit 120 V2",
-      "image": "/assets/images/components/cooler-thermalright-assassin-spirit-120-v2.webp",
+      "image": "/assets/images/components/cooler-thermalright-assassin-spirit-120-v2.jpg",
       "description": "Disipador por aire de torre simple de gama económica con cuatro heatpipes de 6 mm y ventilador de 120 mm adecuado para procesadores de 65 W.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1511,7 +1511,7 @@
       "name": "Noctua NH-D15",
       "brand": "Noctua",
       "model": "NH-D15",
-      "image": "/assets/images/components/cooler-noctua-nh-d15.webp",
+      "image": "/assets/images/components/cooler-noctua-nh-d15.jpg",
       "description": "Disipador por aire tipo torre de gran formato y gama alta de 165 mm de altura orientado a cargas térmicas elevadas.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1530,7 +1530,7 @@
       "name": "ARCTIC Liquid Freezer III 240",
       "brand": "ARCTIC",
       "model": "Liquid Freezer III 240",
-      "image": "/assets/images/components/cooler-arctic-liquid-freezer-iii-240.webp",
+      "image": "/assets/images/components/cooler-arctic-liquid-freezer-iii-240.jpg",
       "description": "Sistema de refrigeración líquida todo en uno (AIO) de 240 mm recomendado para gabinetes con restricción de altura para torres de aire.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1548,6 +1548,7 @@
       "name": "ARCTIC Liquid Freezer III Pro 240 A-RGB Black",
       "brand": "ARCTIC",
       "model": "Liquid Freezer III Pro 240 A-RGB Black ACFRE00182A",
+      "image": "/assets/images/components/cooler-arctic-liquid-freezer-iii-pro-240-argb-black.jpg",
       "description": "Refrigeración líquida AIO de 240 mm con iluminación A-RGB. Comprueba revisión, kit de montaje y espacio de radiador en el gabinete.",
       "estimatedPrice": null,
       "priceSource": null,
@@ -1577,7 +1578,7 @@
         "capacityGB": 16,
         "modules": 2
       },
-      "image": null
+      "image": "/assets/images/components/ram-4.jpg"
     },
     {
       "id": "ejemplo-ssd-snv2s-1000g",
@@ -1597,7 +1598,7 @@
         "capacityGB": 1000,
         "interface": "NVMe"
       },
-      "image": null
+      "image": "/assets/images/components/ejemplo-ssd-snv2s-1000g.jpg"
     },
     {
       "id": "ejemplo-case-4000d-airflow",
@@ -1621,7 +1622,7 @@
         "maxGpuLengthMm": 360,
         "maxCoolerHeightMm": 170
       },
-      "image": null
+      "image": "/assets/images/components/case-1.jpg"
     }
   ],
   "builds": [],
@@ -1714,7 +1715,7 @@
           "name": "Intel Core i5-14600K",
           "brand": "Intel",
           "model": "Core i5-14600K",
-          "image": "/assets/images/components/cpu-intel-core-i5-14600k.webp",
+          "image": "/assets/images/components/cpu-intel-core-i5-14600k.jpg",
           "description": "Procesador híbrido desbloqueado de gama media-alta (6 P-cores + 8 E-cores) para socket LGA1700 con gráficos Intel UHD 770 integrados.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -1740,7 +1741,7 @@
           "name": "AMD Ryzen 7 9800X3D",
           "brand": "AMD",
           "model": "Ryzen 7 9800X3D",
-          "image": "/assets/images/components/cpu-amd-ryzen-7-9800x3d.webp",
+          "image": "/assets/images/components/cpu-amd-ryzen-7-9800x3d.jpg",
           "description": "Procesador de gama alta para gaming sobre socket AM5 equipado con 96 MB de caché L3 y gráficos integrados básicos.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -1766,7 +1767,7 @@
           "name": "MSI GeForce RTX 4060 VENTUS 2X BLACK 8G OC",
           "brand": "MSI",
           "model": "GeForce RTX 4060 VENTUS 2X BLACK 8G OC",
-          "image": "/assets/images/components/gpu-msi-rtx-4060-ventus-2x-black-8g-oc.webp",
+          "image": "/assets/images/components/gpu-msi-rtx-4060-ventus-2x-black-8g-oc.jpg",
           "description": "Tarjeta gráfica compacta de gama de entrada para 1080p basada en arquitectura NVIDIA Ada Lovelace con soporte DLSS 3 y bajo consumo energético.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -1793,7 +1794,7 @@
           "name": "Sapphire PULSE AMD Radeon RX 7600 XT 16GB",
           "brand": "Sapphire",
           "model": "PULSE AMD Radeon RX 7600 XT 16GB",
-          "image": "/assets/images/components/gpu-sapphire-pulse-rx-7600-xt-16gb.webp",
+          "image": "/assets/images/components/gpu-sapphire-pulse-rx-7600-xt-16gb.jpg",
           "description": "Tarjeta gráfica de gama de entrada-media con arquitectura AMD RDNA 3 y 16 GB de memoria GDDR6 orientada a juegos en 1080p con texturas de alta resolución.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -1820,7 +1821,7 @@
           "name": "MSI GeForce RTX 5070 12G VENTUS 2X OC",
           "brand": "MSI",
           "model": "GeForce RTX 5070 12G VENTUS 2X OC",
-          "image": "/assets/images/components/gpu-msi-rtx-5070-12g-ventus-2x-oc.webp",
+          "image": "/assets/images/components/gpu-msi-rtx-5070-12g-ventus-2x-oc.jpg",
           "description": "Tarjeta gráfica de gama media-alta con arquitectura NVIDIA Blackwell, memoria GDDR7 de 12 GB y formato compacto de doble ventilador.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -1847,7 +1848,7 @@
           "name": "Sapphire PULSE AMD Radeon RX 9070 XT 16GB",
           "brand": "Sapphire",
           "model": "PULSE AMD Radeon RX 9070 XT 16GB",
-          "image": "/assets/images/components/gpu-sapphire-pulse-rx-9070-xt-16gb.webp",
+          "image": "/assets/images/components/gpu-sapphire-pulse-rx-9070-xt-16gb.jpg",
           "description": "Tarjeta gráfica de gama alta basada en arquitectura AMD RDNA 4 para 1440p y 4K con 16 GB GDDR6 y soporte DisplayPort 2.1a.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -1874,7 +1875,7 @@
           "name": "MSI GeForce RTX 5080 16G VENTUS 3X OC",
           "brand": "MSI",
           "model": "GeForce RTX 5080 16G VENTUS 3X OC",
-          "image": "/assets/images/components/gpu-msi-rtx-5080-16g-ventus-3x-oc.webp",
+          "image": "/assets/images/components/gpu-msi-rtx-5080-16g-ventus-3x-oc.jpg",
           "description": "Tarjeta gráfica de gama alta para 4K y creación avanzada con 16 GB GDDR7 sobre bus de 256 bits y disipación de triple ventilador.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -1901,7 +1902,7 @@
           "name": "MSI B550M PRO-VDH WIFI",
           "brand": "MSI",
           "model": "B550M PRO-VDH WIFI",
-          "image": "/assets/images/components/mb-msi-b550m-pro-vdh-wifi.webp",
+          "image": "/assets/images/components/mb-msi-b550m-pro-vdh-wifi.jpg",
           "description": "Placa base Micro-ATX de entrada-media para procesadores AMD AM4 con soporte DDR4, dos ranuras M.2 y conectividad inalámbrica integrada.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -1928,7 +1929,7 @@
           "name": "ASUS PRIME B760M-A D4",
           "brand": "ASUS",
           "model": "PRIME B760M-A D4",
-          "image": "/assets/images/components/mb-asus-prime-b760m-a-d4.webp",
+          "image": "/assets/images/components/mb-asus-prime-b760m-a-d4.jpg",
           "description": "Placa base Micro-ATX para socket LGA1700 compatible con procesadores Intel Core de 12.ª, 13.ª y 14.ª generación y memoria DDR4.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -1955,7 +1956,7 @@
           "name": "MSI B650 GAMING PLUS WIFI",
           "brand": "MSI",
           "model": "B650 GAMING PLUS WIFI",
-          "image": "/assets/images/components/mb-msi-b650-gaming-plus-wifi.webp",
+          "image": "/assets/images/components/mb-msi-b650-gaming-plus-wifi.jpg",
           "description": "Placa base ATX de gama media para plataforma AMD AM5 con soporte DDR5, dos ranuras M.2 PCIe 4.0, Wi-Fi 6E y red 2.5G.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -1982,7 +1983,7 @@
           "name": "MSI MAG Z790 TOMAHAWK MAX WIFI",
           "brand": "MSI",
           "model": "MAG Z790 TOMAHAWK MAX WIFI",
-          "image": "/assets/images/components/mb-msi-mag-z790-tomahawk-max-wifi.webp",
+          "image": "/assets/images/components/mb-msi-mag-z790-tomahawk-max-wifi.jpg",
           "description": "Placa base ATX de gama alta para socket LGA1700 con soporte para overclocking, ranura PCIe 5.0 x16, cuatro ranuras M.2 y Wi-Fi 7.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2009,7 +2010,7 @@
           "name": "MSI MAG X870 TOMAHAWK WIFI",
           "brand": "MSI",
           "model": "MAG X870 TOMAHAWK WIFI",
-          "image": "/assets/images/components/mb-msi-mag-x870-tomahawk-wifi.webp",
+          "image": "/assets/images/components/mb-msi-mag-x870-tomahawk-wifi.jpg",
           "description": "Placa base ATX de gama alta para socket AM5 con VRM 14+2+1 de 80 A, ranuras M.2 PCIe 5.0, USB4 40 Gbps, Wi-Fi 7 y LAN 5G.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2036,7 +2037,7 @@
           "name": "Corsair Vengeance LPX 16GB (2x8GB) DDR4-3200 CL16",
           "brand": "Corsair",
           "model": "Vengeance LPX 16GB (2x8GB) DDR4-3200",
-          "image": "/assets/images/components/ram-corsair-vengeance-lpx-16gb-ddr4-3200.webp",
+          "image": "/assets/images/components/ram-corsair-vengeance-lpx-16gb-ddr4-3200.jpg",
           "description": "Kit de memoria DDR4 de perfil bajo en configuración doble canal para sistemas de entrada sobre plataformas AM4 o LGA1700 D4.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2059,7 +2060,7 @@
           "name": "G.Skill Ripjaws V 32GB (2x16GB) DDR4-3200 CL16",
           "brand": "G.Skill",
           "model": "Ripjaws V 32GB (2x16GB) DDR4-3200",
-          "image": "/assets/images/components/ram-gskill-ripjaws-v-32gb-ddr4-3200.webp",
+          "image": "/assets/images/components/ram-gskill-ripjaws-v-32gb-ddr4-3200.jpg",
           "description": "Kit de 32 GB en dos módulos DDR4-3200 con disipador de aluminio para gaming exigente y multitarea en plataformas DDR4.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2082,7 +2083,7 @@
           "name": "Corsair Vengeance 32GB (2x16GB) DDR5-6000 CL30",
           "brand": "Corsair",
           "model": "CMK32GX5M2B6000C30",
-          "image": "/assets/images/components/ram-corsair-vengeance-32gb-ddr5-6000-cl30.webp",
+          "image": "/assets/images/components/ram-corsair-vengeance-32gb-ddr5-6000-cl30.jpg",
           "description": "Kit de memoria DDR5 de formato compacto y baja latencia (CL30) a 6000 MT/s con regulación de voltaje integrada para plataformas DDR5.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2106,7 +2107,7 @@
           "name": "Kingston FURY Beast 32GB (2x16GB) DDR5-6000 CL30",
           "brand": "Kingston",
           "model": "KF560C30BBEK2-32",
-          "image": "/assets/images/components/ram-kingston-fury-beast-32gb-ddr5-6000-cl30.webp",
+          "image": "/assets/images/components/ram-kingston-fury-beast-32gb-ddr5-6000-cl30.jpg",
           "description": "Kit DDR5 de 32 GB en doble canal optimizado para alto rendimiento en plataformas de generación reciente con latencia CL30.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2128,7 +2129,7 @@
           "name": "Corsair Vengeance 64GB (2x32GB) DDR5-6000 CL40",
           "brand": "Corsair",
           "model": "Vengeance 64GB (2x32GB) DDR5-6000",
-          "image": "/assets/images/components/ram-corsair-vengeance-64gb-ddr5-6000-cl40.webp",
+          "image": "/assets/images/components/ram-corsair-vengeance-64gb-ddr5-6000-cl40.jpg",
           "description": "Kit de alta capacidad de 64 GB DDR5 orientado a estaciones de trabajo, edición de video y compilación con perfiles EXPO y XMP 3.0.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2151,7 +2152,7 @@
           "name": "Crucial P3 Plus 1TB",
           "brand": "Crucial",
           "model": "CT1000P3PSSD8",
-          "image": "/assets/images/components/storage-crucial-p3-plus-1tb.webp",
+          "image": "/assets/images/components/storage-crucial-p3-plus-1tb.jpg",
           "description": "Unidad de estado sólido M.2 2280 NVMe PCIe 4.0 x4 de gama de entrada con retrocompatibilidad para ranuras PCIe 3.0.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2173,7 +2174,7 @@
           "name": "Kingston NV3 1TB",
           "brand": "Kingston",
           "model": "NV3 1TB",
-          "image": "/assets/images/components/storage-kingston-nv3-1tb.webp",
+          "image": "/assets/images/components/storage-kingston-nv3-1tb.jpg",
           "description": "SSD M.2 2280 NVMe PCIe 4.0 sin caché DRAM (HMB) diseñado para sistemas operativos y bibliotecas de juegos con bajo consumo térmico.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2196,7 +2197,7 @@
           "name": "WD_BLACK SN770 1TB",
           "brand": "Western Digital",
           "model": "WD_BLACK SN770 1TB",
-          "image": "/assets/images/components/storage-wd-black-sn770-1tb.webp",
+          "image": "/assets/images/components/storage-wd-black-sn770-1tb.jpg",
           "description": "Unidad SSD M.2 2280 PCIe 4.0 x4 de gama media con memoria 3D TLC NAND orientada a cargas sostenidas de gaming y productividad.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2219,7 +2220,7 @@
           "name": "Samsung 990 PRO 2TB",
           "brand": "Samsung",
           "model": "MZ-V9P2T0B/AM",
-          "image": "/assets/images/components/storage-samsung-990-pro-2tb.webp",
+          "image": "/assets/images/components/storage-samsung-990-pro-2tb.jpg",
           "description": "SSD NVMe PCIe 4.0 x4 de alto rendimiento con memoria 3-bit TLC V-NAND, caché LPDDR4 integrada y resistencia de 1200 TBW.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2243,7 +2244,7 @@
           "name": "Crucial T705 2TB",
           "brand": "Crucial",
           "model": "CT2000T705SSD3",
-          "image": "/assets/images/components/storage-crucial-t705-2tb.webp",
+          "image": "/assets/images/components/storage-crucial-t705-2tb.jpg",
           "description": "Unidad SSD entusiasta PCIe 5.0 x4 con velocidades secuenciales superiores a 14 GB/s. Requiere ranura M.2 Gen5 y disipador térmico adecuado.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2266,7 +2267,7 @@
           "name": "Corsair CX650",
           "brand": "Corsair",
           "model": "CX650",
-          "image": "/assets/images/components/psu-corsair-cx650.webp",
+          "image": "/assets/images/components/psu-corsair-cx650.jpg",
           "description": "Fuente de alimentación de 650 W con certificación 80 PLUS Bronze orientada a equipos de gama de entrada y media.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2285,7 +2286,7 @@
           "name": "MSI MAG A650BN PCIE5 III",
           "brand": "MSI",
           "model": "MAG A650BN PCIE5 III",
-          "image": "/assets/images/components/psu-msi-mag-a650bn-pcie5-iii.webp",
+          "image": "/assets/images/components/psu-msi-mag-a650bn-pcie5-iii.jpg",
           "description": "Fuente de poder no modular de 650 W con diseño DC-to-DC, soporte ATX 3.1, PCIe 5.1 y conector nativo 12V-2x6.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2349,7 +2350,7 @@
           "name": "Corsair RM1000e",
           "brand": "Corsair",
           "model": "RM1000e",
-          "image": "/assets/images/components/psu-corsair-rm1000e.webp",
+          "image": "/assets/images/components/psu-corsair-rm1000e.jpg",
           "description": "Fuente de alimentación modular de 1000 W con certificación 80 PLUS Gold para configuraciones entusiastas y estaciones de trabajo de alto consumo.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2395,7 +2396,7 @@
           "name": "Cooler Master Q300L V3",
           "brand": "Cooler Master",
           "model": "Q300L V3",
-          "image": "/assets/images/components/case-cooler-master-q300l-v3.webp",
+          "image": "/assets/images/components/case-cooler-master-q300l-v3.jpg",
           "description": "Versión renovada para Micro-ATX y Mini-ITX con lateral en cristal templado y conectividad frontal USB 3.2 Gen 2x2 Tipo C.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2449,7 +2450,7 @@
           "name": "Lian Li LANCOOL 216",
           "brand": "Lian Li",
           "model": "LANCOOL 216",
-          "image": "/assets/images/components/case-lian-li-lancool-216.webp",
+          "image": "/assets/images/components/case-lian-li-lancool-216.jpg",
           "description": "Semitorre enfocada en refrigeración por aire y líquida con dos ventiladores frontales de 160 mm, uno trasero de 140 mm y soporte de radiadores de hasta 360 mm.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2477,7 +2478,7 @@
           "name": "NZXT H7 Flow",
           "brand": "NZXT",
           "model": "H7 Flow",
-          "image": "/assets/images/components/case-nzxt-h7-flow.webp",
+          "image": "/assets/images/components/case-nzxt-h7-flow.jpg",
           "description": "Gabinete Mid Tower de gama alta con gran holgura interna de hasta 400 mm para tarjetas gráficas y soporte doble para radiadores de 360 mm.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2504,7 +2505,7 @@
           "name": "Thermalright Assassin Spirit 120 V2",
           "brand": "Thermalright",
           "model": "Assassin Spirit 120 V2",
-          "image": "/assets/images/components/cooler-thermalright-assassin-spirit-120-v2.webp",
+          "image": "/assets/images/components/cooler-thermalright-assassin-spirit-120-v2.jpg",
           "description": "Disipador por aire de torre simple de gama económica con cuatro heatpipes de 6 mm y ventilador de 120 mm adecuado para procesadores de 65 W.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2597,7 +2598,7 @@
           "name": "Noctua NH-D15",
           "brand": "Noctua",
           "model": "NH-D15",
-          "image": "/assets/images/components/cooler-noctua-nh-d15.webp",
+          "image": "/assets/images/components/cooler-noctua-nh-d15.jpg",
           "description": "Disipador por aire tipo torre de gran formato y gama alta de 165 mm de altura orientado a cargas térmicas elevadas.",
           "estimatedPrice": null,
           "priceSource": null,
@@ -2616,7 +2617,7 @@
           "name": "ARCTIC Liquid Freezer III 240",
           "brand": "ARCTIC",
           "model": "Liquid Freezer III 240",
-          "image": "/assets/images/components/cooler-arctic-liquid-freezer-iii-240.webp",
+          "image": "/assets/images/components/cooler-arctic-liquid-freezer-iii-240.jpg",
           "description": "Sistema de refrigeración líquida todo en uno (AIO) de 240 mm recomendado para gabinetes con restricción de altura para torres de aire.",
           "estimatedPrice": null,
           "priceSource": null,

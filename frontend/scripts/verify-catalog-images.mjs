@@ -199,8 +199,9 @@ try {
         for (const st of imgStates) {
           assert.ok(st.complete && st.naturalWidth > 0 && st.naturalHeight > 0, `Imagen no cargada: ${st.alt} (${st.src})`)
         }
+        assert.equal(imgStates.filter(st => new URL(st.src).pathname.startsWith('/assets/images/components/')).length, 74, 'Las 74 imágenes locales anteriores deben aparecer en el catálogo')
 
-        // Verificar ficha oficial (motherboard-1) y ficha ilustrada (cpu-1)
+        // Verificar ficha oficial y una imagen local anterior.
         await livePage.goto(`${baseUrl}/#/component?id=motherboard-1`, { waitUntil: 'networkidle' })
         const mbDetail = await livePage.evaluate(() => {
           const img = document.querySelector('.generic-detail-grid img')
@@ -212,10 +213,10 @@ try {
         await livePage.goto(`${baseUrl}/#/component?id=cpu-1`, { waitUntil: 'networkidle' })
         const cpuDetail = await livePage.evaluate(() => {
           const img = document.querySelector('.generic-detail-grid img')
-          return img ? { complete: img.complete, w: img.naturalWidth, h: img.naturalHeight, text: document.body.innerText } : null
+          return img ? { complete: img.complete, w: img.naturalWidth, h: img.naturalHeight, src: img.currentSrc, text: document.body.innerText } : null
         })
-        assert.ok(cpuDetail && cpuDetail.complete && cpuDetail.w === 600, 'Detalle cpu-1 debe cargar ilustración 600px')
-        assert.match(cpuDetail.text, /Ilustración representativa/i)
+        assert.ok(cpuDetail && cpuDetail.complete && cpuDetail.w > 0 && new URL(cpuDetail.src).pathname === '/assets/images/components/cpu-1.jpg', 'Detalle cpu-1 debe cargar su imagen local')
+        assert.match(cpuDetail.text, /Imagen de referencia/i)
 
         // Verificar comparador (#/comparison -> StoresPage) con miniaturas visibles
         await livePage.goto(`${baseUrl}/#/comparison`, { waitUntil: 'networkidle' })

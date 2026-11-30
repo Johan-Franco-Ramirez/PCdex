@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { CircuitBoard } from 'lucide-react'
 import { getCatalogImageEntry, type CatalogImageCandidate } from '../../data/catalogImageManifest'
+import previousImages from '../../data/catalog-image-fallbacks.json'
 import type { Category } from '../../types/hardware'
 import { HardwareArt } from './HardwareArt'
 
@@ -53,6 +54,11 @@ function resolveCatalogImageCandidates(item: ComponentImageSubject): CatalogImag
   }
 
   const manifest = getCatalogImageEntry(item.id)
+  // La asociación anterior se usa únicamente si coinciden ID y nombre del catálogo.
+  const previous = (previousImages as Record<string, { name: string; image: string }>)[item.id]
+  if (previous?.name === item.name && previous.image.startsWith('/assets/images/components/')) {
+    push(previous.image, true, 'Imagen de referencia')
+  }
   if (item.image) {
     const isManifestFallback = manifest ? item.image === manifest.fallbackSrc : false
     const isExactPhoto = manifest ? (manifest.exactModelPhoto || (!isManifestFallback && manifest.kind !== 'category-illustration')) : true

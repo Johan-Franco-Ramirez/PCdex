@@ -1,0 +1,302 @@
+{
+  "case-1": {
+    "name": "Corsair 4000D Airflow",
+    "image": "/assets/images/components/case-1.jpg"
+  },
+  "case-2": {
+    "name": "NZXT H5 Flow",
+    "image": "/assets/images/components/case-2.jpg"
+  },
+  "case-3": {
+    "name": "Fractal Pop Air",
+    "image": "/assets/images/components/case-3.jpg"
+  },
+  "case-4": {
+    "name": "Cooler Master MasterBox Q300L",
+    "image": "/assets/images/components/case-4.jpg"
+  },
+  "case-5": {
+    "name": "Corsair 5000D Airflow",
+    "image": "/assets/images/components/case-5.jpg"
+  },
+  "cooler-1": {
+    "name": "DeepCool AK400",
+    "image": "/assets/images/components/cooler-1.jpg"
+  },
+  "cooler-2": {
+    "name": "Thermalright Peerless Assassin 120 SE",
+    "image": "/assets/images/components/cooler-2.jpg"
+  },
+  "cooler-3": {
+    "name": "Noctua NH-U12S",
+    "image": "/assets/images/components/cooler-3.jpg"
+  },
+  "cooler-4": {
+    "name": "be quiet! Pure Rock 2",
+    "image": "/assets/images/components/cooler-4.jpg"
+  },
+  "cooler-5": {
+    "name": "Cooler Master Hyper 212 Black",
+    "image": "/assets/images/components/cooler-5.jpg"
+  },
+  "CPU-0042": {
+    "name": "AMD Ryzen 7 7800X3D",
+    "image": "/assets/images/components/CPU-0042.jpg"
+  },
+  "cpu-1": {
+    "name": "AMD Ryzen 5 7600",
+    "image": "/assets/images/components/cpu-1.jpg"
+  },
+  "cpu-2": {
+    "name": "AMD Ryzen 7 7700",
+    "image": "/assets/images/components/cpu-2.jpg"
+  },
+  "cpu-4": {
+    "name": "Intel Core i5-12400F",
+    "image": "/assets/images/components/cpu-4.jpg"
+  },
+  "cpu-5": {
+    "name": "AMD Ryzen 5 5600",
+    "image": "/assets/images/components/cpu-5.jpg"
+  },
+  "GPU-0001": {
+    "name": "NVIDIA GeForce RTX 4080 SUPER",
+    "image": "/assets/images/components/GPU-0001.jpg"
+  },
+  "gpu-1": {
+    "name": "NVIDIA GeForce RTX 4060",
+    "image": "/assets/images/components/gpu-1.jpg"
+  },
+  "gpu-2": {
+    "name": "AMD Radeon RX 7600",
+    "image": "/assets/images/components/gpu-2.jpg"
+  },
+  "gpu-3": {
+    "name": "NVIDIA GeForce RTX 4070",
+    "image": "/assets/images/components/gpu-3.jpg"
+  },
+  "gpu-4": {
+    "name": "AMD Radeon RX 7800 XT",
+    "image": "/assets/images/components/gpu-4.jpg"
+  },
+  "motherboard-2": {
+    "name": "ASUS TUF GAMING B650-PLUS",
+    "image": "/assets/images/components/motherboard-2.jpg"
+  },
+  "motherboard-3": {
+    "name": "Gigabyte B650M DS3H",
+    "image": "/assets/images/components/motherboard-3.jpg"
+  },
+  "motherboard-4": {
+    "name": "MSI PRO B660M-A DDR4",
+    "image": "/assets/images/components/motherboard-4.jpg"
+  },
+  "motherboard-5": {
+    "name": "MSI B550-A PRO",
+    "image": "/assets/images/components/motherboard-5.jpg"
+  },
+  "psu-1": {
+    "name": "Corsair CX550",
+    "image": "/assets/images/components/psu-1.jpg"
+  },
+  "psu-2": {
+    "name": "Corsair RM650",
+    "image": "/assets/images/components/psu-2.jpg"
+  },
+  "psu-3": {
+    "name": "Corsair RM750e",
+    "image": "/assets/images/components/psu-3.jpg"
+  },
+  "psu-4": {
+    "name": "Corsair RM850e",
+    "image": "/assets/images/components/psu-4.jpg"
+  },
+  "psu-5": {
+    "name": "Seasonic Focus GX-1000",
+    "image": "/assets/images/components/psu-5.jpg"
+  },
+  "ram-1": {
+    "name": "Kingston FURY Beast DDR5 16 GB",
+    "image": "/assets/images/components/ram-1.jpg"
+  },
+  "ram-2": {
+    "name": "Corsair Vengeance DDR5 32 GB",
+    "image": "/assets/images/components/ram-2.jpg"
+  },
+  "ram-3": {
+    "name": "G.Skill Flare X5 DDR5 32 GB",
+    "image": "/assets/images/components/ram-3.jpg"
+  },
+  "ram-4": {
+    "name": "Kingston FURY Beast DDR4 16 GB",
+    "image": "/assets/images/components/ram-4.jpg"
+  },
+  "ram-5": {
+    "name": "Corsair Vengeance LPX DDR4 32 GB",
+    "image": "/assets/images/components/ram-5.jpg"
+  },
+  "storage-1": {
+    "name": "Kingston NV2 500 GB",
+    "image": "/assets/images/components/storage-1.jpg"
+  },
+  "storage-2": {
+    "name": "Samsung 990 PRO 1 TB",
+    "image": "/assets/images/components/storage-2.jpg"
+  },
+  "storage-3": {
+    "name": "Crucial P3 1 TB",
+    "image": "/assets/images/components/storage-3.jpg"
+  },
+  "storage-4": {
+    "name": "Crucial MX500 1 TB",
+    "image": "/assets/images/components/storage-4.jpg"
+  },
+  "storage-5": {
+    "name": "Seagate BarraCuda 2 TB",
+    "image": "/assets/images/components/storage-5.jpg"
+  },
+  "cpu-intel-core-i5-14600k": {
+    "name": "Intel Core i5-14600K",
+    "image": "/assets/images/components/cpu-intel-core-i5-14600k.jpg"
+  },
+  "cpu-amd-ryzen-7-9800x3d": {
+    "name": "AMD Ryzen 7 9800X3D",
+    "image": "/assets/images/components/cpu-amd-ryzen-7-9800x3d.jpg"
+  },
+  "gpu-msi-rtx-4060-ventus-2x-black-8g-oc": {
+    "name": "MSI GeForce RTX 4060 VENTUS 2X BLACK 8G OC",
+    "image": "/assets/images/components/gpu-msi-rtx-4060-ventus-2x-black-8g-oc.jpg"
+  },
+  "gpu-sapphire-pulse-rx-7600-xt-16gb": {
+    "name": "Sapphire PULSE AMD Radeon RX 7600 XT 16GB",
+    "image": "/assets/images/components/gpu-sapphire-pulse-rx-7600-xt-16gb.jpg"
+  },
+  "gpu-msi-rtx-5070-12g-ventus-2x-oc": {
+    "name": "MSI GeForce RTX 5070 12G VENTUS 2X OC",
+    "image": "/assets/images/components/gpu-msi-rtx-5070-12g-ventus-2x-oc.jpg"
+  },
+  "gpu-sapphire-pulse-rx-9070-xt-16gb": {
+    "name": "Sapphire PULSE AMD Radeon RX 9070 XT 16GB",
+    "image": "/assets/images/components/gpu-sapphire-pulse-rx-9070-xt-16gb.jpg"
+  },
+  "gpu-msi-rtx-5080-16g-ventus-3x-oc": {
+    "name": "MSI GeForce RTX 5080 16G VENTUS 3X OC",
+    "image": "/assets/images/components/gpu-msi-rtx-5080-16g-ventus-3x-oc.jpg"
+  },
+  "mb-msi-b550m-pro-vdh-wifi": {
+    "name": "MSI B550M PRO-VDH WIFI",
+    "image": "/assets/images/components/mb-msi-b550m-pro-vdh-wifi.jpg"
+  },
+  "mb-asus-prime-b760m-a-d4": {
+    "name": "ASUS PRIME B760M-A D4",
+    "image": "/assets/images/components/mb-asus-prime-b760m-a-d4.jpg"
+  },
+  "mb-msi-b650-gaming-plus-wifi": {
+    "name": "MSI B650 GAMING PLUS WIFI",
+    "image": "/assets/images/components/mb-msi-b650-gaming-plus-wifi.jpg"
+  },
+  "mb-msi-mag-z790-tomahawk-max-wifi": {
+    "name": "MSI MAG Z790 TOMAHAWK MAX WIFI",
+    "image": "/assets/images/components/mb-msi-mag-z790-tomahawk-max-wifi.jpg"
+  },
+  "mb-msi-mag-x870-tomahawk-wifi": {
+    "name": "MSI MAG X870 TOMAHAWK WIFI",
+    "image": "/assets/images/components/mb-msi-mag-x870-tomahawk-wifi.jpg"
+  },
+  "ram-corsair-vengeance-lpx-16gb-ddr4-3200": {
+    "name": "Corsair Vengeance LPX 16GB (2x8GB) DDR4-3200 CL16",
+    "image": "/assets/images/components/ram-corsair-vengeance-lpx-16gb-ddr4-3200.jpg"
+  },
+  "ram-gskill-ripjaws-v-32gb-ddr4-3200": {
+    "name": "G.Skill Ripjaws V 32GB (2x16GB) DDR4-3200 CL16",
+    "image": "/assets/images/components/ram-gskill-ripjaws-v-32gb-ddr4-3200.jpg"
+  },
+  "ram-corsair-vengeance-32gb-ddr5-6000-cl30": {
+    "name": "Corsair Vengeance 32GB (2x16GB) DDR5-6000 CL30",
+    "image": "/assets/images/components/ram-corsair-vengeance-32gb-ddr5-6000-cl30.jpg"
+  },
+  "ram-kingston-fury-beast-32gb-ddr5-6000-cl30": {
+    "name": "Kingston FURY Beast 32GB (2x16GB) DDR5-6000 CL30",
+    "image": "/assets/images/components/ram-kingston-fury-beast-32gb-ddr5-6000-cl30.jpg"
+  },
+  "ram-corsair-vengeance-64gb-ddr5-6000-cl40": {
+    "name": "Corsair Vengeance 64GB (2x32GB) DDR5-6000 CL40",
+    "image": "/assets/images/components/ram-corsair-vengeance-64gb-ddr5-6000-cl40.jpg"
+  },
+  "storage-crucial-p3-plus-1tb": {
+    "name": "Crucial P3 Plus 1TB",
+    "image": "/assets/images/components/storage-crucial-p3-plus-1tb.jpg"
+  },
+  "storage-kingston-nv3-1tb": {
+    "name": "Kingston NV3 1TB",
+    "image": "/assets/images/components/storage-kingston-nv3-1tb.jpg"
+  },
+  "storage-wd-black-sn770-1tb": {
+    "name": "WD_BLACK SN770 1TB",
+    "image": "/assets/images/components/storage-wd-black-sn770-1tb.jpg"
+  },
+  "storage-samsung-990-pro-2tb": {
+    "name": "Samsung 990 PRO 2TB",
+    "image": "/assets/images/components/storage-samsung-990-pro-2tb.jpg"
+  },
+  "storage-crucial-t705-2tb": {
+    "name": "Crucial T705 2TB",
+    "image": "/assets/images/components/storage-crucial-t705-2tb.jpg"
+  },
+  "psu-corsair-cx650": {
+    "name": "Corsair CX650",
+    "image": "/assets/images/components/psu-corsair-cx650.jpg"
+  },
+  "psu-msi-mag-a650bn-pcie5-iii": {
+    "name": "MSI MAG A650BN PCIE5 III",
+    "image": "/assets/images/components/psu-msi-mag-a650bn-pcie5-iii.jpg"
+  },
+  "psu-corsair-rm1000e": {
+    "name": "Corsair RM1000e",
+    "image": "/assets/images/components/psu-corsair-rm1000e.jpg"
+  },
+  "case-cooler-master-q300l-v3": {
+    "name": "Cooler Master Q300L V3",
+    "image": "/assets/images/components/case-cooler-master-q300l-v3.jpg"
+  },
+  "case-lian-li-lancool-216": {
+    "name": "Lian Li LANCOOL 216",
+    "image": "/assets/images/components/case-lian-li-lancool-216.jpg"
+  },
+  "case-nzxt-h7-flow": {
+    "name": "NZXT H7 Flow",
+    "image": "/assets/images/components/case-nzxt-h7-flow.jpg"
+  },
+  "cooler-thermalright-assassin-spirit-120-v2": {
+    "name": "Thermalright Assassin Spirit 120 V2",
+    "image": "/assets/images/components/cooler-thermalright-assassin-spirit-120-v2.jpg"
+  },
+  "cooler-noctua-nh-d15": {
+    "name": "Noctua NH-D15",
+    "image": "/assets/images/components/cooler-noctua-nh-d15.jpg"
+  },
+  "cooler-arctic-liquid-freezer-iii-240": {
+    "name": "ARCTIC Liquid Freezer III 240",
+    "image": "/assets/images/components/cooler-arctic-liquid-freezer-iii-240.jpg"
+  },
+  "cooler-arctic-liquid-freezer-iii-pro-240-argb-black": {
+    "name": "ARCTIC Liquid Freezer III Pro 240 A-RGB Black",
+    "image": "/assets/images/components/cooler-arctic-liquid-freezer-iii-pro-240-argb-black.jpg"
+  },
+  "ejemplo-ram-kf432c16bbk2-16": {
+    "name": "Kingston FURY Beast DDR4 16 GB kit",
+    "image": "/assets/images/components/ram-4.jpg"
+  },
+  "ejemplo-ssd-snv2s-1000g": {
+    "name": "Kingston NV2 1 TB",
+    "image": "/assets/images/components/ejemplo-ssd-snv2s-1000g.jpg"
+  },
+  "ejemplo-case-4000d-airflow": {
+    "name": "CORSAIR 4000D AIRFLOW negro",
+    "image": "/assets/images/components/case-1.jpg"
+  },
+  "motherboard-1": {
+    "name": "MSI PRO B650-P WIFI",
+    "image": "https://asset-us-store.msi.com/image/cache/catalog/Pd_page/Motherboard/B650PWIFI/B650PWIFI-1-1024x1024.png"
+  }
+}

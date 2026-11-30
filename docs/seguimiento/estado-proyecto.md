@@ -174,3 +174,17 @@ Se preparó una interfaz candidata de favoritos persistentes. Compiló y una pru
 Jira propuesta, no creada: validar favoritos persistentes de extremo a extremo. Pasos: integrar interfaz y backend candidatos en entorno aislado, ensayar migraciones con respaldo restaurable y resolver la conciliación. Aceptación: persistencia y aislamiento al cerrar sesión, protección CSRF, control de errores y conservación del catálogo y ensambles. Depende de completar la estrategia de datos entre main y la rama local.
 
 Actualización de continuidad del 27 de noviembre: integración aún incompleta; un conflicto de autenticación en la copia aislada y ninguno en VS Code. Las referencias remotas coincidieron con la prueba aislada. Ver detalles y pendientes en la bitácora. No ejecutar pull ni migrar la base de trabajo todavía.
+
+30 de noviembre: main se actualizó por fast-forward de `f6d3459` a `2c8e8bb`. El stash de imágenes y documentación sigue guardado; la integración del chatbot incluye una migración aún no autorizada sobre la base de trabajo. Ver bitácora.
+
+30 de noviembre: el usuario construyó y puso en marcha los contenedores actualizados; Compose informó frontend y backend saludables. La migración del chatbot y conciliación del stash siguen pendientes. Ver bitácora.
+
+30 de noviembre: el frontend prioriza las imágenes anteriores de `frontend/public/assets/images/components` cuando coinciden ID y nombre; 75 tarjetas pasaron la prueba en navegador. MySQL no se modificó; ver `catalogo-imagenes-final.md`.
+
+30 de noviembre: acceso Google falla por esquema de MySQL incompleto (falta `User.credentialVersion`; `passwordHash` no admite NULL). Respaldo nuevo restaurado y migraciones candidatas ensayadas en MySQL aislado; no se modificó el esquema de trabajo. Falta aprobación específica y revisar el plan de aplicación; ver bitácora.
+
+30 de noviembre: las 13 migraciones y pruebas de backend pasaron en MySQL temporal vacío. La aplicación real sigue pendiente de un procedimiento controlado compatible con la protección de historiales; no se ha aplicado ni publicado una reparación Google. Ver bitácora.
+
+30 de noviembre: respaldo privado actualizado restaurado y migración candidata comprobada en MySQL aislado. La revisión automática rechazó la aplicación en la base de trabajo por falta de autorización inequívoca; backend reiniciado y API lista. Ver bitácora.
+
+30 de noviembre: por autorización explícita se aplicaron las migraciones de autenticación y conciliación a la base local tras restaurar y ensayar un respaldo. Prisma registra 12 migraciones; 75 componentes, tres cuentas y tres ensambles permanecen. Google inicia la redirección, pendiente prueba completa con el usuario. Chatbot sin migrar. Se añadió una prueba para detectar cambios en migraciones históricas; el bloqueo preventivo de historiales se mantiene. Ver bitácora.

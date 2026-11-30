@@ -70,3 +70,9 @@ La verificación por correo queda desactivada inicialmente para que el registro 
 **Historia:** Permitir el ingreso con Google y verificar el correo en registros locales. **Criterios:** Google autentica con cliente autorizado; códigos válidos se envían y consumen una vez; un usuario anterior conserva su acceso; los errores de configuración son comprensibles; no se registran secretos. **Dependencias:** credenciales OAuth y SMTP, respaldo verificado, migración, reconstrucción y prueba de extremo a extremo. Esta tarea se propone; no se ha creado en Jira.
 
 Referencias: [Google OAuth para aplicaciones web](https://developers.google.com/identity/protocols/oauth2/web-server?hl=es) y [contraseñas de aplicación de Google](https://support.google.com/accounts/answer/185833?hl=es).
+
+### 30 de noviembre: base local conciliada para Google
+
+En la base local `pcdex`, con autorización específica, se registraron las 12 migraciones de autenticación e historiales tras restaurar y ensayar un respaldo privado. `credentialVersion` está presente y `passwordHash` admite NULL. El inicio OAuth redirige a Google; la autenticación completa real aún requiere comprobación. Las cuentas antiguas no se clasificaron como poseedoras o no de una contraseña conocida.
+
+Para futuros merges no modificar ni eliminar migraciones ya registradas: `backend/tests/migration-safety.test.ts` verifica sus contenidos y CI ejecuta esa prueba. La protección que bloquea la aplicación automática de los dos historiales se mantiene; no la elimines para hacer pasar una actualización. Ante cualquier nueva migración identifica el destino, valida el historial y el esquema, restaura un respaldo en aislamiento y solicita la autorización que corresponda. La migración de conversaciones del chatbot permanece pendiente y no fue incluida en la operación.

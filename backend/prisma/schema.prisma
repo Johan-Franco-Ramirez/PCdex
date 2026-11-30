@@ -8,33 +8,35 @@ datasource db {
 }
 
 model User {
-  id           String     @id @default(uuid()) @db.VarChar(60)
-  email        String     @unique @db.VarChar(254)
-  username     String     @db.VarChar(80)
-  passwordHash String?    @db.VarChar(300)
-  credentialVersion Int   @default(0)
-  totpSecret   String?    @db.VarChar(500)
-  totpEnabled  Boolean    @default(false)
-  lastTotpStep BigInt     @default(-1)
-  createdAt    DateTime   @default(now())
-  roles        UserRole[]
-  builds       PcBuild[]
-  favorites    Favorite[]
-  googleIdentity GoogleIdentity?
+  id                String          @id @default(uuid()) @db.VarChar(60)
+  email             String          @unique @db.VarChar(254)
+  username          String          @db.VarChar(80)
+  passwordHash      String?         @db.VarChar(300)
+  credentialVersion Int             @default(0)
+  totpSecret        String?         @db.VarChar(500)
+  totpEnabled       Boolean         @default(false)
+  lastTotpStep      BigInt          @default(-1)
+  createdAt         DateTime        @default(now())
+  roles             UserRole[]
+  builds            PcBuild[]
+  favorites         Favorite[]
+  chatConversations ChatConversation[]
+  googleIdentity    GoogleIdentity?
 }
 
 model GoogleIdentity {
   googleSub String @id @db.VarChar(255)
-  userId String @unique @db.VarChar(60)
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  userId    String @unique @db.VarChar(60)
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }
 
 model EmailVerification {
-  email String @id @db.VarChar(254)
-  codeHash String @db.Char(64)
-  attempts Int @default(0)
+  email     String   @id @db.VarChar(254)
+  codeHash  String   @db.Char(64)
+  attempts  Int      @default(0)
   createdAt DateTime @default(now())
   expiresAt DateTime
+
   @@index([expiresAt])
 }
 
@@ -53,10 +55,10 @@ model UserRole {
 }
 
 model Session {
-  id        String   @id @db.VarChar(200)
-  data      String   @db.LongText
+  id                 String              @id @db.VarChar(200)
+  data               String              @db.LongText
   googleReauthProofs GoogleReauthProof[]
-  expiresAt DateTime
+  expiresAt          DateTime
 
   @@index([expiresAt])
 }
@@ -202,43 +204,72 @@ model GpuSpec {
 
 // Propuesta: tabla adicional; no sustituye ni modifica datos existentes.
 model Favorite {
-  userId String @db.VarChar(60)
-  componentId String @db.VarChar(60)
-  createdAt DateTime @default(now())
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  component Component @relation(fields: [componentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  userId      String    @db.VarChar(60)
+  componentId String    @db.VarChar(60)
+  createdAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  component   Component @relation(fields: [componentId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
   @@id([userId, componentId])
   @@index([componentId])
 }
 
 // Reautenticación temporal vinculada a la sesión, basada en la función de main.
 model GoogleReauthProof {
-  tokenHash String @id @db.Char(64)
-  sessionId String @db.VarChar(200)
+  tokenHash String   @id @db.Char(64)
+  sessionId String   @db.VarChar(200)
   expiresAt DateTime
-  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  session   Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
   @@index([sessionId])
   @@index([expiresAt])
 }
 
+model ChatConversation {
+  id        String        @id @default(uuid()) @db.VarChar(60)
+  userId    String        @db.VarChar(60)
+  title     String        @db.VarChar(120)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  messages  ChatMessage[]
+
+  @@index([userId, updatedAt])
+}
+
+model ChatMessage {
+  id               String           @id @default(uuid()) @db.VarChar(60)
+  conversationId   String           @db.VarChar(60)
+  role             String           @db.VarChar(20)
+  content          String           @db.LongText
+  provider         String?          @db.VarChar(40)
+  model            String?          @db.VarChar(120)
+  promptTokens     Int?
+  completionTokens Int?
+  createdAt        DateTime         @default(now())
+  conversation     ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([conversationId, createdAt])
+}
+
 // Modelos de main conservados temporalmente para estudiar migración sin borrar datos.
 model Componente {
-  id              String          @id @db.VarChar(100)
-  nombre          String          @db.VarChar(300)
-  marca           String          @db.VarChar(120)
-  categoria       String          @db.VarChar(40)
+  id             String          @id @db.VarChar(100)
+  nombre         String          @db.VarChar(300)
+  marca          String          @db.VarChar(120)
+  categoria      String          @db.VarChar(40)
   // NULL significa sin cotización. Nunca usar 0 como precio desconocido.
-  precio          Decimal?        @db.Decimal(18, 2)
-  procesador      Procesador?
-  tarjetaGrafica  TarjetaGrafica?
-  placaMadre      PlacaMadre?
-  memoriaRAM      MemoriaRAM?
-  fuentePoder     FuentePoder?
+  precio         Decimal?        @db.Decimal(18, 2)
+  procesador     Procesador?
+  tarjetaGrafica TarjetaGrafica?
+  placaMadre     PlacaMadre?
+  memoriaRAM     MemoriaRAM?
+  fuentePoder    FuentePoder?
   almacenamiento Almacenamiento?
-  gabinete        Gabinete?
-  refrigeracion   Refrigeracion?
-  favoritos       Favorito[]
-  piezasEnsamble  PiezaEnsamble[]
+  gabinete       Gabinete?
+  refrigeracion  Refrigeracion?
+  favoritos      Favorito[]
+  piezasEnsamble PiezaEnsamble[]
 
   @@index([categoria, precio, id])
   @@index([marca])
@@ -250,26 +281,26 @@ enum RolUsuario {
 }
 
 model Usuario {
-  id             String          @id @default(cuid()) @db.VarChar(30)
-  nombre         String          @db.VarChar(120)
-  email          String          @unique @db.VarChar(191)
-  password_hash  String?         @db.VarChar(255)
-  google_sub     String?         @unique @db.VarChar(255)
-  rol            RolUsuario      @default(USUARIO)
-  creado_en      DateTime        @default(now())
-  actualizado_en DateTime        @updatedAt
+  id             String     @id @default(cuid()) @db.VarChar(30)
+  nombre         String     @db.VarChar(120)
+  email          String     @unique @db.VarChar(191)
+  password_hash  String?    @db.VarChar(255)
+  google_sub     String?    @unique @db.VarChar(255)
+  rol            RolUsuario @default(USUARIO)
+  creado_en      DateTime   @default(now())
+  actualizado_en DateTime   @updatedAt
   sesiones       Sesion[]
   favoritos      Favorito[]
   ensambles      Ensamble[]
 }
 
 model Sesion {
-  id          String   @id @default(cuid()) @db.VarChar(30)
-  usuario_id  String   @db.VarChar(30)
-  token_hash  String   @unique @db.VarChar(128)
-  creado_en   DateTime @default(now())
-  expira_en   DateTime
-  usuario     Usuario  @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+  id             String               @id @default(cuid()) @db.VarChar(30)
+  usuario_id     String               @db.VarChar(30)
+  token_hash     String               @unique @db.VarChar(128)
+  creado_en      DateTime             @default(now())
+  expira_en      DateTime
+  usuario        Usuario              @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
   verificaciones VerificacionGoogle[]
 
   @@index([usuario_id])
@@ -333,51 +364,58 @@ model PiezaEnsamble {
 }
 
 model Procesador {
-  componente_id String @id @db.VarChar(100)
-  socket        String @db.VarChar(60)
+  componente_id String     @id @db.VarChar(100)
+  socket        String     @db.VarChar(60)
   nucleos       Int
   tdp           Int
   componente    Componente @relation(fields: [componente_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }
+
 model TarjetaGrafica {
-  componente_id String @id @db.VarChar(100)
-  vram          Decimal @db.Decimal(10, 2)
+  componente_id String     @id @db.VarChar(100)
+  vram          Decimal    @db.Decimal(10, 2)
   tdp           Int
   componente    Componente @relation(fields: [componente_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }
+
 model PlacaMadre {
-  componente_id String @id @db.VarChar(100)
-  socket        String @db.VarChar(60)
-  tipo_ram      String @db.VarChar(40)
-  formato       String @db.VarChar(60)
+  componente_id String     @id @db.VarChar(100)
+  socket        String     @db.VarChar(60)
+  tipo_ram      String     @db.VarChar(40)
+  formato       String     @db.VarChar(60)
   componente    Componente @relation(fields: [componente_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }
+
 model MemoriaRAM {
-  componente_id String @id @db.VarChar(100)
-  tipo          String @db.VarChar(40)
+  componente_id String     @id @db.VarChar(100)
+  tipo          String     @db.VarChar(40)
   capacidad     Int
   componente    Componente @relation(fields: [componente_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }
+
 model FuentePoder {
-  componente_id String @id @db.VarChar(100)
+  componente_id String     @id @db.VarChar(100)
   vatios        Int
-  certificacion String @db.VarChar(100)
+  certificacion String     @db.VarChar(100)
   componente    Componente @relation(fields: [componente_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }
+
 model Almacenamiento {
-  componente_id String @id @db.VarChar(100)
-  tipo          String @db.VarChar(60)
+  componente_id String     @id @db.VarChar(100)
+  tipo          String     @db.VarChar(60)
   capacidad     Int
   componente    Componente @relation(fields: [componente_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }
+
 model Gabinete {
-  componente_id String @id @db.VarChar(100)
-  formato       String @db.VarChar(60)
+  componente_id String     @id @db.VarChar(100)
+  formato       String     @db.VarChar(60)
   componente    Componente @relation(fields: [componente_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }
+
 model Refrigeracion {
-  componente_id String @id @db.VarChar(100)
-  tipo          String @db.VarChar(60)
+  componente_id String     @id @db.VarChar(100)
+  tipo          String     @db.VarChar(60)
   tdp_soportado Int?
   componente    Componente @relation(fields: [componente_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }

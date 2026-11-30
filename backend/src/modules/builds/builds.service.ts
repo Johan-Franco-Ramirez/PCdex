@@ -94,7 +94,8 @@ export async function saveBuild(value: unknown, ownerId: string, id?: string, im
         });
         if (new Set(items.map(x => x.category)).size !== items.length)
             throw new ApiError(400, 'Solo se admite una pieza por categoría.');
-        const money = totals(items, budget), checks = compatibility(items);
+        const allowIntegratedGraphics = ['oficina', 'estudio', 'trabajo'].includes(usage) && !items.some(x => x.category === 'gpu');
+        const money = totals(items, budget), checks = compatibility(items, { allowIntegratedGraphics });
         if (items.some(x => !x.active))
             checks.checks.push({
                 rule: 'Disponibilidad', status: 'UNVERIFIED', componentIds: items.filter(x => !x.active).map(x => x.id), message: 'El borrador conserva piezas desactivadas. Sustitúyelas para una selección actual.'

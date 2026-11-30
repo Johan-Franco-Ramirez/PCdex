@@ -16,7 +16,8 @@ Para instalar dependencias desde la raíz y consultar el estado de la base antes
 - `#/home`: presentación, categorías, destacados y acceso al constructor.
 - `#/catalog`: ocho categorías, búsqueda al enviar, filtros por marca y generación.
 - `#/component?id=CPU-0042`: ficha técnica dinámica y acciones de guardado.
-- `#/builder`: requiere sesión; permite seleccionar componentes, consultar la compatibilidad mediante la API y guardar ensambles.
+- `#/builder`: requiere sesión; permite seleccionar componentes, generar automáticamente según presupuesto y perfil, consultar compatibilidad mediante la API y guardar ensambles.
+- `#/ai` abre **PCdex AI**. El usuario autenticado puede conversar, consultar su historial y cargar propuestas válidas en el constructor. Esta instalación utiliza Ollama en la red interna de Docker. [Abrir el asistente](http://localhost:8081/#/ai).
 - `#/comparison`: enlaces a tiendas para consultar precio y disponibilidad directamente.
 - `#/admin`: administración de componentes mediante la API, para cuentas autorizadas.
 - `#/login` y `#/register`: acceso y registro de cuentas guardadas en MySQL.

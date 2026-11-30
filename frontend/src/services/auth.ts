@@ -1,4 +1,4 @@
-import { api, ApiError, loadApiCatalog, logout, request, session, type AuthUser } from './api'
+import { api, ApiError, loadApiCatalog, logout, session, type AuthUser } from './api'
 import type { DemoUser } from '../types/auth'
 
 type AuthResponse = { user: DemoUser }
@@ -29,12 +29,20 @@ export const updateProfile = async (username:string):Promise<AuthResponse> => {
  const result = await api<{user:AuthUser}>('/api/auth/perfil','PATCH',{username})
  return {user:toDemoUser(result.user)}
 }
-export const changeEmail = (email:string, currentPassword:string, codigo:string) => request<AuthResponse>('/api/auth/perfil/correo',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,currentPassword,codigo})})
-export const changePassword = (currentPassword:string, newPassword:string) => request<{ok:boolean}>('/api/auth/perfil/contrasena',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({currentPassword,newPassword})})
-export const createPassword = (newPassword:string) => request<AuthResponse>('/api/auth/perfil/contrasena/crear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({newPassword})})
-export const listFavorites = async () => {
+export const changeEmail = async (email:string, currentPassword:string, codigo:string):Promise<AuthResponse> => {
+ const result = await api<{user:AuthUser}>('/api/auth/perfil/correo','PATCH',{email,currentPassword,codigo})
+ return {user:toDemoUser(result.user)}
+}
+export const changePassword = async (currentPassword:string, newPassword:string):Promise<{ok:boolean}> => {
+ return api<{ok:boolean}>('/api/auth/perfil/contrasena','PATCH',{currentPassword,newPassword})
+}
+export const createPassword = async (newPassword:string):Promise<AuthResponse> => {
+ const result = await api<{user:AuthUser}>('/api/auth/perfil/contrasena/crear','POST',{newPassword})
+ return {user:toDemoUser(result.user)}
+}
+export const listFavorites = async (catalog?: Awaited<ReturnType<typeof loadApiCatalog>>) => {
  const ids = await api<string[]>('/api/favorites')
- const items = await loadApiCatalog()
+ const items = catalog && catalog.length ? catalog : await loadApiCatalog()
  const byId = new Map(items.map(item => [item.id,item]))
  return ids.map(id => byId.get(id)).filter((item): item is NonNullable<typeof item> => !!item)
 }

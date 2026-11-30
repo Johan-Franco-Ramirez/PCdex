@@ -77,15 +77,26 @@ test('endpoints v1: consultas, CSRF y generación con Prisma simulado', async ()
     const originalComponent = prisma.component;
     const originalSession = prisma.session;
     const originalUser = prisma.user;
+    const matchWhere = (row: (typeof rows)[number], where: any) => (
+        (where.active === undefined || row.active === where.active)
+        && (!where.category || row.category === where.category)
+        && (!where.id?.in || where.id.in.includes(row.id))
+        && (!where.name?.contains || row.name.includes(where.name.contains))
+        && (!where.OR || where.OR.some((clause: any) =>
+            (clause.name?.contains && row.name.includes(clause.name.contains))
+            || (clause.brand?.contains && row.brand.includes(clause.brand.contains))
+            || (clause.model?.contains && row.model.includes(clause.model.contains))
+        ))
+        && (!where.estimatedPrice || (row.estimatedPrice !== null && row.estimatedPrice <= where.estimatedPrice.lte))
+    );
     const fakeComponent = {
-    findMany: async (args: any) => rows.filter(row => {
-        const where = args.where ?? {};
-        return (where.active === undefined || row.active === where.active)
-            && (!where.category || row.category === where.category)
-            && (!where.id?.in || where.id.in.includes(row.id))
-            && (!where.name?.contains || row.name.includes(where.name.contains))
-            && (!where.estimatedPrice || (row.estimatedPrice !== null && row.estimatedPrice <= where.estimatedPrice.lte));
-    }).slice(0, args.take),
+    count: async (args: any = {}) => rows.filter(row => matchWhere(row, args.where ?? {})).length,
+    findMany: async (args: any = {}) => {
+        const filtered = rows.filter(row => matchWhere(row, args.where ?? {}));
+        const start = args.skip ?? 0;
+        const end = args.take === undefined ? undefined : start + args.take;
+        return filtered.slice(start, end);
+    },
     findFirst: async (args: any) => rows.find(row => row.id === args.where.id && row.active === args.where.active) ?? null,
     findUnique: async (args: any) => rows.find(row => row.id === args.where.id) ?? null
     };

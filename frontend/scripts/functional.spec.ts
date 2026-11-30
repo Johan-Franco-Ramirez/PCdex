@@ -8,15 +8,139 @@ const email=process.env.E2E_ADMIN_EMAIL,password=process.env.E2E_ADMIN_PASSWORD,
 test('sin servidor: errores explícitos y sin acceso administrativo simulado',async({page})=>{
  await page.route('**/api/**',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({success:false,error:{message:'Servidor no disponible para esta comprobación'}})}))
  await page.goto(base)
- await expect(page.getByRole('alert')).toContainText('Servidor no disponible')
+ await expect(page.locator('.api-connection')).toContainText('Backend sin conexión')
  await page.goto(base+'/#/admin')
- await expect(page.getByRole('heading',{name:'Acceso administrativo'})).toBeVisible()
- await expect(page.getByText('Se requiere una cuenta administrativa y el segundo factor verificado.')).toBeVisible()
- await page.getByRole('button',{name:'Iniciar sesión',exact:true}).last().click()
+ await expect(page.getByRole('heading',{name:'Bienvenido de nuevo'})).toBeVisible()
  await page.getByLabel('Correo electrónico').fill('smoke@example.invalid')
  await page.getByLabel('Contraseña',{exact:true}).fill('No real password 123!')
  await page.getByRole('button',{name:'Iniciar sesión',exact:true}).click()
  await expect(page.getByRole('alert')).toContainText('Servidor no disponible')
+})
+
+test('asistente IA: widget flotante, composer legible en 5 resoluciones, cambio 3M->2M->2.5M y carga al constructor',async({browser})=>{
+ test.setTimeout(240000)
+ test.skip(process.env.E2E_WITH_LLM==='false','El entorno aislado se inició sin proveedor de IA.')
+ test.skip(process.env.E2E_ALLOW_DATA_WRITES !== 'true','Requiere E2E_ALLOW_DATA_WRITES=true y un entorno de pruebas aislado con MySQL y proveedor IA.')
+ const userContext=await browser.newContext({viewport:{width:1366,height:768}})
+ const page=await userContext.newPage()
+ const suffix=randomUUID().slice(0,8)
+ try{
+  // Visitante no autenticado no ve el botón flotante.
+  await page.goto(base+'/#/home')
+  await expect(page.getByRole('button',{name:'Asistente IA de PCdex'})).toHaveCount(0)
+
+  await page.goto(base+'/#/register')
+  await page.getByLabel('Nombre de usuario').fill('ChatUser '+suffix)
+  await page.getByLabel('Correo electrónico').fill(`chat-${suffix}@example.invalid`)
+  await page.getByLabel('Contraseña',{exact:true}).fill('Chat test password 123!')
+  await page.getByLabel('Confirmar contraseña').fill('Chat test password 123!')
+  await page.getByRole('button',{name:'Crear cuenta',exact:true}).click()
+
+  // Botón flotante visible tras iniciar sesión; abre panel, envía Shift+Enter y navega sin perder estado.
+  const trigger=page.getByRole('button',{name:'Asistente IA de PCdex'})
+  await expect(trigger).toBeVisible({timeout:15000})
+  if(process.env.DOCKER_APP_URL && new URL(base).hostname==='localhost'){
+   const alias=new URL('/?entrada=docker#/home',base)
+   alias.hostname='127.0.0.1'
+   await page.goto(alias.href)
+   await expect(page).toHaveURL(base+'/?entrada=docker#/home')
+   await expect(trigger).toBeVisible()
+   await expect(page.getByRole('link',{name:'Mi perfil',exact:true})).toBeVisible()
+  }
+  await trigger.click()
+  const floatDialog=page.getByRole('dialog',{name:'Asistente IA de PCdex'})
+  await expect(floatDialog).toBeVisible()
+  const floatTextarea=floatDialog.getByLabel('Escribe tu consulta de hardware para PCdex AI')
+  await expect(floatTextarea).toBeVisible()
+  await expect(floatDialog.getByRole('button',{name:'Enviar',exact:true})).toBeDisabled()
+  await floatTextarea.fill('Linea 1')
+  await floatTextarea.press('Shift+Enter')
+  await floatTextarea.type('Linea 2')
+  await expect(floatTextarea).toHaveValue('Linea 1\nLinea 2')
+  // Verificar mantenimiento del estado al navegar entre páginas con el widget flotante.
+  await page.getByRole('link',{name:'Catálogo',exact:true}).click()
+  await expect(floatDialog).toBeVisible()
+  await expect(floatTextarea).toHaveValue('Linea 1\nLinea 2')
+  await floatTextarea.fill('')
+
+  // Expandir a pantalla completa (#/ai).
+  await floatDialog.getByRole('button',{name:'Expandir chatbot a pantalla completa'}).click()
+  await expect(page.getByRole('heading',{name:/Asesor inteligente de PCdex/})).toBeVisible()
+  await expect(page.locator('.chat-status-banner.ready')).toContainText(/OLLAMA/i)
+
+  const textarea=page.getByLabel('Escribe tu consulta de hardware para PCdex AI')
+  const sendBtn=page.getByRole('button',{name:'Enviar',exact:true})
+
+  // Verificar visibilidad del campo de escritura y ausencia de desbordamiento en 5 resoluciones clave.
+  for(const size of [{width:360,height:800},{width:390,height:844},{width:768,height:1024},{width:1920,height:1080},{width:1366,height:768}]){
+   await page.setViewportSize(size)
+   await page.evaluate('window.scrollTo(0, 0)')
+   const box=await textarea.boundingBox()
+   const btnBox=await sendBtn.boundingBox()
+   const overflow=await page.evaluate('document.documentElement.scrollWidth > document.documentElement.clientWidth')
+   expect(overflow).toBe(false)
+   expect(box).not.toBeNull()
+   expect(btnBox).not.toBeNull()
+   expect(box!.width).toBeGreaterThanOrEqual(170)
+   expect(box!.height).toBeGreaterThanOrEqual(48)
+   expect(box!.y).toBeGreaterThanOrEqual(0)
+   expect(box!.y+box!.height).toBeLessThanOrEqual(size.height)
+   expect(btnBox!.width).toBeLessThanOrEqual(140)
+   expect(btnBox!.x+btnBox!.width).toBeLessThanOrEqual(size.width)
+   expect(btnBox!.y+btnBox!.height).toBeLessThanOrEqual(size.height)
+  }
+
+  // Turno 1: Gaming 3 millones -> propuesta válida y cargable.
+  await textarea.fill('Quiero una PC gaming de 3 millones')
+  await textarea.press('Enter')
+  await expect(page.locator('.chat-bubble.assistant').nth(0)).toBeVisible({timeout:130000})
+  const firstCard=page.locator('.chat-proposal-card').nth(0)
+  await expect(firstCard).toContainText('COMPATIBLE Y VERIFICADO')
+  await expect(firstCard.getByRole('button',{name:'Cargar recomendación en el constructor'})).toBeEnabled()
+
+  // Turno 2: Cambio a 2 millones oficina + saludo Alexis -> invalida propuesta de 3M, no alucina B760M/RTX 4060.
+  await textarea.fill('El presupuesto que me das no cumple con los 3 millones, deseo algo de 2 millones tipo oficina y me puedes saludar mi nombre es Alexis')
+  await textarea.press('Enter')
+  await expect(page.locator('.chat-bubble.assistant').nth(1)).toBeVisible({timeout:130000})
+  await expect(page.locator('.chat-bubble.assistant').nth(1)).toContainText(/Alexis/i)
+  const secondBubbleText=await page.locator('.chat-bubble.assistant').nth(1).innerText()
+  expect(secondBubbleText).not.toMatch(/B760M-A D4/i)
+  await expect(page.locator('.chat-intent-bar')).toContainText('Usuario: Alexis')
+  await expect(page.locator('.chat-intent-bar')).toContainText('Uso: oficina')
+  await expect(page.locator('.chat-intent-bar')).toContainText('2.000.000 COP')
+  await expect(firstCard.getByRole('button',{name:'Propuesta anterior reemplazada'})).toBeDisabled()
+  const secondCard=page.locator('.chat-proposal-card').nth(1)
+  await expect(secondCard).toContainText('PRESUPUESTO INSUFICIENTE')
+  await expect(secondCard.getByRole('button',{name:'Carga no disponible para esta propuesta'})).toBeDisabled()
+
+  // Turno 3: Subir a 2.5 millones oficina -> 7 piezas iGPU compatibles y carga al constructor.
+  await textarea.fill('Subo mi presupuesto a 2.5 millones para oficina')
+  await textarea.press('Enter')
+  await expect(page.locator('.chat-bubble.assistant').nth(2)).toBeVisible({timeout:130000})
+  const thirdCard=page.locator('.chat-proposal-card').nth(2)
+  await expect(thirdCard).toContainText('COMPATIBLE Y VERIFICADO')
+  await expect(thirdCard).toContainText('2.260.000 COP')
+  await thirdCard.getByRole('button',{name:'Cargar recomendación en el constructor'}).click()
+  await expect(page.getByRole('heading',{name:/Diseña tu próxima máquina/})).toBeVisible()
+  await expect(page.getByLabel('Perfil de uso')).toHaveValue('oficina')
+  await expect(page.locator('.chip').filter({hasText:/^Compatible con las reglas comprobadas$/})).toBeVisible({timeout:15000})
+
+  // Recargar y comprobar persistencia del historial y mantenimiento de estado al navegar.
+  await page.reload()
+  await page.getByRole('link',{name:'Asistente IA',exact:true}).click()
+  await expect(page.locator('.chat-history-item').first()).toBeVisible({timeout:15000})
+  await page.locator('.chat-history-select').first().click()
+  await expect(page.locator('.chat-bubble.assistant').nth(2)).toBeVisible({timeout:15000})
+  await page.setViewportSize({width:390,height:844})
+  await expect(page.locator('.chat-mobile-toggle')).toBeVisible()
+  await page.locator('.chat-mobile-toggle').click()
+  await expect(page.locator('.chat-sidebar')).toBeVisible()
+  page.once('dialog',d=>d.accept())
+  await page.locator('.chat-history-delete').first().click()
+  await expect(page.locator('.chat-history-item')).toHaveCount(0,{timeout:10000})
+ }finally{
+  await userContext.close()
+ }
 })
 
 test('recorrido real: administrador, usuario, conflicto, guardado y segunda cuenta',async({browser})=>{
@@ -48,6 +172,11 @@ test('recorrido real: administrador, usuario, conflicto, guardado y segunda cuen
  await user.getByRole('button',{name:'Crear cuenta',exact:true}).click()
  await user.getByRole('link',{name:'Catálogo',exact:true}).click()
  await expect(user.getByText('Ficha de prueba editada desde navegador '+suffix,{exact:true})).toBeVisible()
+ await user.getByRole('link',{name:'Ofertas',exact:true}).click()
+ await expect(user.getByRole('heading',{name:'Comparar hardware lado a lado',exact:true})).toBeVisible()
+ await user.getByLabel('Componente A',{exact:true}).selectOption('cpu-1')
+ await user.getByLabel('Componente B',{exact:true}).selectOption('cpu-2')
+ await expect(user.getByText('Diferencia estimada',{exact:true})).toBeVisible()
  await user.getByRole('link',{name:'Constructor',exact:true}).click()
  await user.getByLabel('Presupuesto máximo (COP)').fill('5000000')
  await user.getByLabel('Procesadores',{exact:true}).selectOption('cpu-4')

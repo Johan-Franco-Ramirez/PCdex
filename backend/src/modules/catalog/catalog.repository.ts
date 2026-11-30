@@ -52,6 +52,37 @@ export async function listComponents() {
         }
     })).map(fromRow);
 }
+/** Consulta componentes filtrados y paginados directamente en MySQL. */
+export async function queryComponentsPage(options: {
+    active: boolean;
+    category?: Category;
+    q?: string;
+    page: number;
+    limit: number;
+}) {
+    const where: Prisma.ComponentWhereInput = {
+        active: options.active,
+        ...(options.category ? { category: options.category } : {}),
+        ...(options.q ? {
+            OR: [
+                { name: { contains: options.q } },
+                { brand: { contains: options.q } },
+                { model: { contains: options.q } },
+            ],
+        } : {}),
+    };
+    const [total, rows] = await Promise.all([
+        prisma.component.count({ where }),
+        prisma.component.findMany({
+            where,
+            include: includeSpecs,
+            orderBy: { id: 'asc' },
+            skip: (options.page - 1) * options.limit,
+            take: options.limit,
+        }),
+    ]);
+    return { items: rows.map(fromRow), total };
+}
 /** Obtiene un componente por su identificador o comunica que no existe. */
 export async function getComponent(id: string) {
     const row = await prisma.component.findUnique({
@@ -64,9 +95,9 @@ export async function getComponent(id: string) {
     return fromRow(row);
 }
 /** Crea un componente y sus especificaciones, traduciendo conflictos conocidos a errores de la API. */
-export async function createComponent(item: Component) {
+export async function createComponent(item: Component, db: Prisma.TransactionClient = prisma) {
     try {
-        return fromRow(await prisma.component.create({
+        return fromRow(await db.component.create({
             data: {
                 ...baseInput(item), [item.category]: {
                     create: specInput(item)

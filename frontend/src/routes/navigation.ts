@@ -8,6 +8,7 @@ const publicNavigation: readonly NavigationItem[] = [
  ['home', 'Inicio'],
  ['catalog', 'Catálogo'],
  ['builder', 'Constructor'],
+ ['ai', 'Asistente IA'],
  ['comparison', 'Ofertas'],
 ]
 const adminNavigation: readonly NavigationItem[] = [...publicNavigation, ['admin', 'Administración']]
@@ -16,7 +17,6 @@ export function isAdmin(user: DemoUser | null): boolean { return user?.role === 
 export function navigationFor(user: DemoUser | null): readonly NavigationItem[] { return user ? [...(isAdmin(user) ? adminNavigation : publicNavigation), ['profile', 'Mi perfil']] : publicNavigation }
 export function routeForUser(route: Route, user: DemoUser | null): Route {
  if ((route === 'profile' || route === 'builder') && !user) return 'login'
- if (route === 'ai') return 'home'
  if (isAdmin(user)) return route === 'login' || route === 'register' ? 'admin' : route
  if (route === 'admin') return user ? 'home' : 'login'
  return route

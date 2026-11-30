@@ -28,12 +28,17 @@ services:
     build: .
     environment:
       DATABASE_URL: "mysql://pcdex:${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env.mysql}@mysql:3306/pcdex"
+      HOST: "0.0.0.0"
       PORT: "3000"
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      SESSION_SECRET: ${SESSION_SECRET:?Define SESSION_SECRET en .env.mysql}
+      TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?Define TOTP_ENCRYPTION_KEY en .env.mysql}
+      FRONTEND_ORIGIN: ${APP_ORIGIN:-http://localhost:8081}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8081/api/auth/google/callback}
+      GOOGLE_REDIRECT_URI: ${DOCKER_GOOGLE_REDIRECT_URI:-${APP_ORIGIN:-http://localhost:8081}/api/auth/google/callback}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8081}
       SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
       SMTP_PORT: ${SMTP_PORT:-465}
@@ -41,6 +46,21 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       EMAIL_CODE_SECRET: ${EMAIL_CODE_SECRET:?Define EMAIL_CODE_SECRET en .env.mysql}
+      REQUIRE_EMAIL_VERIFICATION: ${REQUIRE_EMAIL_VERIFICATION:-false}
+      AI_PROVIDER: ${AI_PROVIDER:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-google/gemini-2.0-flash-001}
+      OLLAMA_BASE_URL: ${DOCKER_OLLAMA_BASE_URL:-${OLLAMA_BASE_URL:-}}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
+      AI_MAX_OUTPUT_TOKENS: ${AI_MAX_OUTPUT_TOKENS:-700}
+      AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-25000}
+      AI_MAX_HISTORY_MESSAGES: ${AI_MAX_HISTORY_MESSAGES:-12}
     depends_on:
       migrate:
         condition: service_completed_successfully

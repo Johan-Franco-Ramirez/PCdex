@@ -1,0 +1,332 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { seedData } from '../src/seed-data.js';
+import type { Component } from '../src/domain.js';
+import {
+    getAiProviderStatus,
+    resolveAiProvider,
+} from '../src/modules/chat/chat.providers.js';
+import {
+    buildHardwareGrounding,
+    detectBudgetCop,
+    detectUsageProfile,
+    guardAssistantReply,
+} from '../src/modules/chat/chat.knowledge.js';
+import {
+    extractUserName,
+    updateConversationIntent,
+} from '../src/modules/chat/chat.intent.js';
+import {
+    recommendConfiguration,
+    validateRecommendationSelection,
+} from '../src/modules/chat/chat.recommender.js';
+import { createChatService } from '../src/modules/chat/chat.service.js';
+import type { ChatRepository } from '../src/modules/chat/chat.repository.js';
+import {
+    ChatConfigError,
+    ChatNotFoundError,
+    ChatProviderError,
+    ChatValidationError,
+    type ChatConversationDetail,
+    type ChatConversationSummary,
+} from '../src/modules/chat/chat.types.js';
+
+function createMemoryChatRepo(): ChatRepository {
+    const store = new Map<string, { userId: string; detail: ChatConversationDetail }>();
+    let seq = 1;
+    return {
+        async listConversations(userId): Promise<ChatConversationSummary[]> {
+            return [...store.values()]
+                .filter(item => item.userId === userId)
+                .map(({ detail }) => ({
+                    id: detail.id,
+                    title: detail.title,
+                    createdAt: detail.createdAt,
+                    updatedAt: detail.updatedAt,
+                    messageCount: detail.messages.length,
+                    lastMessagePreview: detail.messages.at(-1)?.content.slice(0, 120) ?? null,
+                }));
+        },
+        async getConversation(id, userId) {
+            const entry = store.get(id);
+            return entry && entry.userId === userId ? structuredClone(entry.detail) : null;
+        },
+        async createConversation(userId, title): Promise<ChatConversationSummary> {
+            const id = `conv-${seq++}`;
+            const now = new Date().toISOString();
+            const detail: ChatConversationDetail = { id, title, createdAt: now, updatedAt: now, messages: [] };
+            store.set(id, { userId, detail });
+            return { id, title, createdAt: now, updatedAt: now, messageCount: 0, lastMessagePreview: null };
+        },
+        async deleteConversation(id, userId) {
+            const entry = store.get(id);
+            if (!entry || entry.userId !== userId) return false;
+            store.delete(id);
+            return true;
+        },
+        async appendExchange(input) {
+            const entry = store.get(input.conversationId);
+            if (!entry || entry.userId !== input.userId) throw new ChatNotFoundError();
+            const now = new Date().toISOString();
+            if (entry.detail.title === 'Nueva conversación') entry.detail.title = input.suggestedTitle;
+            entry.detail.updatedAt = now;
+            entry.detail.messages.push(
+                { id: `msg-${seq++}`, role: 'user', content: input.userMessage, provider: null, model: null, createdAt: now },
+                { id: `msg-${seq++}`, role: 'assistant', content: input.assistantMessage, provider: input.provider, model: input.model, createdAt: now },
+            );
+            return structuredClone(entry.detail);
+        },
+    };
+}
+
+test('resolveAiProvider exige configuración real y nunca simula respuestas', () => {
+    assert.throws(() => resolveAiProvider({}), ChatConfigError);
+    assert.throws(() => resolveAiProvider({ AI_PROVIDER: 'desconocido' }), ChatConfigError);
+    assert.throws(() => resolveAiProvider({ AI_PROVIDER: 'openai' }), ChatConfigError);
+    const status = getAiProviderStatus({});
+    assert.equal(status.configured, false);
+    assert.equal(status.provider, null);
+    assert.ok(status.requiredEnvVars.length >= 4);
+});
+
+test('proveedor Gemini envía API key en cabecera HTTP y procesa respuesta y tokens', async () => {
+    let capturedUrl = '';
+    let capturedHeaders: Record<string, string> = {};
+    const mockFetch: typeof fetch = async (input, init) => {
+        capturedUrl = String(input);
+        capturedHeaders = Object.fromEntries(new Headers(init?.headers).entries());
+        return Response.json({
+            candidates: [{ content: { parts: [{ text: 'Recomendación basada en catálogo PCdex.' }] } }],
+            usageMetadata: { promptTokenCount: 120, candidatesTokenCount: 45 },
+        });
+    };
+
+    const provider = resolveAiProvider({ GEMINI_API_KEY: 'secret-gemini-test' }, mockFetch);
+    assert.equal(provider.name, 'gemini');
+    const reply = await provider.generateReply({
+        systemPrompt: 'Eres PCdex AI.',
+        messages: [{ role: 'user', content: 'Hola' }],
+        maxOutputTokens: 300,
+        timeoutMs: 5000,
+    });
+    assert.equal(reply.content, 'Recomendación basada en catálogo PCdex.');
+    assert.equal(reply.promptTokens, 120);
+    assert.equal(reply.completionTokens, 45);
+    assert.equal(capturedUrl.includes('secret-gemini-test'), false);
+    assert.equal(capturedHeaders['x-goog-api-key'], 'secret-gemini-test');
+});
+
+test('proveedor OpenAI-compatible traduce timeout a 504 y errores HTTP a 502', async () => {
+    const timeoutFetch: typeof fetch = async () => {
+        const err = new Error('aborted');
+        err.name = 'AbortError';
+        throw err;
+    };
+    const p1 = resolveAiProvider({ GROQ_API_KEY: 'test-groq' }, timeoutFetch);
+    await assert.rejects(
+        p1.generateReply({ systemPrompt: 's', messages: [{ role: 'user', content: 'x' }], maxOutputTokens: 100, timeoutMs: 3000 }),
+        (err: unknown) => err instanceof ChatProviderError && err.status === 504,
+    );
+
+    const rateLimitFetch: typeof fetch = async () => new Response('rate limit', { status: 429 });
+    const p2 = resolveAiProvider({ OPENAI_API_KEY: 'test-openai' }, rateLimitFetch);
+    await assert.rejects(
+        p2.generateReply({ systemPrompt: 's', messages: [{ role: 'user', content: 'x' }], maxOutputTokens: 100, timeoutMs: 3000 }),
+        (err: unknown) => err instanceof ChatProviderError && err.status === 502,
+    );
+});
+
+test('chat.knowledge detecta presupuestos COP, usos e inyecta catálogo y compatibilidad reales', async () => {
+    assert.equal(detectBudgetCop('Arma un PC con presupuesto de 4 millones'), 4_000_000);
+    assert.equal(detectBudgetCop('Tengo 3.500.000 pesos para programar'), 3_500_000);
+    assert.equal(detectBudgetCop('Presupuesto 2500k'), 2_500_000);
+    assert.equal(detectBudgetCop('Para un Ryzen 5 con 3,5 millones de pesos'), 3_500_000);
+    assert.equal(detectUsageProfile('Memoria para oficina'), 'oficina');
+    assert.equal(detectUsageProfile('Lo quiero para gaming y streaming'), 'gaming');
+    assert.equal(detectUsageProfile('Edición de video en Premiere y render 3D'), 'diseño');
+    assert.equal(detectUsageProfile('Programación con Docker y compilación'), 'trabajo');
+    assert.equal(detectUsageProfile('Solo oficina y Excel'), 'oficina');
+
+    const components = seedData().components;
+    const grounding = await buildHardwareGrounding(
+        components,
+        'Arma un PC gaming con presupuesto de 5 millones',
+        { componentIds: ['cpu-4', 'motherboard-1'], budget: 10_000_000, profile: 'oficina' },
+    );
+    assert.equal(grounding.summary.catalogCount, 40);
+    assert.equal(grounding.summary.detectedBudget, 5_000_000);
+    assert.equal(grounding.summary.evaluatedSelectionCount, 2);
+    assert.equal(grounding.summary.recommendedBuildIds.length, 8);
+    assert.match(grounding.systemPrompt, /AMD Ryzen 5 7600/);
+    assert.match(grounding.systemPrompt, /INCOMPATIBLE/);
+    assert.match(grounding.systemPrompt, /ENSAMBLE COMPATIBLE CALCULADO/);
+});
+
+test('chat.service valida entrada, respeta límites de historial, aísla usuarios y falla en 503 sin API key', async () => {
+    const repo = createMemoryChatRepo();
+    const unconfigured = createChatService({
+        repository: repo,
+        listCatalog: async () => seedData().components,
+        providerResolver: () => resolveAiProvider({}),
+        statusResolver: () => getAiProviderStatus({}),
+    });
+    await assert.rejects(unconfigured.sendMessage('u1', { message: 'Hola' }), ChatConfigError);
+    assert.equal((await repo.listConversations('u1')).length, 0);
+
+    let receivedHistoryLen = 0;
+    const service = createChatService({
+        repository: repo,
+        listCatalog: async () => seedData().components,
+        limitsResolver: () => ({ maxOutputTokens: 400, timeoutMs: 5000, maxHistoryMessages: 3, maxInputChars: 12000 }),
+        providerResolver: () => ({
+            name: 'gemini',
+            model: 'gemini-2.5-flash',
+            async generateReply(input) {
+                receivedHistoryLen = input.messages.length;
+                return { content: 'Respuesta IA real', provider: 'gemini', model: 'gemini-2.5-flash' };
+            },
+        }),
+        statusResolver: () => ({ configured: true, provider: 'gemini', model: 'gemini-2.5-flash', requiredEnvVars: [], maxMessageLength: 2000 }),
+    });
+
+    await assert.rejects(service.sendMessage('u1', { message: '   ' }), ChatValidationError);
+    await assert.rejects(service.sendMessage('u1', { message: 'x'.repeat(2001) }), ChatValidationError);
+
+    const first = await service.sendMessage('u1', { message: 'Primera pregunta' });
+    assert.equal(first.conversation.messages.length, 2);
+    assert.equal(receivedHistoryLen, 1);
+
+    const second = await service.sendMessage('u1', { message: 'Segunda pregunta' }, first.conversation.id);
+    assert.equal(second.conversation.messages.length, 4);
+    assert.equal(receivedHistoryLen, 3); // recorta por maxHistoryMessages = 3
+
+    await assert.rejects(service.getConversation(first.conversation.id, 'u2'), ChatNotFoundError);
+    await assert.rejects(service.deleteConversation(first.conversation.id, 'u2'), ChatNotFoundError);
+    assert.equal((await service.deleteConversation(first.conversation.id, 'u1')).deleted, true);
+});
+
+test('chat.knowledge compacta catálogo de 75 piezas para Ollama conservando selección y recomendación', async () => {
+    const file = new URL('../api/ejemplos/catalogo-verificado.json', import.meta.url);
+    const parsed = JSON.parse(readFileSync(file, 'utf8')) as { components: Component[] };
+    assert.equal(parsed.components.length, 75);
+
+    const standard = await buildHardwareGrounding(
+        parsed.components,
+        'Arma un PC gaming de 4 millones',
+        { componentIds: ['cpu-1', 'motherboard-1'], budget: 4_000_000, profile: 'gaming' },
+    );
+    const compact = await buildHardwareGrounding(
+        parsed.components,
+        'Arma un PC gaming de 4 millones',
+        { componentIds: ['cpu-1', 'motherboard-1'], budget: 4_000_000, profile: 'gaming' },
+        { maxCatalogChars: 2800, concise: true },
+    );
+
+    assert.equal(compact.summary.catalogCount, 75);
+    assert.equal(compact.summary.recommendedBuildIds.length, 8);
+    assert.ok(compact.systemPrompt.length < standard.systemPrompt.length);
+    assert.match(compact.systemPrompt, /FORMATO COMPACTO/);
+    for (const id of ['cpu-1', 'motherboard-1', ...compact.summary.recommendedBuildIds]) {
+        assert.ok(compact.systemPrompt.includes(`[${id}]`), `Falta pieza prioritaria ${id} en prompt compacto`);
+    }
+});
+
+test('regresión técnica: rechaza ASUS B760M-A D4 + Ryzen 5 7600 + DDR5 y precios nulos', () => {
+    const file = new URL('../api/ejemplos/catalogo-verificado.json', import.meta.url);
+    const parsed = JSON.parse(readFileSync(file, 'utf8')) as { components: Component[] };
+    const result = validateRecommendationSelection(parsed.components, [
+        'mb-asus-prime-b760m-a-d4',
+        'cpu-1',
+        'ram-1',
+        'gpu-1',
+        'psu-2',
+        'case-2',
+    ]);
+    assert.equal(result.valid, false);
+    assert.equal(result.compatibility.status, 'INCOMPATIBLE');
+    assert.ok(result.missingPriceIds.includes('mb-asus-prime-b760m-a-d4'));
+    assert.equal(result.totalCost, null);
+    assert.ok(result.compatibility.checks.some(c => c.rule === 'Socket CPU / placa' && c.status === 'INCOMPATIBLE'));
+    assert.ok(result.compatibility.checks.some(c => c.rule === 'Tipo de RAM' && c.status === 'INCOMPATIBLE'));
+});
+
+test('intención conversacional y recomendador: 3M gaming -> 2M oficina (Alexis) -> 2.5M oficina iGPU', () => {
+    const file = new URL('../api/ejemplos/catalogo-verificado.json', import.meta.url);
+    const parsed = JSON.parse(readFileSync(file, 'utf8')) as { components: Component[] };
+    const catalog = parsed.components;
+
+    const turn1 = updateConversationIntent(null, 'Quiero una PC gaming de 3 millones');
+    assert.equal(turn1.intent.budgetCop, 3_000_000);
+    assert.equal(turn1.intent.profile, 'gaming');
+    assert.equal(turn1.shouldRecommend, true);
+    const prop1 = recommendConfiguration(catalog, {
+        version: turn1.intent.activeProposalVersion,
+        budgetCop: turn1.intent.budgetCop!,
+        profile: turn1.intent.profile!,
+        wantsDedicatedGpu: turn1.intent.wantsDedicatedGpu,
+    });
+    assert.equal(prop1.status, 'VALID');
+    assert.equal(prop1.canLoadInBuilder, true);
+    assert.ok(prop1.totalCost !== null && prop1.totalCost <= 3_000_000);
+    assert.equal(prop1.components.some(c => c.category === 'gpu'), true);
+
+    const turn2 = updateConversationIntent(
+        turn1.intent,
+        'El presupuesto que me das no cumple con los 3 millones, deseo algo de 2 millones tipo oficina y me puedes saludar mi nombre es Alexis',
+    );
+    assert.equal(turn2.intent.budgetCop, 2_000_000);
+    assert.equal(turn2.intent.profile, 'oficina');
+    assert.equal(turn2.intent.userName, 'Alexis');
+    assert.equal(extractUserName('mi nombre es alexis'), 'Alexis');
+    assert.equal(turn2.changedConstraints, true);
+    assert.ok(turn2.intent.activeProposalVersion > turn1.intent.activeProposalVersion);
+
+    const prop2 = recommendConfiguration(catalog, {
+        version: turn2.intent.activeProposalVersion,
+        budgetCop: turn2.intent.budgetCop!,
+        profile: turn2.intent.profile!,
+        wantsDedicatedGpu: turn2.intent.wantsDedicatedGpu,
+    });
+    assert.equal(prop2.status, 'INSUFFICIENT_BUDGET');
+    assert.equal(prop2.canLoadInBuilder, false);
+    assert.equal(prop2.totalCost, null);
+    assert.ok(prop2.minimumViableAlternative);
+    assert.equal(prop2.minimumViableAlternative!.totalCost, 2_260_000);
+    assert.equal(prop2.minimumViableAlternative!.deficit, 260_000);
+
+    // La guardia bloquea una respuesta alucinada del LLM con B760M-A D4 y RTX 4060.
+    const hallucinated = 'Hola Alexis, te recomiendo ASUS PRIME B760M-A D4 con AMD Ryzen 5 7600 y NVIDIA GeForce RTX 4060 por 3.320.000 COP.';
+    const guarded = guardAssistantReply(hallucinated, catalog, prop2, turn2.intent, true);
+    assert.equal(guarded.guarded, true);
+    assert.match(guarded.content, /Alexis/);
+    assert.doesNotMatch(guarded.content, /B760M-A D4/);
+    assert.doesNotMatch(guarded.content, /RTX 4060/);
+
+    const turn3 = updateConversationIntent(turn2.intent, 'Subo mi presupuesto a 2.5 millones');
+    assert.equal(turn3.intent.budgetCop, 2_500_000);
+    assert.equal(turn3.intent.profile, 'oficina');
+    assert.equal(turn3.intent.userName, 'Alexis');
+    const prop3 = recommendConfiguration(catalog, {
+        version: turn3.intent.activeProposalVersion,
+        budgetCop: turn3.intent.budgetCop!,
+        profile: turn3.intent.profile!,
+        wantsDedicatedGpu: turn3.intent.wantsDedicatedGpu,
+    });
+    assert.equal(prop3.status, 'VALID');
+    assert.equal(prop3.usesIntegratedGraphics, true);
+    assert.equal(prop3.compatibilityStatus, 'COMPATIBLE');
+    assert.equal(prop3.canLoadInBuilder, true);
+    assert.equal(prop3.components.length, 7);
+    assert.ok(prop3.totalCost !== null && prop3.totalCost <= 2_500_000);
+    assert.equal(prop3.components.some(c => c.category === 'gpu'), false);
+
+    // Perfiles diferenciados sobre el mismo presupuesto de 5M COP.
+    const gaming5M = recommendConfiguration(catalog, { version: 1, budgetCop: 5_000_000, profile: 'gaming', wantsDedicatedGpu: true });
+    const office5M = recommendConfiguration(catalog, { version: 2, budgetCop: 5_000_000, profile: 'oficina', wantsDedicatedGpu: false });
+    assert.equal(gaming5M.status, 'VALID');
+    assert.equal(office5M.status, 'VALID');
+    assert.equal(gaming5M.components.some(c => c.category === 'gpu'), true);
+    assert.equal(office5M.components.some(c => c.category === 'gpu'), false);
+    assert.ok((office5M.totalCost ?? 0) < (gaming5M.totalCost ?? 0));
+});

@@ -16,21 +16,47 @@ jobs:
       - name: Descargar repositorio
         uses: actions/checkout@v4
 
-      - name: Verificar README
-        run: test -f README.md
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
-      - name: Verificar Backend
-        run: test -f backend/package.json
+      - name: Instalar dependencias backend
+        run: npm ci --prefix backend
+
+      - name: Instalar dependencias frontend
+        run: npm ci --prefix frontend
+
+      - name: Generar cliente Prisma y verificar backend
+        env:
+          DATABASE_URL: mysql://pcdex:verificacion_ci@127.0.0.1:3307/pcdex
+        run: |
+          npm run prisma:validate --prefix backend
+          npm run prisma:generate --prefix backend
+          npm run typecheck --prefix backend
+          npm run build --prefix backend
+          npm test --prefix backend
+          npm run test:unit:all --prefix backend
+          npm run validate:catalog:example --prefix backend
+
+      - name: Verificar frontend
+        run: |
+          npm run lint --prefix frontend
+          npm run build --prefix frontend
+          npm test --prefix frontend
+          npm run test:store-links --prefix frontend
 
       - name: Verificar Docker Compose
         env:
           MYSQL_PASSWORD: verificacion_ci
           MYSQL_ROOT_PASSWORD: verificacion_root_ci
+          SESSION_SECRET: clave_de_sesion_temporal_para_validacion_ci_123456
+          TOTP_ENCRYPTION_KEY: clave_totp_temporal_para_validacion_ci_123456789
           EMAIL_CODE_SECRET: clave_de_verificacion_temporal_ci_123456
-        run: docker compose -f backend/compose.yaml config --quiet
-
-      - name: Verificar Frontend
-        run: test -d frontend
+          DOCKER_DATABASE_URL: mysql://pcdex:verificacion_ci@pcdex-db:3306/pcdex
+        run: |
+          docker compose -f docker-compose.mysql.yml --profile app config --quiet
+          docker compose -f backend/compose.yaml config --quiet
 
       - name: Proyecto validado
         run: echo "PCDex validado correctamente"

@@ -24,11 +24,26 @@ La definición alternativa de main en `backend/compose.yaml` usa el volumen `mys
 
 Para ejecutar Node fuera de Docker, ajusta `DATABASE_URL` en `.env` a `mysql://pcdex:CONTRASEÑA@localhost:3307/pcdex`, usando la contraseña de `.env.mysql`; usa caracteres alfanuméricos o codifica los caracteres especiales de la URL. Prisma lee `.env` automáticamente. Si creas el archivo desde `.env.example`, configura tus propias contraseñas. El usuario y la contraseña se aplican cuando se crea el volumen de MySQL; cambiarlos después requiere actualizar también la cuenta en la base de datos.
 
-## Estructura de datos
+## Estructura de datos actual
 
-El catálogo se almacena en `Componente` y sus ocho tablas de especificaciones. `Usuario` guarda la cuenta y un hash de contraseña; `Sesion` guarda un hash del token y su vencimiento. `Favorito` enlaza usuarios con componentes, y `Ensamble` y `PiezaEnsamble` guardan las configuraciones de cada usuario. Los correos, tokens y favoritos tienen restricciones de unicidad; las claves foráneas protegen las referencias existentes.
+El catálogo activo se almacena en `Category`, `Component` y sus ocho tablas de especificaciones (`CpuSpec`, `GpuSpec`, `MotherboardSpec`, `RamSpec`, `StorageSpec`, `PsuSpec`, `CaseSpec`, `CoolerSpec`). Las cuentas y seguridad usan `User`, `GoogleIdentity`, `EmailVerification`, `Role`, `UserRole`, `Session` y `GoogleReauthProof`. Los ensambles guardados usan `PcBuild` y `BuildItem`, los favoritos `Favorite`, y el historial del asistente IA `ChatConversation` y `ChatMessage`. Las tablas del linaje anterior (`Componente`, `Usuario`, `Sesion`, `Favorito`, `Ensamble`, etc.) se conservan temporalmente en `prisma/schema.prisma` para no afectar migraciones ni puentes hasta su retiro autorizado.
 
-El registro e inicio de sesión usan `Usuario` y `Sesion`. El perfil y los favoritos se guardan en MySQL. Ensambles guardados y administración siguen siendo demostraciones locales. Los componentes y precios reales se cargan por separado con el importador; no se crean cuentas ni productos de ejemplo.
+El registro e inicio de sesión usan `User` y `Session`. El perfil, los favoritos, los ensambles privados (manual y generación automática en `/api/v1/builds/generate`) y las conversaciones del chatbot IA (`/api/chat`) se persisten en MySQL. Los componentes y precios de ejemplo pueden cargarse con `npm run seed:local` o importarse mediante `npm run import:json`; nunca se inventan precios ni respuestas de IA cuando falta una API Key.
+
+### Asistente IA (`PCdex AI`)
+
+El módulo `src/modules/chat/` expone `GET /api/chat/status`, `GET/POST /api/chat/conversations`, `GET/DELETE /api/chat/conversations/:id`, `POST /api/chat/messages` y `POST /api/chat/conversations/:id/messages`. Todas las rutas de conversación y mensajería exigen sesión autenticada, validación CSRF/`Origin` y límite de 20 solicitudes cada 15 minutos.
+
+Para activar respuestas reales de IA, configura al menos una de estas variables en `.env.mysql`:
+
+- `GEMINI_API_KEY` (recomendado; opcional `GEMINI_MODEL`, por defecto `gemini-2.5-flash`)
+- `OPENAI_API_KEY` (opcional `OPENAI_MODEL`, por defecto `gpt-4o-mini`)
+- `GROQ_API_KEY` (opcional `GROQ_MODEL`, por defecto `llama-3.3-70b-versatile`)
+- `OPENROUTER_API_KEY` (opcional `OPENROUTER_MODEL`)
+- `OLLAMA_BASE_URL` (opcional `OLLAMA_MODEL`)
+- Opcionales de control: `AI_PROVIDER`, `AI_MAX_OUTPUT_TOKENS` (700), `AI_TIMEOUT_MS` (25000), `AI_MAX_HISTORY_MESSAGES` (12).
+
+Si no se configura ningún proveedor, el backend responde HTTP `503` indicando las variables requeridas sin inventar respuestas.
 
 ## Autenticación
 

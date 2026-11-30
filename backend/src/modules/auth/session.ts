@@ -62,11 +62,17 @@ export class SqlSessionStore extends Store {
         }).then(() => callback?.()).catch(error => callback?.(error));
     }
 }
+export function cookieSecureFlag(): boolean {
+    if (process.env.COOKIE_SECURE === 'true') return true;
+    if (process.env.COOKIE_SECURE === 'false') return false;
+    return process.env.NODE_ENV === 'production';
+}
+
 /** Construye el middleware de sesiones con el almacenamiento y opciones configurados. */
 export function sessions() {
     return session({
         name: 'pcdex.sid', secret: requiredSecret('SESSION_SECRET'), store: new SqlSessionStore(), resave: false, saveUninitialized: false, cookie: {
-            httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', maxAge: 8 * 3600000
+            httpOnly: true, secure: cookieSecureFlag(), sameSite: 'lax', maxAge: 8 * 3600000
         }
     });
 }

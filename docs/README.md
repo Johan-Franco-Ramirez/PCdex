@@ -1,5 +1,7 @@
 # Documentación de PCdex
 
+La guía de Docker reúne la dirección de uso diario, las pruebas de acceso con Google y Ollama, y la recuperación de Nginx al cambiar la IP de la API. [Configuración y resultados](seguimiento/correccion-docker-frontend-urls.md).
+
 Esta carpeta organiza el conocimiento técnico y la evolución del proyecto. Los documentos describen lo observado en los archivos y las tareas realizadas; las decisiones pendientes se identifican expresamente.
 
 Los documentos oficiales se encuentran en esta carpeta. Los registros de trabajo, diagnósticos y guías técnicas están agrupados en [seguimiento](seguimiento/README.md).
@@ -11,6 +13,10 @@ Las imágenes de apoyo y diagramas están agrupadas en la carpeta `image`.
 | [MySQL Workbench paso a paso](seguimiento/guia-workbench-paso-a-paso.md) | Conexión a la base existente y traducción de la interfaz. |
 | [Análisis de Google y rama remota](seguimiento/analisis-login-google-2026-11-17.md) | Diferencias de autenticación, configuración y plan de integración. |
 | [API v1](seguimiento/api-v1-catalogo-compatibilidad-generacion.md) | Contrato, reglas, pruebas y puesta en marcha del catálogo y generador. |
+| [Auditoría final de PCdex](seguimiento/auditoria-final-pcdex.md) | Diagnóstico completo, correcciones, pruebas reales, estado Docker/local y calificación final. |
+| [Rediseño del chatbot IA y recomendaciones](seguimiento/mejora-chatbot-recomendaciones-pcdex.md) | Widget flotante, corrección del composer responsive, motor determinístico, iGPU, pruebas reales y evaluación. |
+| [Finalización visual del catálogo](seguimiento/catalogo-imagenes-final.md) | Manifiesto verificable de los 75 componentes, activos WebP transparentes `600×600`, pruebas y despliegue frontend. |
+| [Chatbot IA e integración](seguimiento/chatbot-ia-e-integracion-2026-11-28.md) | Arquitectura del asistente PCdex AI, persistencia en MySQL y correcciones integrales. |
 | [Estado del proyecto](seguimiento/estado-proyecto.md) | Tecnologías, estructura y límites de lo verificado. |
 | [Inventario actual y pendientes](seguimiento/inventario-actual-y-pendientes.md) | Funciones, estructura, datos, Docker y próximos pasos. |
 | [Análisis de migración a MySQL](seguimiento/analisis-migracion-mysql.md) | Dependencias de SQL Server, opciones Docker y plan de transición. |

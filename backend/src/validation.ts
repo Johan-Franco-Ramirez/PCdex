@@ -94,9 +94,22 @@ export function component(value: unknown, componentId: string): Component {
     const date = v.priceReferenceDate == null ? null : text(v.priceReferenceDate, 'priceReferenceDate');
     if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date))
         throw new ApiError(400, 'Fecha inválida (YYYY-MM-DD).');
+    let image: string | undefined;
+    if (v.image != null) {
+        const rawImage = text(v.image, 'image', 2000);
+        if (rawImage.startsWith('/') && !rawImage.startsWith('//') && !rawImage.includes('\\')) {
+            image = rawImage;
+        } else {
+            let parsedUrl: URL;
+            try { parsedUrl = new URL(rawImage); } catch { throw new ApiError(400, 'URL de imagen inválida.'); }
+            if (!['http:', 'https:'].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password)
+                throw new ApiError(400, 'La URL de imagen debe usar HTTP/HTTPS sin credenciales.');
+            image = parsedUrl.href;
+        }
+    }
     return {
-        id: componentId, category: c, name: text(v.name, 'name'), brand: text(v.brand, 'brand'), model: text(v.model, 'model'), description: text(v.description, 'description', 2000), ...(v.image == null ? {} : {
-            image: text(v.image, 'image', 2000)
+        id: componentId, category: c, name: text(v.name, 'name'), brand: text(v.brand, 'brand'), model: text(v.model, 'model'), description: text(v.description, 'description', 2000), ...(image === undefined ? {} : {
+            image
         }), estimatedPrice: v.estimatedPrice === null ? null : money(v.estimatedPrice, 'estimatedPrice'), priceSource: v.priceSource == null ? null : text(v.priceSource, 'priceSource'), priceReferenceDate: date, priceKind: v.priceKind, currency: 'COP', active: v.active, specs: specs as Specs[Category]
     } as Component;
 }

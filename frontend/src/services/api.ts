@@ -1,5 +1,5 @@
 import type {CatalogComponent,Category,ManufacturerReference,StoreLinks} from '../types/hardware'
-export interface AuthUser {id:string;username:string;email:string;roles:string[];mfa:boolean}
+export interface AuthUser {id:string;username:string;email:string;roles:string[];mfa:boolean;hasPassword?:boolean}
 export interface ApiComponent {id:string;name:string;brand:string;model:string;category:string;description:string;image?:string|null;estimatedPrice:number|null;priceSource:string|null;priceReferenceDate:string|null;priceKind:'DEMO'|'ESTIMATED';currency:'COP';active:boolean;specs:Record<string,string|number|string[]>;links_tiendas?:StoreLinks|null;referencia_fabricante?:ManufacturerReference|null}
 export interface Compatibility {status:'COMPATIBLE'|'INCOMPATIBLE'|'UNVERIFIED';scope:string;checks:{rule:string;status:string;componentIds:string[];message:string}[]}
 export interface Evaluation {total:number;warnings:string[];compatibility:Compatibility}
@@ -10,10 +10,20 @@ let initializing:Promise<SessionResponse>|undefined
 interface SessionResponse {user:AuthUser|null;csrfToken:string;pendingTotp?:boolean;emailVerificationRequired?:boolean}
 export async function api<T>(path:string,method='GET',body?:unknown,signal?:AbortSignal):Promise<T>{
  if(method!=='GET'&&!csrfToken)await session()
- const response=await fetch(`${import.meta.env.VITE_API_URL??''}${path}`,{method,credentials:'include',headers:{'Content-Type':'application/json',...(method!=='GET'?{'X-CSRF-Token':csrfToken}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal})
- const result=await response.json() as {data:T;error?:{message:string}}
- if(!response.ok)throw new Error(result.error?.message??'No se pudo completar la operación.')
- const data=result.data
+ let response:Response
+ try{
+  response=await fetch(`${import.meta.env.VITE_API_URL??''}${path}`,{method,credentials:'include',headers:{'Content-Type':'application/json',...(method!=='GET'?{'X-CSRF-Token':csrfToken}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal})
+ }catch(error){
+  if(error instanceof Error&&error.name==='AbortError')throw error
+  throw new ApiError(0,'SIN_CONEXION','No se pudo conectar con la API.')
+ }
+ const result=await response.json().catch(()=>null) as {data?:T;error?:{message?:string;codigo?:string;code?:string;requiredEnvVars?:string[]}}|null
+ if(!response.ok){
+  const msg=result?.error?.message??`No se pudo completar la operación (HTTP ${response.status}).`
+  throw new ApiError(response.status,result?.error?.code??result?.error?.codigo??'ERROR_HTTP',msg,result?.error?.requiredEnvVars)
+ }
+ if(!result||!('data'in result))throw new ApiError(response.status,'RESPUESTA_INVALIDA','La API devolvió una respuesta inesperada.')
+ const data=result.data as T
  if(data&&typeof data==='object'&&'csrfToken'in data&&typeof data.csrfToken==='string')csrfToken=data.csrfToken
  return data
 }
@@ -23,8 +33,8 @@ export function toCatalog(item:ApiComponent):CatalogComponent{if(!Object.hasOwn(
 export async function loadApiCatalog(signal?:AbortSignal):Promise<CatalogComponent[]>{const all:ApiComponent[]=[];let page=1;while(true){const batch=await api<ApiComponent[]>(`/api/components?limit=100&page=${page++}`,'GET',undefined,signal);all.push(...batch);if(batch.length<100)break}return all.map(toCatalog)}
 // Adaptador de main conservado durante la integración; usa su contrato propio.
 export class ApiError extends Error {
- readonly status: number; readonly code: string
- constructor(status: number, code: string, message: string) { super(message); this.name = 'ApiError'; this.status = status; this.code = code }
+ readonly status: number; readonly code: string; readonly requiredEnvVars?: string[]
+ constructor(status: number, code: string, message: string, requiredEnvVars?: string[]) { super(message); this.name = 'ApiError'; this.status = status; this.code = code; this.requiredEnvVars = requiredEnvVars }
 }
 export const categoryToApi: Record<Category, string> = {
  'Procesadores':'CPU','Tarjetas gráficas':'GPU','Motherboards':'MOTHERBOARD','Memoria RAM':'RAM',

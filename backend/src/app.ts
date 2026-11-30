@@ -26,6 +26,10 @@ import { createFavoritesRepository } from './modules/favorites/favorites.reposit
 import { createLegacyFavoritesRoutes } from './modules/favorites/favorites.legacy-routes.js';
 import { errorHandler as mainErrorHandler } from './shared/error-handler.js';
 import { legacyAuthContract } from './modules/auth/legacy-contract.js';
+import { createChatRoutes } from './modules/chat/chat.routes.js';
+import { createChatRepository } from './modules/chat/chat.repository.js';
+import { createChatService } from './modules/chat/chat.service.js';
+import { ChatConfigError, ChatNotFoundError, ChatProviderError, ChatValidationError } from './modules/chat/chat.types.js';
 /** Crea y configura la aplicación sin abrir por sí misma un puerto de red. */
 export function createApp() {
     const app = express();
@@ -65,6 +69,11 @@ export function createApp() {
     app.use('/api/favorites', createFavoritesRoutes({ requireUser, userFor, validateId: validate.id, repository: createFavoritesRepository(prisma) }));
     // No se inventan equivalencias de identificadores entre catálogos históricos.
     app.use('/api/auth/favoritos', createLegacyFavoritesRoutes({ requireUser, userFor, validateId: validate.id, repository: createFavoritesRepository(prisma), getComponent: catalog.getComponent }));
+    app.use('/api/chat', createChatRoutes({
+        requireUser,
+        userFor,
+        service: createChatService({ repository: createChatRepository(prisma), listCatalog: catalog.listComponents }),
+    }));
     app.use('/api/componentes', catalogRouter);
     app.use('/api/componentes', mainErrorHandler);
     // Las rutas de main y locales comparten sesión, CSRF, catálogo y motor.
@@ -85,19 +94,24 @@ export function createApp() {
         id, name: labels[id]
     })))));
     app.get(['/api/components', '/api/components/category/:category'], async (req, res) => {
-        const c = req.params.category ?? req.query.category;
-        if (c !== undefined)
-            validate.category(c);
-        const q = req.query.q === undefined ? '' : validate.text(req.query.q, 'q', 150).toLowerCase();
+        const rawCategory = req.params.category ?? req.query.category;
+        const category = rawCategory === undefined ? undefined : validate.category(rawCategory);
+        const q = req.query.q === undefined ? undefined : validate.text(req.query.q, 'q', 150);
         const page = Number(req.query.page ?? 1), limit = Number(req.query.limit ?? 50);
         if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100)
             throw new ApiError(400, 'Paginación inválida.');
         if (req.query.active !== undefined && !['true', 'false'].includes(String(req.query.active)))
             throw new ApiError(400, 'active debe ser true o false.');
-        const all = (await catalog.listComponents()).filter(x => x.active === (req.query.active !== 'false') && (!c || x.category === c) && (!q || `${x.name} ${x.brand} ${x.model}`.toLowerCase().includes(q)));
+        const { items, total } = await catalog.queryComponentsPage({
+            active: req.query.active !== 'false',
+            category,
+            q,
+            page,
+            limit,
+        });
         res.json({
-            ...ok(all.slice((page - 1) * limit, page * limit).map(catalogResponse)), meta: {
-                total: all.length, page, limit
+            ...ok(items.map(catalogResponse)), meta: {
+                total, page, limit
             }
         });
     });
@@ -130,7 +144,11 @@ export function createApp() {
                 ...x, active: true
             } : x)
         }, validate.ids(v.componentIds));
-        const checks = compatibility(items), inactive = items.filter(x => data.components.some(c => c.id === x.id && !c.active));
+        const requestedProfile = v.profile === undefined ? undefined : validate.profile(v.profile);
+        const allowIntegratedGraphics = Boolean(
+            requestedProfile && ['oficina', 'estudio', 'trabajo'].includes(requestedProfile) && !items.some(x => x.category === 'gpu'),
+        );
+        const checks = compatibility(items, { allowIntegratedGraphics }), inactive = items.filter(x => data.components.some(c => c.id === x.id && !c.active));
         if (inactive.length) {
             checks.checks.push({
                 rule: 'Disponibilidad', status: 'UNVERIFIED', componentIds: inactive.map(x => x.id), message: 'El borrador conserva piezas desactivadas. Puedes conservarlas o sustituirlas.'
@@ -142,19 +160,25 @@ export function createApp() {
             compatibility: checks, ...totals(items, validate.money(v.budget, 'budget'))
         }));
     });
-    app.post('/api/recommendations', async (req, res) => res.json(ok(recommend(req.body, {
+    app.post('/api/recommendations', requireUser, async (req, res) => res.json(ok(recommend(req.body, {
         version: 1, components: await catalog.listComponents(), builds: []
     }))));
     app.use((_req, _res, next) => next(new ApiError(404, 'Ruta no encontrada.')));
     const errors: ErrorRequestHandler = (error: unknown, _req, res, _next) => {
-        let status = error instanceof ApiError ? error.status : typeof error === 'object' && error !== null && 'status' in error && [400, 413].includes(Number(error.status)) ? Number(error.status) : 500;
+        let status = error instanceof ApiError ? error.status
+            : error instanceof ChatConfigError ? error.status
+            : error instanceof ChatProviderError ? error.status
+            : error instanceof ChatNotFoundError ? error.status
+            : error instanceof ChatValidationError ? error.status
+            : typeof error === 'object' && error !== null && 'status' in error && [400, 413].includes(Number(error.status)) ? Number(error.status) : 500;
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')
             status = 409;
         if (status === 500)
             console.error(error instanceof Error ? error.name : 'InternalError');
         res.status(status).json({
             success: false, error: {
-                message: status === 500 ? 'No se pudo completar la operación. Comprueba la conexión con la base de datos.' : status === 409 ? 'Conflicto: el registro ya existe.' : error instanceof Error ? error.message : 'Solicitud inválida.'
+                message: status === 500 ? 'No se pudo completar la operación. Comprueba la conexión con la base de datos.' : status === 409 ? 'Conflicto: el registro ya existe.' : error instanceof Error ? error.message : 'Solicitud inválida.',
+                ...(error instanceof ChatConfigError ? { code: 'AI_NO_CONFIGURADA', requiredEnvVars: error.requiredEnvVars } : {}),
             }
         });
     };

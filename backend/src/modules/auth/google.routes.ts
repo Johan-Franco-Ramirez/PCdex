@@ -120,7 +120,14 @@ googleAuth.get('/google/callback', async (req, res) => {
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')
             return fail(res, 'cuenta_existente');
-        console.error('No se pudo completar el acceso con Google.');
+        const maybeCode = error && typeof error === 'object' && 'code' in error && typeof error.code === 'string'
+            ? `:${error.code}` : '';
+        const safeCode = error instanceof Error ? `${error.name}${maybeCode}` : 'UnknownError';
+        const responseStatus = error && typeof error === 'object' && 'response' in error
+            && error.response && typeof error.response === 'object' && 'status' in error.response
+            && typeof error.response.status === 'number'
+            ? ` status=${error.response.status}` : '';
+        console.error(`No se pudo completar el acceso con Google: ${safeCode}${responseStatus}`);
         return fail(res, 'fallo');
     }
 });

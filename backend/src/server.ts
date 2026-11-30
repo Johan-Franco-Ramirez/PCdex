@@ -12,11 +12,22 @@ const server = createApp().listen(port, process.env.HOST ?? '127.0.0.1', () => c
 server.requestTimeout = 30_000;
 server.headersTimeout = 15_000;
 server.keepAliveTimeout = 5_000;
+// Purga periódica no bloqueante de registros temporales caducados.
+const cleanupTimer = setInterval(() => {
+    const now = new Date();
+    void Promise.all([
+        prisma.session.deleteMany({ where: { expiresAt: { lte: now } } }),
+        prisma.emailVerification.deleteMany({ where: { expiresAt: { lte: now } } }),
+        prisma.googleReauthProof.deleteMany({ where: { expiresAt: { lte: now } } }),
+    ]).catch(() => undefined);
+}, 30 * 60_000);
+cleanupTimer.unref();
 // Se acepta una sola señal y se limita la espera al cerrar conexiones abiertas.
 let stopping = false;
 function shutdown() {
     if (stopping) return;
     stopping = true;
+    clearInterval(cleanupTimer);
     const timer = setTimeout(() => process.exit(1), 10_000);
     timer.unref();
     server.close(() => {

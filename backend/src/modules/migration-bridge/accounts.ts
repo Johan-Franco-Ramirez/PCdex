@@ -21,9 +21,12 @@ export async function copyMainAccounts(prisma: PrismaClient): Promise<number> {
         const googleIds = new Set(identities.map(identity => identity.googleSub));
         for (const user of source) {
             const email = user.email.trim().toLowerCase();
-            if (!email || user.id.length > 60 || user.nombre.length > 80 || email.length > 254 ||
+            const validHash = user.password_hash === null || /^(?:scrypt:)?[0-9a-f]{32}:[0-9a-f]{128}$/i.test(user.password_hash);
+            if (!email || !user.nombre.trim() || user.id.length > 60 || user.nombre.length > 80 || email.length > 254 ||
                 userIds.has(user.id) || emails.has(email) || (user.google_sub !== null && googleIds.has(user.google_sub)) ||
-                (!user.password_hash && !user.google_sub)) throw new AccountBridgeConflict();
+                (!user.password_hash && !user.google_sub) || !validHash || (user.rol === 'ADMIN' && !user.password_hash)) {
+                throw new AccountBridgeConflict();
+            }
             userIds.add(user.id);
             emails.add(email);
             if (user.google_sub) googleIds.add(user.google_sub);
@@ -34,7 +37,7 @@ export async function copyMainAccounts(prisma: PrismaClient): Promise<number> {
             await tx.user.create({ data: {
                 id: user.id, email: user.email.trim().toLowerCase(), username: user.nombre,
                 passwordHash: user.password_hash, createdAt: user.creado_en,
-                roles: { create: { roleName: user.rol === 'ADMIN' ? 'ADMIN' : 'USER' } },
+                roles: { create: user.rol === 'ADMIN' ? [{ roleName: 'USER' }, { roleName: 'ADMIN' }] : [{ roleName: 'USER' }] },
                 ...(user.google_sub ? { googleIdentity: { create: { googleSub: user.google_sub } } } : {}),
             } });
         }

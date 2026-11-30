@@ -11,24 +11,30 @@ type ReferenceEntry = { original: Component; reference: Reference; fechaRevision
 // Las fichas son documentación incluida con el backend, no datos de la base ni
 // una confirmación de compatibilidad. Si faltan, el catálogo sigue disponible.
 function loadReferences(): Map<string, ReferenceEntry> {
-    try {
-        const file = new URL('../../../api/ejemplos/catalogo-verificado.json', import.meta.url);
-        const data = JSON.parse(readFileSync(file, 'utf8'));
-        const section = data.fuentes?.fichasInvestigadas20261125;
-        if (!Array.isArray(data.components) || !Array.isArray(section?.fichas) || typeof section.fechaRevision !== 'string') return new Map();
-        const result = new Map<string, ReferenceEntry>();
-        for (const reference of section.fichas as Reference[]) {
-            const original = data.components.find((item: Component) => item.id === reference.id) as Component | undefined;
-            if (!original || typeof original.name !== 'string' || typeof original.brand !== 'string' || typeof original.model !== 'string' || typeof reference.fuenteOficial !== 'string' || typeof reference.observaciones !== 'string' || !reference.datos || typeof reference.datos !== 'object' || Array.isArray(reference.datos)) continue;
-            let link: URL;
-            try { link = new URL(reference.fuenteOficial); } catch { continue; }
-            if (link.protocol !== 'https:' || link.username || link.password) continue;
-            result.set(reference.id, { original, reference, fechaRevision: section.fechaRevision });
+    const candidates = [
+        new URL('../../../api/ejemplos/catalogo-verificado.json', import.meta.url),
+        new URL('../../../../api/ejemplos/catalogo-verificado.json', import.meta.url),
+    ];
+    for (const file of candidates) {
+        try {
+            const data = JSON.parse(readFileSync(file, 'utf8'));
+            const section = data.fuentes?.fichasInvestigadas20261125;
+            if (!Array.isArray(data.components) || !Array.isArray(section?.fichas) || typeof section.fechaRevision !== 'string') continue;
+            const result = new Map<string, ReferenceEntry>();
+            for (const reference of section.fichas as Reference[]) {
+                const original = data.components.find((item: Component) => item.id === reference.id) as Component | undefined;
+                if (!original || typeof original.name !== 'string' || typeof original.brand !== 'string' || typeof original.model !== 'string' || typeof reference.fuenteOficial !== 'string' || typeof reference.observaciones !== 'string' || !reference.datos || typeof reference.datos !== 'object' || Array.isArray(reference.datos)) continue;
+                let link: URL;
+                try { link = new URL(reference.fuenteOficial); } catch { continue; }
+                if (link.protocol !== 'https:' || link.username || link.password) continue;
+                result.set(reference.id, { original, reference, fechaRevision: section.fechaRevision });
+            }
+            return result;
+        } catch {
+            continue;
         }
-        return result;
-    } catch {
-        return new Map();
     }
+    return new Map();
 }
 const references = loadReferences();
 const normalize = (value: string) => value.trim().replace(/\s+/g, ' ').toUpperCase();

@@ -20,22 +20,26 @@ Los paquetes se descargan según sus archivos `package.json` y `package-lock.jso
 npm run build --prefix backend
 npm run typecheck --prefix backend
 npm test --prefix backend
+npm run test:unit:all --prefix backend
 npm run build --prefix frontend
 npm run lint --prefix frontend
 npm test --prefix frontend
 ```
 
-En un equipo nuevo, el comando `node backend/scripts/init-mysql.mjs` crea la configuración privada con valores aleatorios sin imprimirlos y falla si ya existe. Úsalo solo para una instalación nueva, antes de crear el volumen; no reemplaces la configuración de una base existente. Google y correo requieren configuración privada adicional.
+En un equipo nuevo, el comando `node backend/scripts/init-mysql.mjs` crea la configuración privada `backend/.env.mysql` con valores aleatorios y se detiene si el archivo ya existe. Se utiliza antes de crear el volumen de una instalación nueva. Google y correo utilizan las credenciales privadas de sus proveedores.
 
-**Estado de arranque:** la base existente aún no tiene las tablas de la integración. No reconstruyas ni apuntes una instalación nueva a esa base hasta acordar la migración con respaldo. Las pruebas de compilación no comprueban una conexión real a MySQL, Google ni correo.
+Para el asistente con Ollama, la instalación actual utiliza `AI_PROVIDER=ollama`, `OLLAMA_MODEL=qwen2.5:1.5b` y `DOCKER_OLLAMA_BASE_URL=http://ollama:11434` en `backend/.env.mysql`. Cuando Express se ejecuta directamente en Windows, la dirección correspondiente es `OLLAMA_BASE_URL=http://127.0.0.1:11434`. El proyecto también admite proveedores externos mediante `GEMINI_API_KEY`, `OPENAI_API_KEY`, `GROQ_API_KEY` u `OPENROUTER_API_KEY`. Sin un proveedor configurado, el asistente responde con HTTP 503.
 
-Una vez revisada y autorizada la migración de la base correspondiente, el entorno local puede iniciarse desde la raíz del proyecto con Docker Desktop:
+## Iniciar o actualizar la instalación Docker existente
+
+Desde la raíz de PCdex, el primer comando inicia los servicios de datos existentes. El segundo compila el código actual y espera a que Express y Nginx estén disponibles.
 
 ```powershell
-docker compose --env-file backend/.env.mysql -f docker-compose.mysql.yml --profile app up -d --wait
+docker compose --env-file backend/.env.mysql -f docker-compose.mysql.yml --profile ia up -d --no-recreate --wait pcdex-db ollama
+docker compose --env-file backend/.env.mysql -f docker-compose.mysql.yml --profile app up -d --build --no-deps --wait backend frontend
 ```
 
-Abre el puerto configurado en `APP_HOST_PORT` (por defecto, http://localhost:8081). La primera preparación de una base nueva requiere migraciones y datos de demostración; consulta la [guía MySQL](docs/seguimiento/migracion-mysql-implementacion.md). La definición histórica de main en backend/compose.yaml usa otros nombres y aplica migraciones automáticamente; revisa su configuración y la base antes de utilizarla. No cambies las claves de `backend/.env.mysql` ni elimines el volumen MySQL para reiniciar.
+Abre [Inicio](http://localhost:8081/#/home) o el [Asistente IA](http://localhost:8081/#/ai). Al editar el código, repite el segundo comando y recarga la página. Vite utiliza el puerto 5173 para desarrollo. La configuración efectiva, el callback de Google y las pruebas están en el [informe de Docker y URLs](docs/seguimiento/correccion-docker-frontend-urls.md). Para preparar otra base, consulta la [guía MySQL](docs/seguimiento/migracion-mysql-implementacion.md).
 
 `backend/.env.mysql` es la configuración privada local. La plantilla compartible sin credenciales es `backend/.env.example`; `frontend/.env.example` describe la configuración opcional de Vite. No subas el archivo privado ni los respaldos a Git. Si cambias el puerto de la aplicación y usas Google, revisa también el origen y la URL de retorno autorizada.
 

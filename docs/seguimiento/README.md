@@ -4,7 +4,17 @@ Esta carpeta reúne los registros de trabajo y las guías técnicas del equipo. 
 
 ## Estado y planificación
 
+- [Finalización visual del catálogo de 75 componentes del 29 de noviembre](catalogo-imagenes-final.md)
+
+- [Docker en 8081, recuperación del proxy y acceso con Google, 29 de noviembre](correccion-docker-frontend-urls.md)
+
+- [Rediseño del chatbot y sistema inteligente de recomendaciones del 29 de noviembre](mejora-chatbot-recomendaciones-pcdex.md)
+
+- [Auditoría final e informe integral del 29 de noviembre](auditoria-final-pcdex.md)
+
 - [Integración de base y Git del 25 de noviembre](integracion-git-base-2026-11-25.md)
+
+- [Chatbot IA e integración integral del 28 de noviembre](chatbot-ia-e-integracion-2026-11-28.md)
 
 - [Guía paso a paso de MySQL Workbench](guia-workbench-paso-a-paso.md)
 

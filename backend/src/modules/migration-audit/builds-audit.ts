@@ -60,7 +60,7 @@ export function auditMainBuilds(source: readonly MainBuildForAudit[], mappings: 
         if (!target || !/^[a-zA-Z0-9_-]{1,60}$/.test(target)) reasons.add('ensamble_sin_equivalencia');
         if (target && duplicateTargets.has(target)) reasons.add('id_ensamble_duplicado');
         if (target && mappings.destinationBuilds.has(target)) reasons.add('ensamble_destino_existe');
-        if (!build.name.trim() || build.name.length > 100) reasons.add('nombre_incompatible');
+        if (!build.name.trim() || build.name.trim().length > 100) reasons.add('nombre_incompatible');
         const budget = build.budget === null ? NaN : Number(build.budget);
         if (!Number.isFinite(budget) || budget <= 0 || budget > 1e12 || Math.abs(budget * 100 - Math.round(budget * 100)) > 0.001)
             reasons.add('presupuesto_no_representable');

@@ -11,6 +11,7 @@
     "test": "node scripts/check-domain.cjs && npm run test:auth-ui",
     "test:auth-ui": "node scripts/test-api-session.mjs && node scripts/test-auth-service.mjs && node scripts/test-google-setup-ui.mjs",
     "test:store-links": "node scripts/test-store-links.mjs",
+    "verify:catalog-images": "node scripts/verify-catalog-images.mjs",
     "test:e2e": "playwright test",
     "test:docker": "node scripts/smoke-docker.mjs"
   },

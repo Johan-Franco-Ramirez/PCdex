@@ -51,10 +51,14 @@ export function recommend(value: unknown, data: Database) {
     // Enumerate platform combinations, then fill independently constrained slots at lowest cost.
     let best: Component[] | undefined;
     let bestCost = Infinity;
-    for (const cpu of pools.get('cpu')!)
+    let iterations = 0;
+    const MAX_RECOMMEND_ITERATIONS = 50_000;
+    outer: for (const cpu of pools.get('cpu')!)
         for (const board of pools.get('motherboard')!)
             for (const ram of pools.get('ram')!)
                 for (const box of pools.get('case')!) {
+                    if (++iterations > MAX_RECOMMEND_ITERATIONS)
+                        break outer;
                     const base = [cpu, board, ram, box];
                     if (compatibility(base).status === 'INCOMPATIBLE')
                         continue;

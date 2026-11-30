@@ -12,13 +12,20 @@ if (url.protocol !== 'mysql:' || url.hostname !== '127.0.0.1' || url.port !== '3
 }
 if (!process.env.MYSQL_ROOT_PASSWORD) throw new Error('Falta MYSQL_ROOT_PASSWORD en el entorno local.');
 const executable = 'C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin\\mysqldump.exe';
-if (!existsSync(executable)) throw new Error('No se encontró mysqldump de MySQL Server 8.0.');
 const dir = resolve('backups', 'mysql');
 mkdirSync(dir, { recursive: true });
 const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
 const output = resolve(dir, `pcdex-${timestamp}-${randomUUID()}.sql`);
-const dump = spawn(executable, ['--no-defaults', '--host=127.0.0.1', '--port=3307', '--user=root',
-  '--single-transaction', '--quick', '--no-tablespaces', '--hex-blob', 'pcdex'],
+const dumpArgs = ['--no-defaults', '--host=127.0.0.1', '--user=root', '--single-transaction', '--quick', '--no-tablespaces', '--hex-blob'];
+let command = executable;
+let args = [...dumpArgs, '--port=3307', 'pcdex'];
+if (!existsSync(executable)) {
+  const container = process.env.MYSQL_CONTAINER || 'pcdex-mysql-pcdex-db-1';
+  if (!/^[a-zA-Z0-9_.-]+$/.test(container)) throw new Error('Nombre de contenedor MySQL inválido.');
+  command = 'docker';
+  args = ['exec', '-e', 'MYSQL_PWD', container, 'mysqldump', ...dumpArgs, '--port=3306', 'pcdex'];
+}
+const dump = spawn(command, args,
   { env: { ...process.env, MYSQL_PWD: process.env.MYSQL_ROOT_PASSWORD }, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
 let errorText = '';
 dump.stderr.on('data', chunk => { errorText += chunk.toString(); });

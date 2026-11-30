@@ -17,7 +17,9 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/prisma ./prisma
 COPY scripts/migration-safety.ts scripts/run-prisma-safely.ts ./scripts/
+COPY api/ejemplos/catalogo-verificado.json ./api/ejemplos/catalogo-verificado.json
 COPY data/README.md ./data/README.md
+ENV NODE_ENV=production
 USER node
 EXPOSE 3000
 CMD ["node", "dist/src/server.js"]

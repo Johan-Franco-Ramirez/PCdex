@@ -1,7 +1,18 @@
+
 # PCdex: conserva el volumen y los nombres de servicios de la instalación local.
 # La definición alternativa de main permanece en backend/compose.yaml para su revisión.
+
 name: pcdex-mysql
+
 services:
+  ollama:
+    image: ollama/ollama:latest
+    profiles: [ia]
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+
   pcdex-db:
     image: mysql:8.4
     environment:
@@ -14,41 +25,95 @@ services:
     volumes:
       - pcdex-mysql-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", 'mysqladmin ping -h 127.0.0.1 -u root -p"$$MYSQL_ROOT_PASSWORD" --silent']
+      test:
+        - CMD-SHELL
+        - 'mysqladmin ping -h 127.0.0.1 -u root -p"$$MYSQL_ROOT_PASSWORD" --silent'
       interval: 10s
       timeout: 5s
       retries: 30
       start_period: 60s
+
   backend:
     profiles: [app]
     build: ./backend
+
     # Nginx usa el mismo nombre de API en ambas definiciones Compose.
     networks:
       default:
         aliases: [api]
+
     environment:
       DATABASE_URL: ${DOCKER_DATABASE_URL:?Define DOCKER_DATABASE_URL}
       SESSION_SECRET: ${SESSION_SECRET:?Define SESSION_SECRET}
       TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?Define TOTP_ENCRYPTION_KEY}
-      FRONTEND_ORIGIN: ${APP_ORIGIN:-http://localhost:8081}
+
+      FRONTEND_ORIGIN: ${APP_ORIGIN:-http://localhost:${APP_HOST_PORT:-8081}}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8081/api/auth/google/callback}
+      GOOGLE_REDIRECT_URI: ${DOCKER_GOOGLE_REDIRECT_URI:-${APP_ORIGIN:-http://localhost:${APP_HOST_PORT:-8081}}/api/auth/google/callback}
+
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_SECURE: ${SMTP_SECURE:-true}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       EMAIL_CODE_SECRET: ${EMAIL_CODE_SECRET:-}
       REQUIRE_EMAIL_VERIFICATION: ${REQUIRE_EMAIL_VERIFICATION:-false}
+
+      AI_PROVIDER: ${AI_PROVIDER:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-google/gemini-2.0-flash-001}
+
+      OLLAMA_BASE_URL: ${DOCKER_OLLAMA_BASE_URL:-${OLLAMA_BASE_URL:-}}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
+
+      AI_MAX_OUTPUT_TOKENS: ${AI_MAX_OUTPUT_TOKENS:-700}
+      AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-25000}
+      AI_MAX_HISTORY_MESSAGES: ${AI_MAX_HISTORY_MESSAGES:-12}
+
       HOST: 0.0.0.0
-      PORT: '3000'
+      PORT: "3000"
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
     depends_on:
       pcdex-db:
         condition: service_healthy
+
   frontend:
     profiles: [app]
     build: ./frontend
+    environment:
+      APP_HOST_PORT: ${APP_HOST_PORT:-8081}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:${APP_HOST_PORT:-8081}}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/index.html"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     ports:
       - "127.0.0.1:${APP_HOST_PORT:-8081}:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+
 volumes:
   pcdex-mysql-data:
+  ollama-models:

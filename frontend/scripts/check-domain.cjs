@@ -19,15 +19,13 @@ const adminUser={username:'Admin',email:'admin@example.test',role:'ADMIN'}
 const regularUser={username:'Usuario',email:'user@example.test',role:'USUARIO'}
 const legacyUser={username:'Anterior',email:'legacy@example.test'}
 assert.deepEqual(navigationFor(adminUser),[...navigationFor(regularUser).filter(([route])=>route!=='profile'),['admin','Administración'],['profile','Mi perfil']])
-const publicRoutes=['home','catalog','builder','comparison','component']
+const publicRoutes=['home','catalog','builder','ai','comparison','component']
 for(const profile of [null,regularUser,legacyUser]) {
  assert.equal(isAdmin(profile),false)
  assert.deepEqual(navigationFor(profile).map(([route])=>route),[...publicRoutes.filter(route=>route!=='component'),...(profile?['profile']:[])])
  for(const route of publicRoutes)assert.equal(routeForUser(route,profile),!profile&&route==='builder'?'login':route)
- assert.equal(routeForUser('ai',profile),'home')
 }
 for(const route of [...publicRoutes,'admin'])assert.equal(routeForUser(route,adminUser),route)
-assert.equal(routeForUser('ai',adminUser),'home')
 for(const route of ['login','register'])assert.equal(routeForUser(route,adminUser),'admin')
 assert.equal(routeForUser('admin',null),'login')
 assert.equal(routeForUser('admin',regularUser),'home')

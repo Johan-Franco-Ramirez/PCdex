@@ -4,6 +4,8 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 
+if (!window.location.hash) window.history.replaceState(window.history.state, '', '#/home')
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

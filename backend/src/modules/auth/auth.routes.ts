@@ -9,6 +9,7 @@ import { object, text } from '../../validation.js';
 import { hashPassword, checkPassword, encrypt, decrypt, newTotp, totpStep } from './crypto.js';
 import { googleAuth } from './google.routes.js';
 import { requestEmailCode, reserveEmailCode } from './email-verification.js';
+import { cookieSecureFlag } from './session.js';
 /** Obtiene el usuario correspondiente a la sesión y devuelve los datos necesarios para autorización. */
 export async function userFor(req: Request) {
     const userId = req.session.userId;
@@ -24,7 +25,7 @@ export async function userFor(req: Request) {
     if (!user || (req.session.credentialVersion ?? 0) !== user.credentialVersion)
         return null;
     return {
-        id: user.id, email: user.email, username: user.username, roles: user.roles.map(x => x.roleName), mfa: req.session.mfa === true
+        id: user.id, email: user.email, username: user.username, roles: user.roles.map(x => x.roleName), mfa: req.session.mfa === true, hasPassword: user.passwordHash !== null
     };
 }
 export const requireUser: RequestHandler = async (req, _res, next) => {
@@ -328,7 +329,7 @@ auth.patch('/perfil/contrasena', requireUser, async (req, res) => {
 auth.post('/logout', async (req, res) => {
     await new Promise<void>((resolve, reject) => req.session.destroy(error => error ? reject(error) : resolve()));
     res.clearCookie('pcdex.sid', {
-        path: '/', httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production'
+        path: '/', httpOnly: true, sameSite: 'lax', secure: cookieSecureFlag()
     });
     res.json({
         success: true, data: {

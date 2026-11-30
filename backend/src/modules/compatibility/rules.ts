@@ -8,9 +8,20 @@ const memoryReferences = [
     { id: 'mb-msi-b550m-pro-vdh-wifi', name: 'MSI B550M PRO-VDH WIFI', model: 'B550M PRO-VDH WIFI', socket: 'AM4', memory: 'DDR4', slots: 4, maxGB: 128, source: 'https://www.msi.com/Motherboard/B550M-PRO-VDH-WIFI/Specification' }
 ] as const;
 
-/** Evalúa las reglas en orden y conserva su diagnóstico individual. */
+export interface CompatibilityRuleOptions {
+    allowIntegratedGraphics?: boolean;
+}
+
+/** Solo devuelve true cuando la ficha oficial documenta gráficos integrados en el procesador. */
+export function hasDocumentedIntegratedGraphics(cpu: Component | undefined): boolean {
+    if (!cpu || cpu.category !== 'cpu') return false;
+    const normalize = (value: string | undefined) => value?.trim().replace(/\s+/g, ' ').toUpperCase() || '';
+    const socket = normalize(cpu.specs.socket).replace(/^(AM|LGA)\s+(\d+[X]?)$/, '$1$2');
+    return cpu.id === 'cpu-1' && normalize(cpu.name) === 'AMD RYZEN 5 7600' && normalize(cpu.brand) === 'AMD' && socket === 'AM5';
+}
+
 /** Evalúa cada regla con los datos disponibles y conserva los diagnósticos individuales. */
-export function evaluateCompatibilityRules(items: Component[]): Check[] {
+export function evaluateCompatibilityRules(items: Component[], options?: CompatibilityRuleOptions): Check[] {
     const checks: Check[] = [];
     const cpu = items.find(x => x.category === 'cpu');
     const board = items.find(x => x.category === 'motherboard');
@@ -20,6 +31,7 @@ export function evaluateCompatibilityRules(items: Component[]): Check[] {
     const box = items.find(x => x.category === 'case');
     const cooler = items.find(x => x.category === 'cooler');
     const gpu = items.find(x => x.category === 'gpu');
+    const usingIntegratedGraphics = Boolean(options?.allowIntegratedGraphics && !gpu && hasDocumentedIntegratedGraphics(cpu));
 
     // Faltan datos: sin verificar. Con datos: depende de si se cumple la regla.
     const add = (rule: string, known: boolean, ok: boolean, components: (Component | undefined)[], success: string, failure: string) => checks.push({
@@ -124,6 +136,33 @@ export function evaluateCompatibilityRules(items: Component[]): Check[] {
 
     // Usa una estimación provisional; no comprueba picos ni conectores eléctricos.
     const checkPower = () => {
+        if (usingIntegratedGraphics && cpu) {
+            const cpuTdp = cpu.specs.tdp;
+            const availableWatts = psu?.specs.watts;
+            const validTdp = typeof cpuTdp === 'number' && Number.isFinite(cpuTdp) && cpuTdp > 0;
+            const validPsu = typeof availableWatts === 'number' && Number.isFinite(availableWatts) && availableWatts > 0;
+            if (!validTdp || !validPsu) {
+                checks.push({
+                    rule: 'Margen de potencia',
+                    status: 'UNVERIFIED',
+                    componentIds: [cpu, psu].flatMap(item => item ? [item.id] : []),
+                    message: 'Falta información de TDP del procesador o potencia de la fuente para verificar el margen sin tarjeta gráfica dedicada.'
+                });
+                return;
+            }
+            const load = cpuTdp + 100;
+            const recommendedWatts = Math.ceil(load / 0.8);
+            const meetsEstimate = load <= availableWatts * 0.8;
+            checks.push({
+                rule: 'Margen de potencia',
+                status: meetsEstimate ? 'COMPATIBLE' : 'UNVERIFIED',
+                componentIds: [cpu, psu].flatMap(item => item ? [item.id] : []),
+                message: meetsEstimate
+                    ? `Con gráficos integrados documentados (${cpu.name}), la fuente de ${availableWatts} W cumple la estimación provisional de ${recommendedWatts} W.`
+                    : `Con gráficos integrados documentados (${cpu.name}), la carga estimada supera el 80 % de la fuente (referencia provisional: ${recommendedWatts} W).`
+            });
+            return;
+        }
         const reference = gpuPowerReference(gpu);
         // Si falta potencia propia, la ficha ayuda a orientar, pero no confirma la
         // revisión concreta ni convierte el resultado en verificado.
@@ -169,6 +208,15 @@ export function evaluateCompatibilityRules(items: Component[]): Check[] {
 
     // Compara longitud disponible y longitud de la tarjeta gráfica.
     const checkGpuLength = () => {
+        if (usingIntegratedGraphics && cpu) {
+            checks.push({
+                rule: 'Longitud GPU',
+                status: 'COMPATIBLE',
+                componentIds: [cpu, box].flatMap(item => item ? [item.id] : []),
+                message: 'Configuración con gráficos integrados documentados del procesador; no requiere espacio para tarjeta gráfica dedicada.'
+            });
+            return;
+        }
         // Corsair limita el espacio de GPU con un radiador frontal en el 4000D.
         // La selección actual no informa dónde se monta; no asumimos su posición.
         const coolerType = normalize(cooler?.specs.type);
@@ -195,8 +243,16 @@ export function evaluateCompatibilityRules(items: Component[]): Check[] {
 
     // Una selección incompleta necesita revisión, aunque sus piezas no se contradigan.
     const checkSelection = () => {
-        if (categories.some(c => !items.some(x => x.category === c)))
-            checks.push({ rule: 'Selección completa', status: 'UNVERIFIED', componentIds: [], message: 'Selecciona las ocho categorías para verificar una configuración completa.' });
+        const required = usingIntegratedGraphics ? categories.filter(c => c !== 'gpu') : categories;
+        if (required.some(c => !items.some(x => x.category === c)))
+            checks.push({
+                rule: 'Selección completa',
+                status: 'UNVERIFIED',
+                componentIds: [],
+                message: usingIntegratedGraphics
+                    ? 'Selecciona las siete categorías requeridas para verificar una configuración con gráficos integrados.'
+                    : 'Selecciona las ocho categorías para verificar una configuración completa.'
+            });
     };
 
     checkSocket();

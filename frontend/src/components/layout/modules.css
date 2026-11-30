@@ -4,3 +4,6 @@
 @media(max-width:480px){.module-nav{padding:0 18px;gap:20px}.module-nav a{font-size:11px}.category-grid button{padding:15px 12px;font-size:10px}.module-filters{gap:10px}.module-filters>label{min-width:100%}.home-hero .actions{flex-direction:column}.admin-row>div{min-width:100%}.catalog-main>h1{font-size:29px}.module-section .admin-row select{flex:1}}
 
 .api-connection{margin:0;padding:8px max(24px,calc((100vw - 1208px)/2));font-size:10px;background:#111922;color:#93a8b9}.api-connection.connected{color:#00e599}.api-connection.offline{color:#e8b663}
+.builder-slot-row{display:flex;align-items:center;gap:10px}
+.builder-slot-row select{flex:1;min-width:0}
+.compare-item-head{display:flex;align-items:center;gap:10px}

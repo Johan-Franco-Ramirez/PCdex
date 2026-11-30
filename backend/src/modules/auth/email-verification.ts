@@ -27,8 +27,11 @@ export async function requestEmailCode(email: string) {
         where: { email }, create: { email, codeHash: hash, createdAt: now, expiresAt },
         update: { codeHash: hash, createdAt: now, expiresAt, attempts: 0 }
     });
+    const smtpHost = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
+    const smtpPort = Number(process.env.SMTP_PORT || 465);
+    const smtpSecure = process.env.SMTP_SECURE !== 'false';
     const transport = nodemailer.createTransport({
-        host: 'smtp.gmail.com', port: 465, secure: true,
+        host: smtpHost, port: Number.isInteger(smtpPort) && smtpPort > 0 ? smtpPort : 465, secure: smtpSecure, requireTLS: !smtpSecure,
         auth: { user, pass }, connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 15_000
     });
     try {

@@ -1,6 +1,6 @@
 /* PCdex: Busca una configuración completa dentro del presupuesto y aplica reglas de compatibilidad con límites para contener el costo de búsqueda. */
 import { prisma } from '../../config/database.js';
-import { ApiError, categories, type Category, type Component } from '../../domain.js';
+import { ApiError, categories, type Category, type Component, type Profile } from '../../domain.js';
 import { money, profile } from '../../validation.js';
 import { includeSpecs, fromRow } from '../catalog/catalog.repository.js';
 import { evaluarBuild } from '../compatibility/compatibility.service.js';
@@ -15,7 +15,6 @@ export async function generarBuild(presupuesto: number, uso: string) {
     // para evitar que sumas sucesivas de decimales alteren la comparación del presupuesto.
     const presupuestoValido = money(presupuesto, 'presupuesto');
     const perfil = profile(uso);
-    const limite = Math.round(presupuestoValido * 100);
     const rows = await prisma.component.findMany({
         where: { active: true, estimatedPrice: { not: null, lte: presupuestoValido } },
         include: includeSpecs,
@@ -24,7 +23,12 @@ export async function generarBuild(presupuesto: number, uso: string) {
     });
     if (rows.length > MAX_CANDIDATOS)
         throw new ApiError(503, 'Hay demasiados candidatos para completar la búsqueda; reduce el presupuesto o pagina el catálogo.');
-    const items = rows.map(fromRow).filter(item => item.estimatedPrice !== null);
+    return proponerBuild(rows.map(fromRow), presupuestoValido, perfil);
+}
+
+export function proponerBuild(catalogo: Component[], presupuestoValido: number, perfil: Profile) {
+    const limite = Math.round(presupuestoValido * 100);
+    const items = catalogo.filter(item => item.active && item.estimatedPrice !== null && item.estimatedPrice <= presupuestoValido);
     const orden: Category[] = ['cpu', 'motherboard', 'ram', 'gpu', 'psu', 'case', 'storage', 'cooler'];
     const prioridad: Category[] = perfil === 'gaming' ? ['gpu', 'cpu'] : perfil === 'diseño' ? ['ram', 'gpu'] : perfil === 'trabajo' ? ['cpu', 'ram'] : ['storage', 'ram'];
     const pools = new Map(orden.map(c => [c, items.filter(x => x.category === c).sort((a, b) => {

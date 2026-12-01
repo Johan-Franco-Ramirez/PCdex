@@ -5,15 +5,18 @@ import { prisma } from '../src/config/database.js';
 import { component, object, id as validateId } from '../src/validation.js';
 import { createComponent } from '../src/modules/catalog/catalog.repository.js';
 import { saveBuild } from '../src/modules/builds/builds.service.js';
-import { seed } from '../src/seed.js';
+import { categories, labels } from '../src/domain.js';
 try {
     const source = process.argv[2];
     if (!source)
         throw new Error('Uso: npm run import:json -- ruta/pcdex.json');
     const data = object(JSON.parse(await readFile(source, 'utf8')));
-    await seed();
     if (!Array.isArray(data.components))
         throw new Error('Catálogo JSON inválido.');
+    for (const category of categories)
+        await prisma.category.upsert({ where: { id: category }, create: { id: category, name: labels[category] }, update: {} });
+    for (const name of ['USER', 'ADMIN'])
+        await prisma.role.upsert({ where: { name }, create: { name }, update: {} });
     for (const raw of data.components) {
         const v = object(raw), item = component(v, validateId(v.id));
         if (await prisma.component.findUnique({

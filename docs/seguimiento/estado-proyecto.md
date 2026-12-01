@@ -1,5 +1,7 @@
 # Estado de PCdex
 
+> **1 de diciembre de 2026 — publicación:** la rama `constructores-automatico-mixto` se publicó en `origin` para revisión, con tres commits en español. `main` no se fusionó ni cambió; no se creó pull request. La documentación de este hecho se registra en un commit posterior de la misma rama.
+
 > **1 de diciembre de 2026 — rama en revisión:** `constructores-automatico-mixto` contiene dos commits locales en español para la funcionalidad y para la protección de migraciones/importación. Las compilaciones y pruebas focalizadas pasaron; el recorrido Playwright usa API simulada. La documentación se prepara en un tercer commit. Esta actualización no aplicó migraciones ni escribió en MySQL. La publicación de la rama sigue pendiente en este registro.
 
 > **1 de diciembre de 2026 — actualización a `c4647ac`:** la copia local avanzó desde `2c8e8bb` por fast-forward. Se conservaron y reaplicaron los cambios locales sin conflictos; el stash de respaldo sigue disponible. La prueba de seguridad de migraciones pasó (2/2). Docker reconstruyó frontend/backend y dejó MySQL, backend y frontend saludables; la web respondió HTTP 200, readiness `ready` y el catálogo 75/75. Los registros del remoto sobre su base de datos corresponden a otra instalación. No se aplicaron migraciones adicionales ni se hizo commit o push.

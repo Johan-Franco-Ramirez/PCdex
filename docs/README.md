@@ -24,6 +24,10 @@ Las imágenes de apoyo y diagramas están agrupadas en la carpeta `image`.
 | [Persistencia de cuentas](seguimiento/persistencia-cuentas-mysql.md) | Verificación paso a paso del registro y del volumen MySQL. |
 | [Bitácora](seguimiento/bitacora.md) | Cambios por fecha, motivo, comprobaciones y pendientes. |
 | [Docker: diagnóstico](seguimiento/docker-diagnostico.md) | Estado comunicado, significado de los resultados y pasos de diagnóstico. |
+| [Habilitación del proyecto normal — 28 de noviembre](seguimiento/habilitacion-proyecto-normal-2026-11-28.md) | Migraciones, catálogo, ajustes de Compose y comprobaciones del arranque integrado. |
+| [Constructores automático y mixto — 29 de noviembre](seguimiento/constructores-automatico-mixto-2026-11-29.md) | Alcance, contrato, validaciones y estado de pruebas de ambos constructores. |
+| [Diagnóstico de ejecución — 30 de noviembre](seguimiento/diagnostico-corrida-2026-11-30.md) | Resultado tras el pull, pruebas locales y bloqueo actual de Docker/WSL. |
+| [Resolución del pull y arranque Docker — 30 de noviembre](seguimiento/resolucion-pull-arranque-docker-2026-11-30.md) | Conflictos resueltos, respaldo y restauración comprobados, 13 migraciones, catálogo recuperado, Docker y pruebas integradas. |
 | [Jira: organización](seguimiento/jira-organizacion.md) | Estructura propuesta y tareas para registrar manualmente. |
 | [Plantilla de cambios y pull](seguimiento/plantilla-cambios-pull.md) | Formato para documentar intervenciones y resultados de un pull. |
 

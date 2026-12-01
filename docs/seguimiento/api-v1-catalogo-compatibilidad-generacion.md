@@ -54,6 +54,7 @@ Las respuestas exitosas usan `{ "success": true, "data": ... }`, el formato exis
 | `GET /api/v1/components/:id` | ID existente y activo. | Componente y especificaciones; 404 si no está disponible. |
 | `POST /api/v1/compatibility/validate` | `{ "componente_ids": ["id-real-1", "id-real-2"] }` | `{ "compatible": boolean, "errores": string[], "advertencias": string[] }`. |
 | `POST /api/v1/builds/generate` | `{ "presupuesto": 6000000, "uso": "gaming" }` | Perfil, presupuesto, total COP, IDs, componentes y compatibilidad. |
+| `POST /api/v1/builds/mixed` | `{ "presupuesto": 6000000, "uso": "gaming", "componente_ids_fijos": ["cpu-1"] }` | Igual que la generación automática, conservando los IDs fijados. Requiere al menos uno. |
 
 Perfiles: `gaming`, `estudio`, `trabajo`, `oficina` y `diseño`. Categorías: `cpu`, `gpu`, `motherboard`, `ram`, `storage`, `psu`, `case` y `cooler`. Los IDs de ejemplo son marcadores: utiliza los que devuelva tu catálogo.
 
@@ -66,6 +67,8 @@ Los POST requieren una cookie de sesión y `X-CSRF-Token`. Se obtienen consultan
 Una selección incompleta o con datos insuficientes se considera no verificada: `compatible` es `false` y se explica en `advertencias`. Las incompatibilidades se muestran en `errores`. Aun con `compatible: true`, se adjunta una advertencia: no se verifican BIOS, conectores ni todas las dimensiones; el consumo es una estimación, no una medición completa.
 
 `generarBuild` consulta componentes activos con precio y busca las ocho categorías usando las mismas reglas. Compara dinero en centavos. Para cada perfil prioriza categorías según la heurística existente de PCdex y ordena algunos candidatos por precio: un precio superior no demuestra mejor rendimiento y no se garantiza una solución óptima. Se necesitan fichas suficientes. La búsqueda se limita a 10.000 candidatos y 100.000 intentos; si se supera el límite, responde 503 sin afirmar que no existe solución. Responde 422 si faltan candidatos, el presupuesto mínimo es mayor o no hay combinación verificable tras completar la búsqueda.
+
+Desde el 29 de noviembre, el mismo generador recibe opcionalmente `componente_ids_fijos` para el modo mixto. Verifica que cada ID esté activo, que haya como máximo un componente fijado por categoría, que tenga precio conocido y que su costo quepa en el presupuesto. Las categorías fijadas quedan bloqueadas durante la búsqueda. La nueva ruta autenticada es `POST /api/v1/builds/mixed`; contrato, límites y estado de pruebas están en [Constructores automático y mixto](constructores-automatico-mixto-2026-11-29.md).
 
 ## Pruebas y puesta en marcha
 

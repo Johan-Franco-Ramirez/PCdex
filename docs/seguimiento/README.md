@@ -24,6 +24,14 @@ Esta carpeta reúne los registros de trabajo y las guías técnicas del equipo. 
 
 ## Cambios y verificaciones
 
+- [Resolución del pull y arranque Docker — 30 de noviembre](resolucion-pull-arranque-docker-2026-11-30.md)
+
+- [Diagnóstico de ejecución — 30 de noviembre](diagnostico-corrida-2026-11-30.md)
+
+- [Constructores automático y mixto — 29 de noviembre](constructores-automatico-mixto-2026-11-29.md)
+
+- [Habilitación del proyecto normal — 28 de noviembre](habilitacion-proyecto-normal-2026-11-28.md)
+
 - [Revisión de Git del 25 de noviembre](revision-git-2026-11-25.md)
 
 - [Comentarios educativos del código](comentarios-codigo-2026-11-24.md)

@@ -191,3 +191,7 @@ A petición del usuario se priorizaron las imágenes existentes en `frontend/pub
 El frontend compiló y se reconstruyó y recreó sin dependencias; el backend y la base no se reiniciaron. `npm run verify:catalog-images -- --live` pasó en Chrome contra la aplicación local: 75 tarjetas con imágenes decodificadas, 74 rutas de archivos anteriores locales, cero errores de imagen y cero errores JavaScript; también comprobó fichas y miniaturas. Las 19 ilustraciones del manifiesto siguen disponibles como respaldo. La procedencia y licencia de los JPEG anteriores no se verificaron en este cambio.
 
 Jira propuesta, no creada: **Verificar procedencia y uso de imágenes anteriores**. Pasos: inventariar archivos locales y fuentes, comprobar correspondencia y permisos por modelo, sustituir o documentar los recursos sin soporte. Aceptación: cada imagen tiene origen, permisos y representación documentados; el catálogo conserva una alternativa visible. Dependencia: información de las fuentes originales y revisión del equipo.
+
+### 30 de noviembre: corrección del formulario de administración
+
+El formulario ahora permite rutas locales de imágenes, además de URLs; el backend continúa validando las rutas. En una prueba de navegador con MySQL temporal se editó y guardó la ficha sin modificar la base de trabajo. El primer intento detectó el bloqueo del navegador y el segundo recorrido pasó. El frontend local se reconstruyó con la corrección.

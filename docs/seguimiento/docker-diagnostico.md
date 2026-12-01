@@ -83,3 +83,11 @@ Compartir la salida y señalar si hay datos anteriores que deban conservarse. In
 ## Datos y seguridad
 
 No usar `docker compose down -v`, `docker volume prune`, `prisma migrate reset` ni borrar bases para diagnosticar. No cambiar secretos existentes: pueden corresponder al volumen y a los datos de sesiones o TOTP. Antes de cualquier migración con riesgo de pérdida de datos, verificar el destino y disponer de una copia recuperable.
+
+### 30 de noviembre: recuperación ante reinicio
+
+Se configuró `restart: unless-stopped` en los tres servicios de la aplicación y se actualizó la política de los contenedores existentes sin recrear MySQL. Se comprobó la política y la salud, no un reinicio completo de Docker. Ante un arranque lento de la base, Docker puede reiniciar el backend que haya terminado con error; un servicio detenido manualmente permanece detenido hasta que se inicie nuevamente.
+
+### 30 de noviembre: prueba de reinicio completo
+
+Docker Desktop se reinició y los tres servicios volvieron a iniciarse; el backend requirió un reinicio automático. La API respondió ready y el catálogo devolvió 75 componentes. Posteriormente Compose recreó el backend al comprobar la configuración y confirmó frontend y backend saludables; MySQL no se recreó.

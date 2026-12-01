@@ -52,3 +52,15 @@ Configura al menos una de las siguientes en `backend/.env.mysql` (o en las varia
 - **Autorizar y ejecutar la consolidación de migraciones en la base oficial** (previo respaldo verificado de `pcdex-mysql_pcdex-mysql-data` con Docker Desktop encendido), retirando las 6 migraciones del linaje antiguo una vez confirmado que no hay datos externos de `main` por migrar.
 - **Configurar una API Key real de proveedor de IA** en el entorno para habilitar respuestas de lenguaje natural en producción.
 - **Pruebas condicionadas a Docker Desktop:** `auth.integration.ts`, `profile.integration.ts` y `credentials.integration.ts` validan el hostname interno `pcdex-pass-db-<hex>` de Docker; requieren Docker Desktop en ejecución para correr sin cambios en su guardia.
+
+### 30 de noviembre: tablas del chatbot en la base local
+
+Tras la autorización del usuario se restauró y comparó un respaldo reciente en MySQL temporal y se aplicó `202611280001_chatbot_conversaciones` a `pcdex`. Prisma no detectó diferencias entre esquema y base. Las dos tablas se encuentran vacías; queda pendiente verificar una conversación real con una cuenta y proveedor configurado. El ensayo y los detalles están en la bitácora.
+
+### Intento de activación local — 2026-11-30
+Se intentó iniciar Ollama con el perfil ia de Compose y la base existente sin recrearla. La descarga de la imagen falló durante la extracción con error de entrada/salida; la unidad C: reportó 0 bytes libres. Backend, frontend y MySQL permanecieron activos y saludables según Docker. No se cambiaron credenciales ni se eliminaron volúmenes. Pendiente: liberar espacio de forma controlada, reintentar el arranque, verificar el modelo y probar una respuesta del asistente.
+
+Se recuperaron aproximadamente 8 GB en C: eliminando cuatro registros temporales y dos directorios temporales de paquetes del instalador, tras verificar sus rutas y que no había procesos del instalador activos. C: pasó de 0 a 8.590.569.472 bytes libres. No se eliminó ningún volumen de Docker; falta reintentar y comprobar la IA.
+
+### Activación local y limpieza — 2026-11-30
+Se reinició Docker Desktop tras el error de disco lleno y se limpió únicamente la caché de compilación de Docker (16,02 GB informados por Docker), conservando contenedores y volúmenes. Ollama se inició en el contenedor pcdex-ollama-local dentro de la red pcdex-mysql_default, sin puerto publicado, con reinicio unless-stopped y el volumen de modelos existente. Se descargó qwen2.5:1.5b y se configuró el backend local para Ollama, con espera máxima de 120 segundos y hasta 300 tokens. El backend, frontend y MySQL quedaron saludables; PCdex detectó Ollama y 75 componentes. La primera consulta agotó el límite anterior de 25 segundos; con el límite ajustado respondió, pero incluyó recomendaciones erróneas sobre la potencia de fuentes y terminó incompleta. Pendiente: mejorar y evaluar la calidad de las respuestas antes de presentarlo como asesor confiable. El servicio manual evita el conflicto observado al publicar 127.0.0.1:11434; no ejecutar simultáneamente el servicio Compose ollama sin resolver el conflicto. C: tenía aproximadamente 5,57 GB libres al finalizar.

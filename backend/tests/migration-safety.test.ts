@@ -13,7 +13,7 @@ test('bloquea únicamente la coexistencia de ambos historiales iniciales', () =>
     assert.throws(() => assertCurrentMigrationHistorySafe(), /historiales de migración/);
 });
 
-test('los historiales de autenticación ya aplicados no se alteran en futuros merges', () => {
+test('las migraciones aplicadas no se alteran en futuros merges', () => {
     const expected: Record<string, string> = {
         '20261111000100_mysql_inicial': '21832335ad23520cf1dbfda1e69573b0e8094bc0824df1dfe02d9bc14e16ea9c',
         '20261111000200_cuentas_y_ensambles': '46b966959b2d72fbf5fc9f4371386f5fff441a4fe22d8ac10adfd9759f51693e',
@@ -27,6 +27,7 @@ test('los historiales de autenticación ya aplicados no se alteran en futuros me
         '202611250002_google_reauth': 'dfbfa7376daccc327801ae97c98e1594aa55e3e69107307016d815f3b548df8f',
         '202611250003_google_sin_clave': '7e9f5435cdeb77d08316baffa9d895b7bc6b13afcf162301869f138efc03af36',
         '202611250004_version_credenciales': 'ac1690c91022d7d62269bcfe94c7bf08c81d658aacb803bb4429f66f0884c95d',
+        '202611280001_chatbot_conversaciones': 'b5998050e6d59e9ce231bdb3c1a8cbf8ebd53b41777f26088ddba722fda9e8ae',
     };
     for (const [name, hash] of Object.entries(expected)) {
         const sql = readFileSync(new URL(`../prisma/migrations/${name}/migration.sql`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');

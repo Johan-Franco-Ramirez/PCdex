@@ -188,3 +188,13 @@ Actualización de continuidad del 27 de noviembre: integración aún incompleta;
 30 de noviembre: respaldo privado actualizado restaurado y migración candidata comprobada en MySQL aislado. La revisión automática rechazó la aplicación en la base de trabajo por falta de autorización inequívoca; backend reiniciado y API lista. Ver bitácora.
 
 30 de noviembre: por autorización explícita se aplicaron las migraciones de autenticación y conciliación a la base local tras restaurar y ensayar un respaldo. Prisma registra 12 migraciones; 75 componentes, tres cuentas y tres ensambles permanecen. Google inicia la redirección, pendiente prueba completa con el usuario. Chatbot sin migrar. Se añadió una prueba para detectar cambios en migraciones históricas; el bloqueo preventivo de historiales se mantiene. Ver bitácora.
+
+30 de noviembre: Compose y los contenedores existentes usan reinicio `unless-stopped`; los tres servicios están saludables y la API reporta 75 componentes. Pendiente probar un reinicio completo. El typecheck pasó dentro de Docker; las dos tablas del chatbot siguen pendientes de migración autorizada. Ver bitácora.
+
+30 de noviembre: la migración del chatbot se aplicó y registró en la base local después de comparar una restauración aislada con las 37 tablas de origen. Prisma no detecta diferencias de esquema; 75 componentes, tres cuentas y tres ensambles conservados. Falta probar una conversación real con sesión y proveedor configurado. Ver bitácora.
+
+30 de noviembre: pruebas aisladas detectaron y corrigieron un bloqueo al guardar fichas con imagen local; el recorrido de administración pasó al repetirlo y se actualizó el frontend local. Pasaron 41 pruebas unitarias, pruebas SQL y 75 imágenes; chatbot con proveedor real, Google, correo, reinicio completo y ESLint quedan pendientes. Sin conflictos Git en la revisión inicial. Ver bitácora.
+
+Actualización: ESLint del formulario de administración pasó en un contenedor temporal sin red; permanecen pendientes las pruebas con proveedores reales y el reinicio completo de Docker.
+
+30 de noviembre: reinicio real de Docker Desktop ensayado; servicios recuperados y 75 componentes disponibles. SMTP verificó conexión y autenticación sin enviar correo. Pendientes Google real, envío a destinatario autorizado e IA real; ver bitácora.

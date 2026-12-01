@@ -15,6 +15,7 @@ services:
 
   pcdex-db:
     image: mysql:8.4
+    restart: unless-stopped
     environment:
       MYSQL_DATABASE: pcdex
       MYSQL_USER: pcdex
@@ -36,6 +37,7 @@ services:
   backend:
     profiles: [app]
     build: ./backend
+    restart: unless-stopped
 
     # Nginx usa el mismo nombre de API en ambas definiciones Compose.
     networks:
@@ -100,6 +102,7 @@ services:
   frontend:
     profiles: [app]
     build: ./frontend
+    restart: unless-stopped
     environment:
       APP_HOST_PORT: ${APP_HOST_PORT:-8081}
       APP_ORIGIN: ${APP_ORIGIN:-http://localhost:${APP_HOST_PORT:-8081}}

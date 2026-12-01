@@ -1,0 +1,79 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { prisma } from '../src/config/database.js';
+import { categories, type Component } from '../src/domain.js';
+import { seedData } from '../src/seed-data.js';
+import { generarBuild } from '../src/modules/builds/builds-generation.service.js';
+
+function row(item: Component) {
+    const specs = Object.fromEntries(Object.entries(item.specs).map(([key, value]) => [key, Array.isArray(value) ? JSON.stringify(value) : value]));
+    return {
+        ...item,
+        ...Object.fromEntries(categories.map(category => [category, category === item.category ? { componentId: item.id, ...specs } : null]))
+    };
+}
+
+async function withCatalog(items: Component[], action: () => Promise<void>) {
+    const original = prisma.component;
+    const rows = items.map(row);
+    const component = {
+        findMany: async (args: any) => {
+            const where = args.where ?? {};
+            return rows.filter(candidate =>
+                (where.active === undefined || candidate.active === where.active)
+                && (!where.id?.in || where.id.in.includes(candidate.id))
+                && (!where.estimatedPrice || (candidate.estimatedPrice !== null && candidate.estimatedPrice <= where.estimatedPrice.lte))
+            ).slice(0, args.take ?? rows.length);
+        }
+    };
+    Object.defineProperty(prisma, 'component', { value: component, configurable: true });
+    try { await action(); }
+    finally { Object.defineProperty(prisma, 'component', { value: original, configurable: true }); }
+}
+
+test('genera una propuesta automática dentro del presupuesto para los cinco perfiles', async () => {
+    const items = seedData().components;
+    await withCatalog(items, async () => {
+        for (const profile of ['gaming', 'estudio', 'trabajo', 'oficina', 'diseño']) {
+            const result = await generarBuild(6_000_000, profile);
+            assert.equal(result.perfil, profile);
+            assert.equal(result.componentes.length, 8);
+            assert.equal(new Set(result.componentes.map(item => item.category)).size, 8);
+            assert.ok(result.total <= result.presupuesto);
+            assert.equal(result.diagnostico.status, 'COMPATIBLE');
+        }
+    });
+});
+
+test('la propuesta mixta conserva todos los IDs fijados y completa las ocho categorías', async () => {
+    const items = seedData().components;
+    const fixedIds = ['cpu-1', 'gpu-1'];
+    await withCatalog(items, async () => {
+        const result = await generarBuild(6_000_000, 'gaming', fixedIds);
+        assert.deepEqual(new Set(result.componente_ids_fijos), new Set(fixedIds));
+        assert.ok(fixedIds.every(id => result.componente_ids.includes(id)));
+        assert.equal(result.componentes.length, 8);
+        assert.equal(new Set(result.componentes.map(item => item.category)).size, 8);
+        assert.ok(result.total <= result.presupuesto);
+        assert.equal(result.diagnostico.status, 'COMPATIBLE');
+    });
+});
+
+test('rechaza piezas fijadas sin precio, inactivas, duplicadas por categoría o fuera del presupuesto', async () => {
+    const source = seedData().components;
+    const missingPrice = source.map(item => item.id === 'cpu-1' ? { ...item, estimatedPrice: null } as Component : item);
+    await withCatalog(missingPrice, async () => {
+        await assert.rejects(generarBuild(6_000_000, 'gaming', ['cpu-1']), /no se puede verificar el presupuesto/i);
+    });
+
+    const inactive = source.map(item => item.id === 'cpu-1' ? { ...item, active: false } as Component : item);
+    await withCatalog(inactive, async () => {
+        await assert.rejects(generarBuild(6_000_000, 'gaming', ['cpu-1']), /inexistentes o inactivos/i);
+    });
+
+    await withCatalog(source, async () => {
+        await assert.rejects(generarBuild(6_000_000, 'gaming', ['cpu-1', 'cpu-2']), /un componente por categoría/i);
+        await assert.rejects(generarBuild(1, 'gaming', ['cpu-1']), /supera el presupuesto/i);
+        await assert.rejects(generarBuild(6_000_000, 'gaming', ['no-existe']), /inexistentes o inactivos/i);
+    });
+});

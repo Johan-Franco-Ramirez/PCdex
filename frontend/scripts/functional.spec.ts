@@ -143,6 +143,71 @@ test('asistente IA: widget flotante, composer legible en 5 resoluciones, cambio 
  }
 })
 
+test('constructor automático y mixto: propuesta, presupuesto, pieza fijada y guardado voluntario',async({page})=>{
+ const categories=['cpu','motherboard','ram','gpu','psu','case','storage','cooler'] as const
+ const componentes=categories.map(category=>({
+  id:`${category}-1`,name:`Componente de prueba ${category}`,brand:'PCdex prueba',model:`modelo-${category}`,
+  category,description:'Componente simulado para una prueba de navegador.',image:null,
+  estimatedPrice:500000,priceSource:'test',priceReferenceDate:'2026-11-29',priceKind:'DEMO',currency:'COP',active:true,specs:{},
+ }))
+ const diagnostico={status:'COMPATIBLE',scope:'Solo reglas simuladas en navegador.',checks:[{rule:'Compatibilidad de prueba',status:'COMPATIBLE',componentIds:componentes.map(item=>item.id),message:'Combinación aceptada por el simulador.'}]}
+ const savedBuilds:Array<Record<string,unknown>>=[]
+ const generationRequests:Array<{path:string;body:Record<string,unknown>}>=[]
+ const saveRequests:Array<Record<string,unknown>>=[]
+ await page.route('**/api/**',async route=>{
+  const request=route.request(),url=new URL(request.url()),path=url.pathname,method=request.method()
+  const respond=(data:unknown,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(status>=400?{success:false,error:{message:data}}:{success:true,data})})
+  if(path==='/api/auth/session'&&method==='GET')return respond({user:{id:'e2e-user',username:'Usuario de prueba',email:'e2e@example.invalid',roles:['USER'],mfa:false},csrfToken:'csrf-token-de-prueba'})
+  if(path==='/api/components'&&method==='GET')return respond(componentes)
+  if(path==='/api/favorites'&&method==='GET')return respond([])
+  if(path==='/api/builds'&&method==='GET')return respond(savedBuilds)
+  if(path==='/api/compatibility/check'&&method==='POST')return respond({total:0,warnings:[],compatibility:diagnostico})
+  if((path==='/api/v1/builds/generate'||path==='/api/v1/builds/mixed')&&method==='POST'){
+   const body=request.postDataJSON() as Record<string,unknown>
+   generationRequests.push({path,body})
+   if(Number(body.presupuesto)<4_000_000)return respond('El presupuesto es insuficiente para cubrir el precio mínimo de todas las categorías.',422)
+   const fixedIds=(body.componente_ids_fijos as string[]|undefined)??[]
+   return respond({perfil:body.uso,presupuesto:body.presupuesto,total:4_000_000,moneda:'COP',componente_ids:componentes.map(item=>item.id),componente_ids_fijos:fixedIds,componentes,compatibilidad:{compatible:true,errores:[],advertencias:[]},diagnostico,advertencias:['Datos de navegador simulados; no son una cotización.']})
+  }
+  if(path==='/api/builds'&&method==='POST'){
+   const body=request.postDataJSON() as Record<string,unknown>
+   saveRequests.push(body)
+   const build={id:`saved-${savedBuilds.length+1}`,name:body.name,mode:body.mode,budget:body.budget,profile:body.profile,total:4_000_000,componentIds:body.componentIds,components:componentes,changes:[],draft:false,updatedAt:'2026-11-29T00:00:00.000Z',warnings:[],compatibility:diagnostico}
+   savedBuilds.push(build)
+   return respond(build)
+  }
+  return respond(`Ruta simulada no configurada: ${method} ${path}`,404)
+ })
+
+ await page.goto(base+'/#/builder')
+ await expect(page.getByRole('heading',{name:/Diseña tu próxima máquina/})).toBeVisible()
+ await page.getByRole('button',{name:'Automático',exact:true}).click()
+ await page.getByLabel('Presupuesto máximo (COP)').fill('6000000')
+ await page.getByRole('button',{name:'Generar propuesta',exact:true}).click()
+ await expect(page.getByRole('heading',{name:'Propuesta para revisar'})).toBeVisible()
+ await expect(page.locator('.module-section .home-cards article')).toHaveCount(8)
+ expect(saveRequests).toHaveLength(0)
+
+ await page.getByLabel('Presupuesto máximo (COP)').fill('1')
+ await page.getByRole('button',{name:'Generar propuesta',exact:true}).click()
+ await expect(page.getByRole('alert')).toContainText('El presupuesto es insuficiente')
+ await page.getByLabel('Presupuesto máximo (COP)').fill('6000000')
+ await page.getByRole('button',{name:'Generar propuesta',exact:true}).click()
+ await expect(page.getByRole('heading',{name:'Propuesta para revisar'})).toBeVisible()
+ await page.getByRole('button',{name:'Guardar configuración privada',exact:true}).click()
+ await expect(page.getByRole('heading',{name:'Mi próximo build',exact:true})).toBeVisible()
+ expect(saveRequests).toHaveLength(1)
+ expect(saveRequests[0]?.mode).toBe('automatic')
+
+ await page.getByRole('button',{name:'Mixto',exact:true}).click()
+ await page.getByLabel('Procesadores',{exact:true}).selectOption('cpu-1')
+ await page.getByRole('button',{name:'Completar piezas restantes',exact:true}).click()
+ await expect(page.getByText('Pieza fijada · conservada')).toBeVisible()
+ const mixedRequest=generationRequests.find(item=>item.path==='/api/v1/builds/mixed')
+ expect(mixedRequest?.body.componente_ids_fijos).toEqual(['cpu-1'])
+ expect(generationRequests.some(item=>item.path==='/api/v1/builds/generate')).toBe(true)
+})
+
 test('recorrido real: administrador, usuario, conflicto, guardado y segunda cuenta',async({browser})=>{
  test.setTimeout(120000)
  test.skip(process.env.E2E_ALLOW_DATA_WRITES !== 'true','Requiere E2E_ALLOW_DATA_WRITES=true y un entorno de pruebas aislado: modifica componentes y crea cuentas.')

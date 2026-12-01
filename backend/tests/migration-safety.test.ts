@@ -4,13 +4,28 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { assertCurrentMigrationHistorySafe, assertMigrationHistorySafe } from '../scripts/migration-safety.js';
 
-test('bloquea únicamente la coexistencia de ambos historiales iniciales', () => {
+test('permite los dos historiales revisados y bloquea nuevas migraciones sin revisar', () => {
     const main = '20261111000100_mysql_inicial';
     const local = '202611120001_mysql_initial';
+    const reviewed = [
+        main,
+        '20261111000200_cuentas_y_ensambles',
+        '20261111000300_google_login',
+        '20261111000400_google_reauth',
+        local,
+        '20261112000100_verificacion_correo',
+        '20261117000100_codigo_corto_verificacion_correo',
+        '202611180001_google_identity',
+        '202611250001_favoritos',
+        '202611250002_google_reauth',
+        '202611250003_google_sin_clave',
+        '202611250004_version_credenciales',
+    ];
     assert.doesNotThrow(() => assertMigrationHistorySafe([main]));
     assert.doesNotThrow(() => assertMigrationHistorySafe([local]));
-    assert.throws(() => assertMigrationHistorySafe([main, local]), /no se modificó la base de datos/);
-    assert.throws(() => assertCurrentMigrationHistorySafe(), /historiales de migración/);
+    assert.doesNotThrow(() => assertMigrationHistorySafe(reviewed));
+    assert.throws(() => assertMigrationHistorySafe([...reviewed, '202611280001_new_change']), /sin revisar/);
+    assert.doesNotThrow(() => assertCurrentMigrationHistorySafe());
 });
 
 test('las migraciones aplicadas no se alteran en futuros merges', () => {

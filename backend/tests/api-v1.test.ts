@@ -221,6 +221,7 @@ test('endpoints v1: consultas, CSRF y generación con Prisma simulado', async ()
         assert.equal((await post('/api/v1/compatibility/validate', { componente_ids: ['no-existe'] }, headers)).status, 400);
         // Un CSRF válido no sustituye la sesión necesaria para generar ensambles.
         assert.equal((await post('/api/v1/builds/generate', { presupuesto: 6000000, uso: 'gaming' }, headers)).status, 401);
+        assert.equal((await post('/api/v1/builds/mixed', { presupuesto: 6000000, uso: 'gaming', componente_ids_fijos: ['cpu-1'] }, headers)).status, 401);
         const storedSession = [...sessions.values()].find(row => JSON.parse(row.data).csrf === token);
         assert.ok(storedSession);
         storedSession.data = JSON.stringify({ ...JSON.parse(storedSession.data), userId: 'usuario-prueba' });
@@ -232,6 +233,15 @@ test('endpoints v1: consultas, CSRF y generación con Prisma simulado', async ()
         assert.ok(build.compatibilidad.compatible && build.total <= 6000000);
         assert.equal((await post('/api/v1/builds/generate', { presupuesto: 1, uso: 'gaming' }, headers)).status, 422);
         assert.equal((await post('/api/v1/builds/generate', { presupuesto: -1, uso: 'gaming' }, headers)).status, 400);
+        const fixedIds = ['cpu-1', 'gpu-1'];
+        const mixed = await post('/api/v1/builds/mixed', { presupuesto: 6000000, uso: 'gaming', componente_ids_fijos: fixedIds }, headers);
+        assert.equal(mixed.status, 200);
+        const mixedBuild: any = (await mixed.json() as any).data;
+        assert.equal(mixedBuild.componente_ids.length, 8);
+        assert.ok(fixedIds.every(id => mixedBuild.componente_ids.includes(id)));
+        assert.ok(mixedBuild.total <= 6000000);
+        assert.equal(mixedBuild.diagnostico.status, 'COMPATIBLE');
+        assert.equal((await post('/api/v1/builds/mixed', { presupuesto: 6000000, uso: 'gaming', componente_ids_fijos: [] }, headers)).status, 400);
     } finally {
         await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
         Object.defineProperty(prisma, 'component', { value: originalComponent, configurable: true });

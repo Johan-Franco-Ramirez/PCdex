@@ -4,6 +4,7 @@ export interface ApiComponent {id:string;name:string;brand:string;model:string;c
 export interface Compatibility {status:'COMPATIBLE'|'INCOMPATIBLE'|'UNVERIFIED';scope:string;checks:{rule:string;status:string;componentIds:string[];message:string}[]}
 export interface Evaluation {total:number;warnings:string[];compatibility:Compatibility}
 export interface ApiBuild extends Evaluation {id:string;name:string;mode:string;budget:number;profile:string;componentIds:string[];components:ApiComponent[];changes:string[];draft:boolean;updatedAt:string}
+export interface GeneratedBuild {perfil:string;presupuesto:number;total:number;moneda:'COP';componente_ids:string[];componente_ids_fijos:string[];componentes:ApiComponent[];compatibilidad:{compatible:boolean;errores:string[];advertencias:string[]};diagnostico:Compatibility;advertencias:string[]}
 export const names:Record<string,Category>={cpu:'Procesadores',gpu:'Tarjetas gráficas',motherboard:'Motherboards',ram:'Memoria RAM',storage:'Almacenamiento',psu:'Fuentes de poder',case:'Gabinetes',cooler:'Refrigeración'}
 let csrfToken=''
 let initializing:Promise<SessionResponse>|undefined

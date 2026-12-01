@@ -1,0 +1,3 @@
+.builder-modes{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}
+.builder-modes .selected{border-color:#00f2ff;background:#00f2ff18;color:#00f2ff;box-shadow:0 0 0 1px #00f2ff30}
+.builder-modes button:focus-visible{outline:2px solid #00f2ff;outline-offset:2px}

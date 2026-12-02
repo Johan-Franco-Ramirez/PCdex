@@ -246,4 +246,4 @@ La recuperación de main se reforzó en la copia de integración para invalidar 
 
 ### Integración local — 2 de diciembre
 
-La carpeta oficial contiene los archivos revisados de main c32be20 y la corrección local de recuperación; el código coincide con la copia verificada. La integración Git sigue en curso hasta el commit. Antes de publicar: revisar tres alertas altas de backend y nueve moderadas de frontend, configurar y probar Render/Vercel/Aiven y proveedores reales, y contar con autorización expresa y respaldo verificable para cualquier cambio de base real.
+La carpeta oficial contiene los archivos revisados de main c32be20 y la corrección local de recuperación; el código coincide con la copia verificada. La integración quedó registrada en el commit local 80de3aa; el push requiere autorización. Antes de publicar: revisar tres alertas altas de backend y nueve moderadas de frontend, configurar y probar Render/Vercel/Aiven y proveedores reales, y contar con autorización expresa y respaldo verificable para cualquier cambio de base real.

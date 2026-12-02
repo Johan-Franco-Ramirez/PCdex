@@ -39,7 +39,7 @@ test('genera una propuesta automática dentro del presupuesto para los cinco per
             assert.equal(result.perfil, profile);
             assert.equal(result.componentes.length, 8);
             assert.equal(new Set(result.componentes.map(item => item.category)).size, 8);
-            assert.ok(result.total <= result.presupuesto);
+            assert.ok(result.total !== null && result.total <= result.presupuesto);
             assert.equal(result.diagnostico.status, 'COMPATIBLE');
         }
     });
@@ -54,16 +54,27 @@ test('la propuesta mixta conserva todos los IDs fijados y completa las ocho cate
         assert.ok(fixedIds.every(id => result.componente_ids.includes(id)));
         assert.equal(result.componentes.length, 8);
         assert.equal(new Set(result.componentes.map(item => item.category)).size, 8);
-        assert.ok(result.total <= result.presupuesto);
+        assert.ok(result.total !== null && result.total <= result.presupuesto);
         assert.equal(result.diagnostico.status, 'COMPATIBLE');
     });
 });
 
-test('rechaza piezas fijadas sin precio, inactivas, duplicadas por categoría o fuera del presupuesto', async () => {
+test('incluye componentes sin precio y rechaza piezas inactivas, duplicadas por categoría o fuera del presupuesto', async () => {
     const source = seedData().components;
-    const missingPrice = source.map(item => item.id === 'cpu-1' ? { ...item, estimatedPrice: null } as Component : item);
+    const missingPrice = source.map(item => item.category === 'cpu' || item.id === 'motherboard-1' ? { ...item, estimatedPrice: null } as Component : item);
     await withCatalog(missingPrice, async () => {
-        await assert.rejects(generarBuild(6_000_000, 'gaming', ['cpu-1']), /no se puede verificar el presupuesto/i);
+        const automatic = await generarBuild(6_000_000, 'gaming');
+        const automaticWithoutPrice = automatic.componentes.find(item => item.category === 'cpu');
+        assert.equal(automaticWithoutPrice?.estimatedPrice, null);
+        assert.equal(automatic.total, null);
+        assert.equal(automatic.presupuesto_verificable, false);
+        assert.equal(automatic.diagnostico.status, 'UNVERIFIED');
+        assert.ok(automatic.advertencias.includes('Presupuesto no verificable: hay componentes sin precio.'));
+
+        const mixed = await generarBuild(6_000_000, 'gaming', ['motherboard-1']);
+        assert.ok(mixed.componente_ids.includes('motherboard-1'));
+        assert.equal(mixed.total, null);
+        assert.ok(mixed.subtotal_conocido <= mixed.presupuesto);
     });
 
     const inactive = source.map(item => item.id === 'cpu-1' ? { ...item, active: false } as Component : item);

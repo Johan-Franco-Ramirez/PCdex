@@ -24,11 +24,26 @@ Esta carpeta reúne los registros de trabajo y las guías técnicas del equipo. 
 
 ## Cambios y verificaciones
 
+- [Arranque y verificación local — 2 de diciembre](diagnostico-arranque-2026-12-02.md)
+
+- [Verificación en dos pasos para usuarios — 2 de diciembre](verificacion-dos-pasos-2026-12-02.md)
+- [Asignación de cuenta administradora — 2 de diciembre](asignacion-administrador-supportpcdex-2026-12-02.md)
+
+- [CAPTCHA y mapa de validaciones — 2 de diciembre](captcha-y-validaciones-2026-12-02.md)
+
+- [Auditoría de preparación para despliegue — 2 de diciembre](auditoria-preparacion-despliegue-2026-12-02.md)
+
+- [Recuperación de contraseña — 2 de diciembre](recuperacion-contrasena-2026-12-02.md)
+
+- [Confirmaciones y protección de ensambles — 2 de diciembre](confirmaciones-y-proteccion-ensambles-2026-12-02.md)
+
 - [Resolución del pull y arranque Docker — 30 de noviembre](resolucion-pull-arranque-docker-2026-11-30.md)
 
 - [Diagnóstico de ejecución — 30 de noviembre](diagnostico-corrida-2026-11-30.md)
 
 - [Constructores automático y mixto — 29 de noviembre](constructores-automatico-mixto-2026-11-29.md)
+
+- [Componentes sin precio en constructores — 1 de diciembre](constructor-componentes-sin-precio-2026-12-01.md)
 
 - [Habilitación del proyecto normal — 28 de noviembre](habilitacion-proyecto-normal-2026-11-28.md)
 

@@ -149,6 +149,11 @@ export function createApp() {
             requestedProfile && ['oficina', 'estudio', 'trabajo'].includes(requestedProfile) && !items.some(x => x.category === 'gpu'),
         );
         const checks = compatibility(items, { allowIntegratedGraphics }), inactive = items.filter(x => data.components.some(c => c.id === x.id && !c.active));
+        const withoutPrice = items.filter(item => item.estimatedPrice === null);
+        if (withoutPrice.length) {
+            checks.checks.push({ rule: 'Presupuesto', status: 'UNVERIFIED', componentIds: withoutPrice.map(item => item.id), message: 'Presupuesto no verificable: hay componentes sin precio.' });
+            if (checks.status === 'COMPATIBLE') checks.status = 'UNVERIFIED';
+        }
         if (inactive.length) {
             checks.checks.push({
                 rule: 'Disponibilidad', status: 'UNVERIFIED', componentIds: inactive.map(x => x.id), message: 'El borrador conserva piezas desactivadas. Puedes conservarlas o sustituirlas.'
@@ -156,8 +161,10 @@ export function createApp() {
             if (checks.status === 'COMPATIBLE')
                 checks.status = 'UNVERIFIED';
         }
+        const subtotal = totals(items, validate.money(v.budget, 'budget'));
         res.json(ok({
-            compatibility: checks, ...totals(items, validate.money(v.budget, 'budget'))
+            compatibility: checks, ...subtotal, total: withoutPrice.length ? null : subtotal.total,
+            subtotal: subtotal.total, presupuestoVerificable: withoutPrice.length === 0
         }));
     });
     app.post('/api/recommendations', requireUser, async (req, res) => res.json(ok(recommend(req.body, {

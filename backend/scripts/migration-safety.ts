@@ -16,6 +16,7 @@ const reviewedMigrations = new Set([
     '202611250003_google_sin_clave',
     '202611250004_version_credenciales',
     '202611280001_chatbot_conversaciones',
+    '202612020001_recuperacion_contrasena',
 ]);
 
 const mainInitial = '20261111000100_mysql_inicial';

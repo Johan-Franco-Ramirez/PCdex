@@ -9,6 +9,7 @@ export default function GooglePasswordSetup({onUpdated}:{onUpdated:(user:AuthUse
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();setError('');setMessage('')
   if(next.length<12||next.length>128){setError('La contraseña debe tener entre 12 y 128 caracteres.');return}
+  if(!/\S/u.test(next)){setError('La contraseña no puede contener solo espacios.');return}
   if(next!==confirmation){setError('Las contraseñas no coinciden.');return}
   setBusy(true)
   try{const result=await api<{user:AuthUser}>('/api/auth/perfil/contrasena/crear','POST',{newPassword:next});onUpdated(result.user);setNext('');setConfirmation('');setMessage('Contraseña creada. Ya puedes usarla para iniciar sesión.')}

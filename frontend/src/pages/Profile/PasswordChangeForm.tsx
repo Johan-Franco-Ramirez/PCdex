@@ -8,6 +8,7 @@ export default function PasswordChangeForm() {
  async function submit(event:FormEvent<HTMLFormElement>) {
   event.preventDefault();setMessage('');setError('')
   if(next.length<12||next.length>128){setError('La contraseña nueva debe tener entre 12 y 128 caracteres.');return}
+  if(!/\S/u.test(next)){setError('La contraseña no puede contener solo espacios.');return}
   if(next!==confirmation){setError('Las contraseñas nuevas no coinciden.');return}
   if(next===current){setError('La contraseña nueva debe ser distinta.');return}
   setBusy(true)

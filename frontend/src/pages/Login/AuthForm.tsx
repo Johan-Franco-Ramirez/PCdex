@@ -32,6 +32,7 @@ export default function AuthForm({mode,onSuccess,navigate}:{mode:'login'|'regist
  }
  async function submit(event:FormEvent){event.preventDefault();setError('');setBusy(true);try{
  if(pending){const result=await api<{user:AuthUser}>('/api/auth/totp/verify','POST',{code});onSuccess(result.user);return}
+ if(register&&!/\S/u.test(password))throw new Error('La contraseña no puede contener solo espacios.')
  if(register&&password!==confirmation)throw new Error('Las contraseñas no coinciden.')
  const result=await api<{user?:AuthUser;requiresTotp?:boolean;needsSetup?:boolean}>(`/api/auth/${register?'register':'login'}`,'POST',{email,password,...(register?{username,...(emailRequired?{codigo:emailCode}:{})}:{})})
  setPassword('');setConfirmation('')

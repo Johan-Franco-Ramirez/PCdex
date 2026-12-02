@@ -54,6 +54,8 @@ function email(value: unknown) {
 function password(value: unknown) {
     if (typeof value !== 'string' || value.length < 12 || value.length > 128)
         throw new ApiError(400, 'La contraseña debe tener entre 12 y 128 caracteres.');
+    if (!/\S/u.test(value))
+        throw new ApiError(400, 'La contraseña no puede contener solo espacios.');
     return value;
 }
 export const auth = Router();

@@ -66,6 +66,11 @@
     "tsx": "^4.19.0",
     "typescript": "^5.7.0"
   },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.6"
+    }
+  },
   "allowScripts": {
     "prisma@6.19.0": true,
     "@prisma/engines@6.19.0": true

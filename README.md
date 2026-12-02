@@ -43,4 +43,4 @@ Abre [Inicio](http://localhost:8081/#/home) o el [Asistente IA](http://localhost
 
 `backend/.env.mysql` es la configuración privada local. La plantilla compartible sin credenciales es `backend/.env.example`; `frontend/.env.example` describe la configuración opcional de Vite. No subas el archivo privado ni los respaldos a Git. Si cambias el puerto de la aplicación y usas Google, revisa también el origen y la URL de retorno autorizada.
 
-La [guía del backend](backend/README.md) describe la API y su configuración; la [guía de persistencia](docs/seguimiento/persistencia-cuentas-mysql.md) explica cómo comprobar que una cuenta se conserva. El [índice de documentación](docs/README.md) reúne el resto del proyecto.
+La [guía del backend](backend/README.md) describe la API y su configuración; la [guía de persistencia](docs/seguimiento/persistencia-cuentas-mysql.md) explica cómo comprobar que una cuenta se conserva. El [índice de documentación](docs/seguimiento/README.md) reúne el resto del proyecto.

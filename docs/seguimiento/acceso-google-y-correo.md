@@ -76,3 +76,7 @@ Referencias: [Google OAuth para aplicaciones web](https://developers.google.com/
 En la base local `pcdex`, con autorización específica, se registraron las 12 migraciones de autenticación e historiales tras restaurar y ensayar un respaldo privado. `credentialVersion` está presente y `passwordHash` admite NULL. El inicio OAuth redirige a Google; la autenticación completa real aún requiere comprobación. Las cuentas antiguas no se clasificaron como poseedoras o no de una contraseña conocida.
 
 Para futuros merges no modificar ni eliminar migraciones ya registradas: `backend/tests/migration-safety.test.ts` verifica sus contenidos y CI ejecuta esa prueba. La protección que bloquea la aplicación automática de los dos historiales se mantiene; no la elimines para hacer pasar una actualización. Ante cualquier nueva migración identifica el destino, valida el historial y el esquema, restaura un respaldo en aislamiento y solicita la autorización que corresponda. La migración de conversaciones del chatbot permanece pendiente y no fue incluida en la operación.
+
+### 1 de diciembre: URL de retorno OAuth local
+
+El Compose local configura `http://localhost:8081/api/auth/google/callback` como retorno por defecto. El error `redirect_uri_mismatch` requiere comprobar que la URL efectiva enviada coincida exactamente con una URI de redirección autorizada en el cliente OAuth web correspondiente en Google Cloud. La comprobación local del servicio no respondió en esta revisión; no se modificó Google Cloud ni se verificó el acceso completo.

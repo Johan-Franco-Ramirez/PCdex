@@ -582,3 +582,63 @@ Actualización de la comprobación anterior: ESLint de `AdminPage.tsx` pasó en 
 Se verificó SMTP con `nodemailer.verify()` desde el backend: conexión y autenticación correctas; no se envió correo ni se expusieron valores de configuración. Google tiene cliente configurado, pero no se ha completado una autenticación real en esta prueba. No hay proveedor IA configurado ni imagen/modelo Ollama disponible en el entorno observado; la prueba con IA real queda pendiente de disponibilidad y elección del usuario.
 
 Se reinició Docker Desktop a solicitud del usuario. Los tres contenedores volvieron a iniciarse automáticamente con la política de reinicio; el backend registró un reinicio y la API respondió `ready`. Después se ejecutó `compose up --no-deps --wait backend frontend` para esperar salud y Compose recreó el backend debido a la actualización de configuración; MySQL no se recreó. Al finalizar, los tres servicios estaban saludables y el catálogo devolvió 75 componentes. No se efectuaron migraciones ni operaciones sobre el volumen en esta prueba. Queda pendiente verificar el envío real de correo a un destinatario autorizado, acceso Google real y conversación con proveedor real.
+
+### 1 de diciembre: diagnóstico de `redirect_uri_mismatch`
+
+El usuario informó el error 400 de Google. La configuración local de Compose apunta a `http://localhost:8081/api/auth/google/callback` como URL de retorno; no se verificó en esta revisión la URL efectiva del contenedor porque el servicio local no respondió a la consulta desde este entorno. El error indica que Google no tiene autorizada la URL solicitada para el cliente OAuth correspondiente. Pendiente: confirmar en Google Cloud el cliente de aplicación web usado por PCdex y agregar la URL de retorno exacta; el usuario debe probar el acceso real. No se modificaron credenciales ni configuración de Google Cloud.
+
+En la sesión anterior se comprobó SMTP y el servidor aceptó un mensaje de prueba enviado al destinatario autorizado; no se confirmó entrega. Se comprobó el adaptador y servicio de chat con Ollama real y el modelo pequeño `qwen2.5:0.5b`, datos ficticios y repositorio en memoria; no fue un recorrido completo de navegador con MySQL ni una configuración permanente del proveedor. El modelo de 3B no pudo cargarse por memoria. Se interrumpió la descarga de una imagen de Docker grande; el modelo pequeño quedó instalado. En esa sesión se observó poco espacio libre; en la comprobación actual la unidad C informa 10,17 GB libres. No se limpiaron cachés durante esta revisión.
+
+
+### 1 de diciembre: constructor actualizado en Docker
+
+Se avanzó la carpeta oficial de c4647ac a 1d662be por avance rápido. Los tres documentos locales se respaldaron y sus 12 líneas se recuperaron; el respaldo Git se conserva. La versión candidata compiló, pasó 41 pruebas unitarias, pruebas de API y tres de generación, y una prueba de navegador del constructor automático y mixto con API simulada. Se reconstruyeron solo backend y frontend: ambos saludables, /health/ready respondió 200 y el catálogo devolvió 75 componentes. El contenedor MySQL no se recreó; Prisma informó 13 migraciones al día y no se aplicaron migraciones. La prueba real autenticada y el acceso real de Google siguen pendientes.
+
+
+### 2 de diciembre: seguridad de contraseñas y preparación de despliegue
+
+Se rechazaron contraseñas nuevas formadas únicamente por espacios sin alterar cuentas existentes, con validación en registro y perfil. Las pruebas de cuentas y revocación pasaron en MySQL temporal; Google se simuló. Se actualizó únicamente cross-spawn de 7.0.6 a 7.1.2 en ambos lockfiles; instalación limpia, compilaciones, tipos, lint y pruebas revisadas pasaron. npm audit no reportó críticas después del cambio; quedan cuatro altas en backend y cuatro altas y nueve moderadas en frontend. Se documentó la preparación para Vercel, Render y Aiven, sin crear servicios, desplegar ni modificar bases reales. El estado global de Git no pudo verificarse por un error de lectura de OneDrive; no se descartaron cambios.
+
+
+Posteriormente se actualizó el lockfile del frontend con Vite y dependencias compatibles: instalación limpia, compilación, lint, pruebas y navegador con API simulada pasaron. La auditoría reportó cero críticas o altas y nueve moderadas en frontend. Se comparó con GitHub: main c32be2 tiene tres commits nuevos con recuperación de contraseña, CAPTCHA, TOTP y una migración, aún no integrados localmente. El usuario confirmó la eliminación intencional de documentos y logos antiguos; no se restauraron.
+
+### Comprobación de main remoto y recuperación — 2 de diciembre de 2026
+
+En una copia temporal del main remoto c32be20 se conciliaron las correcciones locales de contraseña y paquetes; no se trasladaron todavía a la carpeta oficial las novedades que requieren integrar esa revisión. La base desechable MySQL recibió sus 14 migraciones y superó las tres pruebas de cuentas, credenciales y favoritos. Se ensayaron tokens vencidos y de un solo uso, rechazo de contraseña solo con espacios y revocación de sesiones; Google y envío de correo no se probaron con proveedores reales. La primera ejecución de la prueba nueva falló por reutilizar una sesión anónima caducada tras iniciar sesión; se corrigió el escenario de prueba y la ejecución posterior pasó.
+
+El main remoto introdujo un error de lint en el diálogo de confirmación. Se corrigió en la copia de prueba separando el contexto y el hook; falta completar su validación e integración en la carpeta oficial. Las eliminaciones de documentación e imágenes fueron confirmadas como intencionales por el usuario y se respetan. No se ha ejecutado pull, despliegue ni migración sobre una base de trabajo.
+
+La copia temporal `C:\Users\Acer\AppData\Local\Temp\pcdex-main-remoto-746f5690729d4a309918e4e8f467c2c9` contiene la integración de ensayo de c32be20, la corrección del diálogo y la prueba de recuperación. Pasaron la compilación y lint del frontend, las comprobaciones de navegación y autenticación simulada, los enlaces de tiendas, las pruebas v1 con Prisma simulado y la generación automática y mixta. Una primera ejecución aislada del frontend no encontró las referencias de prueba del backend por el montaje usado; se corrigió el montaje y esas pruebas pasaron. Los servicios Google, correo, CAPTCHA y proveedores de despliegue no se comprobaron realmente. La copia no reemplaza al proyecto oficial ni constituye un respaldo duradero.
+
+### Resguardo local sin sincronización completa — 2 de diciembre de 2026
+
+Ante la falta de espacio en OneDrive, se compararon los 15 archivos sin seguimiento con las rutas del main c32be20 y no hubo colisiones de ruta. Se guardó fuera de OneDrive un parche binario de los cambios rastreados y la guía de despliegue accesible en `C:\Users\Acer\.codex\pcdex-resguardo-20261202-120446`; `git apply --reverse --check` confirmó que el parche corresponde al estado de ese momento. Los archivos solo disponibles en la nube y la base de datos no están incluidos y permanecen intactos. El historial de la copia temporal se amplió y confirmó que 1d662be es ancestro de c32be20. Dos intentos de actualizar únicamente la referencia de la carpeta oficial, uno desde GitHub y otro desde la copia local, quedaron sin respuesta y se interrumpieron; no se ejecutó pull ni se cambió HEAD. Se comprobó el estado posterior y no se encontró un bloqueo en la raíz de .git. La causa de la espera no está confirmada.
+
+Después se comprobó que el objeto c32be20 y sus tres commits nuevos ya están disponibles en el repositorio oficial y que 1d662be es su antecesor. Esto no implica que origin/main o la rama local se hayan actualizado: siguen en 1d662be. La integración de los archivos modificados y las eliminaciones intencionales permanece pendiente.
+
+
+Un diagnóstico adicional, sin actualizar referencias, mostró que la espera ocurre mientras Git recorre los objetos y referencias locales. Se interrumpió sin modificar el árbol; no se ha demostrado que OneDrive sea la causa.
+
+### Seguridad de recuperación y migración aislada — 2 de diciembre
+
+En el main c32be20 se reprodujo con MySQL temporal que un enlace anterior seguía siendo válido después de cambiar el correo. En la copia de integración, el cambio de correo o contraseña invalida ahora los enlaces pendientes en la misma transacción, y la reserva del enlace verifica la cuenta mediante una transacción serializable. Pasaron compilación, comprobación de tipos y tres pruebas de cuentas y favoritos que verifican los enlaces vencidos, usados y anteriores a los cambios. Google y SMTP fueron simulados.
+
+Se añadió una prueba con datos inventados: una base con 13 migraciones se restauró en otra base MySQL temporal y allí recibió la migración 14. Se verificó la conservación del usuario, favorito, ensamble y conversación de prueba y la creación de un enlace de recuperación. No se utilizó ni respaldó la base de trabajo; la compatibilidad con sus datos e historial todavía requiere un respaldo recuperable y autorización específica. La corrección de la recuperación y los archivos nuevos de prueba permanecen en la copia de integración, pendientes de traslado a la carpeta oficial.
+
+### Dependencia de Prisma revisada — 2 de diciembre
+
+Se probó un ajuste dirigido de la dependencia transitiva effect 3.18.4 a 3.22.6 para @prisma/config, manteniendo Prisma 6.19.0. Con instalación limpia pasaron compilación, tipos, 41 pruebas unitarias, tres pruebas de API simulada, los contratos de autenticación y la restauración y migración en MySQL temporal. La auditoría del backend pasó de cuatro a tres alertas altas; permanecen las relacionadas con deepmerge-ts y Prisma. Los dos archivos del paquete se compararon antes de aplicar el ajuste en la carpeta oficial. Es necesario reinstalar dependencias o reconstruir la imagen para ejecutar el cambio; no se reconstruyeron los servicios de trabajo. Los proveedores Google y SMTP no se probaron de forma real.
+
+La versión oficial anterior a la integración se probó también con la dependencia actualizada: las tres pruebas de cuentas y favoritos pasaron con sus 13 migraciones en MySQL desechable. El Dockerfile del backend se construyó desde una copia comparada de los archivos oficiales, en una imagen independiente, y se verificó que contiene effect 3.22.6. No se reemplazó la imagen de trabajo, no se iniciaron sus servicios y no se migró la base real.
+
+### Cabeceras del frontend para Vercel — 2 de diciembre
+
+Se añadió frontend/vercel.json con cabeceras de seguridad equivalentes a las del nginx revisado en main, incluida la autorización de Cloudflare Turnstile en la política CSP. Se comprobó que es JSON válido y que los cinco valores coinciden con la configuración de nginx candidata. No contiene secretos ni destinos inventados. La ruta de la API requiere todavía la dirección real de Render y pruebas con un despliegue de vista previa; no se ha publicado ni comprobado la respuesta de Vercel.
+
+### Verificación aislada del CAPTCHA — 2 de diciembre
+
+En la copia de integración se añadió a la suite una prueba de Turnstile con respuestas simuladas: exige token, acción y dominio correctos, rechaza respuestas inválidas y prueba el error del proveedor; el modo de prueba no se acepta como producción. La prueba y la comprobación de tipos pasaron. No se utilizaron claves reales ni se contactó a Cloudflare. El archivo de prueba aún no está en la carpeta oficial porque la función de CAPTCHA de main no se ha integrado allí.
+
+### Diagnóstico de fetch y rama local nuevo
+
+El usuario ejecutó `git fetch --no-tags origin main`; Git recibió objetos, pero detuvo la actualización por `bad object refs/heads/nuevo`. El HEAD oficial sigue en 1d662be y sus cambios locales están presentes. La referencia empaquetada de `nuevo` y la última entrada de su reflog coinciden en e669a2c8cd9800ad500e7b1d93510b03c7d00b7d; `git cat-file -t` confirmó que ese objeto es un commit disponible. Una lectura aislada de la referencia suelta no finalizó, por lo que no se puede afirmar cuál es su contenido. Se guardaron y compararon copias del reflog y de packed-refs; no se modificó ni eliminó la rama. La actualización de GitHub no quedó confirmada y no se realizó pull.

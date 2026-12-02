@@ -82,3 +82,8 @@ docker compose --env-file backend/.env.mysql -f docker-compose.mysql.yml --profi
 El enlace de puerto de Docker Desktop puede seguir mostrando la IP. Nginx lleva la navegación a la [aplicación canónica](http://localhost:8081/#/home). Para actualizar después de editar el repositorio, utiliza el tercer comando. Las dos imágenes de aplicación se regeneran con las capas válidas de Docker.
 
 **Tarea propuesta para Jira.** Completar las verificaciones externas de Vite y del correo. Registrar la URI de desarrollo, entrar desde 5173 y confirmar el perfil tras recargar. En una instalación de prueba con verificación por correo activada, consumir el código recibido en un buzón controlado. La aceptación requiere observar ambos recorridos. Depende de acceso al cliente OAuth y a ese buzón.
+
+
+## Actualización del 1 de diciembre
+
+El código 1d662be se probó antes de instalarlo en la carpeta oficial. Backend y frontend se reconstruyeron sin recrear MySQL ni sus volúmenes; los tres servicios quedaron saludables. El JavaScript servido coincide con la imagen candidata, /health/ready y sesión respondieron 200 y el catálogo entregó 75 componentes. Google redirigió al proveedor con el callback local esperado, sin completar autenticación. La prueba del constructor usó API simulada; queda pendiente el recorrido autenticado real. Al construir, npm informó alertas que requieren revisión; la auditoría posterior del frontend identificó una crítica en cross-spawn, y la del backend mostró cuatro altas sin críticas. No se aplicaron actualizaciones automáticas.

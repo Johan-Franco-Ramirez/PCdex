@@ -208,3 +208,20 @@ Actualización de continuidad del 27 de noviembre: integración aún incompleta;
 Actualización: ESLint del formulario de administración pasó en un contenedor temporal sin red; permanecen pendientes las pruebas con proveedores reales y el reinicio completo de Docker.
 
 30 de noviembre: reinicio real de Docker Desktop ensayado; servicios recuperados y 75 componentes disponibles. SMTP verificó conexión y autenticación sin enviar correo. Pendientes Google real, envío a destinatario autorizado e IA real; ver bitácora.
+
+1 de diciembre: acceso Google devuelve `redirect_uri_mismatch`; Compose configura retorno local `http://localhost:8081/api/auth/google/callback`, pendiente comparar con Google Cloud y con la URL efectiva del servicio. SMTP aceptó un correo de prueba, pendiente confirmar recepción. Ollama pequeño respondió en prueba local con memoria simulada; sigue pendiente recorrido real integrado. Ver bitácora.
+
+
+1 de diciembre: Docker sirve el código 1d662be; el constructor automático y mixto pasó una prueba de navegador con API simulada. Los servicios responden en http://localhost:8081 y MySQL conserva su contenedor con 13 migraciones al día. Los documentos locales se preservaron. Falta comprobar con una cuenta real los modos manual, automático y mixto.
+
+
+2 de diciembre: validación de contraseñas y cross-spawn corregidos y probados en aislamiento. No hay despliegue validado en Vercel, Render o Aiven; revisar [preparación y pendientes](despliegue-vercel-render-aiven-2026-12-02.md). Estado global de Git pendiente por error de lectura de OneDrive.
+
+
+2 de diciembre, revisión posterior: las actualizaciones compatibles del frontend pasaron pruebas y npm audit indicó cero alertas críticas o altas y nueve moderadas. GitHub main c32be2 incluye tres commits aún no conciliados con cambios locales, entre ellos recuperación de contraseña y una migración adicional. No se ha desplegado.
+
+### Preparación para Vercel, Render y Aiven (2 de diciembre)
+
+La carpeta oficial conserva cambios de seguridad locales y eliminaciones intencionales. El main remoto c32be20 contiene recuperación, CAPTCHA y una migración adicionales que aún no se han integrado oficialmente. En una base MySQL desechable se aplicaron 14 migraciones y pasaron las pruebas de cuentas, recuperación y favoritos con Google y correo simulados. Pendientes: validar e integrar main sin perder cambios, comprobar proveedores y HTTPS reales, revisar las tres alertas altas transitivas de Prisma y nueve moderadas del frontend, y obtener autorización concreta antes de migrar datos reales.
+
+La recuperación de main se reforzó en la copia de integración para invalidar enlaces al cambiar correo o contraseña. Se comprobó en MySQL aislado, junto con una restauración simulada desde 13 migraciones y actualización a 14, conservando datos ficticios de usuario, favoritos, ensamble y chat. La carpeta oficial aún no incluye esa función y la base de trabajo no se ha migrado.

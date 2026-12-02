@@ -1,6 +1,6 @@
 # Seguimiento de PCdex
 
-Esta carpeta reúne los registros de trabajo y las guías técnicas del equipo. Los documentos oficiales permanecen en la carpeta superior, [docs](../README.md).
+Esta carpeta reúne los registros de trabajo y las guías técnicas del equipo. El [README principal](../../README.md) contiene la guía de inicio.
 
 ## Estado y planificación
 
@@ -96,3 +96,5 @@ Actualiza la bitácora y el documento correspondiente cuando cambie el proyecto.
 - [Conciliación transaccional y prueba real de PCdex](motor-compatibilidad-2026-11-18.md#conciliación-y-pruebas-de-extremo-a-extremo--25-de-noviembre-de-2026).
 
 - [Plan de integración y prompt de continuidad](plan-git-pcdex-2026-11-25.md)
+
+[Preparación de despliegue: Vercel, Render y Aiven — 2 de diciembre](despliegue-vercel-render-aiven-2026-12-02.md).

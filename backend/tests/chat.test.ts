@@ -160,7 +160,8 @@ test('chat.knowledge detecta presupuestos COP, usos e inyecta catálogo y compat
     assert.equal(grounding.summary.recommendedBuildIds.length, 8);
     assert.match(grounding.systemPrompt, /AMD Ryzen 5 7600/);
     assert.match(grounding.systemPrompt, /INCOMPATIBLE/);
-    assert.match(grounding.systemPrompt, /ENSAMBLE COMPATIBLE CALCULADO/);
+    assert.match(grounding.systemPrompt, /ENSAMBLE CALCULADO POR EL MOTOR DETERMINISTA DE PCDEX/);
+    assert.match(grounding.systemPrompt, /Compatibilidad: COMPATIBLE/);
 });
 
 test('chat.service valida entrada, respeta límites de historial, aísla usuarios y falla en 503 sin API key', async () => {

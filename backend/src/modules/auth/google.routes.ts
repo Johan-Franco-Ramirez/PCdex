@@ -33,22 +33,24 @@ googleAuth.get('/google', async (req, res) => {
     const settings = config();
     if (!settings) return fail(res, 'no_configurado');
     const setup = req.query.intent === 'crear_contrasena';
-    if (setup) {
+    const totpReauthentication = req.query.intent === 'configurar_2fa';
+    if (setup || totpReauthentication) {
         const user = req.session.userId ? await prisma.user.findUnique({where:{id:req.session.userId},include:{roles:true,googleIdentity:true}}) : null;
-        if (!user || user.passwordHash !== null || !user.googleIdentity || (req.session.credentialVersion ?? 0) !== user.credentialVersion || (user.roles.some(role=>role.roleName==='ADMIN') && !req.session.mfa))
-            return res.redirect(303, front('profile?google_setup_error=no_disponible'));
+        if (!user || (setup && user.passwordHash !== null) || !user.googleIdentity || (req.session.credentialVersion ?? 0) !== user.credentialVersion ||
+            user.roles.some(role=>role.roleName==='ADMIN'))
+            return res.redirect(303, front(setup ? 'profile?google_setup_error=no_disponible' : 'profile?google_2fa_error=no_disponible'));
     }
     // state y nonce vinculan la respuesta al intento; PKCE protege el intercambio.
     const state = randomBytes(32).toString('hex');
     const nonce = randomBytes(32).toString('hex');
     const verifier = randomBytes(32).toString('base64url');
     const challenge = createHash('sha256').update(verifier).digest('base64url');
-    req.session.googleOAuth = { state, nonce, verifier, expiresAt: Date.now() + 10 * 60_000, mode:setup?'setup':'login', ...(setup?{userId:req.session.userId}:{}) };
+    req.session.googleOAuth = { state, nonce, verifier, expiresAt: Date.now() + 10 * 60_000, mode:setup?'setup':totpReauthentication?'totp':'login', ...((setup || totpReauthentication)?{userId:req.session.userId}:{}) };
     await save(req);
     const client = new OAuth2Client({ clientId: settings.clientId, clientSecret: settings.clientSecret, redirectUri: settings.redirectUri });
     return res.redirect(302, client.generateAuthUrl({
         response_type: 'code', scope: ['openid', 'email', 'profile'], state, nonce,
-        code_challenge: challenge, code_challenge_method: CodeChallengeMethod.S256, ...(setup?{prompt:'login'}:{})
+        code_challenge: challenge, code_challenge_method: CodeChallengeMethod.S256, ...((setup || totpReauthentication)?{prompt:'login'}:{})
     }));
 });
 
@@ -77,10 +79,11 @@ googleAuth.get('/google/callback', async (req, res) => {
             !profile.email || profile.email_verified !== true) return fail(res, 'fallo');
         const email = profile.email.trim().toLowerCase();
         if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(res, 'fallo');
-        if (attempt.mode === 'setup') {
+        if (attempt.mode === 'setup' || attempt.mode === 'totp') {
             const user = req.session.userId && req.session.userId === attempt.userId ? await prisma.user.findUnique({where:{id:req.session.userId},include:{googleIdentity:true,roles:true}}) : null;
-            if (!user || user.passwordHash !== null || user.googleIdentity?.googleSub !== profile.sub || (req.session.credentialVersion ?? 0) !== user.credentialVersion || (user.roles.some(role=>role.roleName==='ADMIN') && !req.session.mfa))
-                return res.redirect(303, front('profile?google_setup_error=no_disponible'));
+            if (!user || (attempt.mode === 'setup' && user.passwordHash !== null) || user.googleIdentity?.googleSub !== profile.sub ||
+                (req.session.credentialVersion ?? 0) !== user.credentialVersion || user.roles.some(role=>role.roleName==='ADMIN'))
+                return res.redirect(303, front(attempt.mode === 'setup' ? 'profile?google_setup_error=no_disponible' : 'profile?google_2fa_error=no_disponible'));
             const proof = randomBytes(32).toString('hex');
             const tokenHash = createHash('sha256').update(proof).digest('hex');
             await prisma.$transaction(async tx => {
@@ -89,7 +92,7 @@ googleAuth.get('/google/callback', async (req, res) => {
             });
             req.session.googleReauthProof = proof;
             await save(req);
-            return res.redirect(303, front('profile?google_setup=1'));
+            return res.redirect(303, front(attempt.mode === 'setup' ? 'profile?google_setup=1' : 'profile?google_2fa=1'));
         }
         const user = await prisma.$transaction(async tx => {
             const identity = await tx.googleIdentity.findUnique({
@@ -112,9 +115,15 @@ googleAuth.get('/google/callback', async (req, res) => {
         // No permitir que OAuth omita el segundo factor del administrador.
         if (user.user.roles.some(role => role.roleName === 'ADMIN')) return fail(res, 'admin_requiere_acceso');
         await regenerate(req);
-        req.session.userId = user.user.id;
-        req.session.credentialVersion = user.user.credentialVersion;
         req.session.csrf = randomBytes(32).toString('hex');
+        req.session.credentialVersion = user.user.credentialVersion;
+        if (user.user.totpEnabled) {
+            req.session.pendingUserId = user.user.id;
+            req.session.pendingUntil = Date.now() + 5 * 60_000;
+            await save(req);
+            return res.redirect(303, front('login?mfa_pending=1'));
+        }
+        req.session.userId = user.user.id;
         await save(req);
         return res.redirect(303, front('home'));
     } catch (error) {

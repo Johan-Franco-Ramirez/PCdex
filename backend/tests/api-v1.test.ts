@@ -86,6 +86,8 @@ test('endpoints v1: consultas, CSRF y generación con Prisma simulado', async ()
             (clause.name?.contains && row.name.includes(clause.name.contains))
             || (clause.brand?.contains && row.brand.includes(clause.brand.contains))
             || (clause.model?.contains && row.model.includes(clause.model.contains))
+            || (clause.estimatedPrice?.lte !== undefined && row.estimatedPrice !== null && row.estimatedPrice <= clause.estimatedPrice.lte)
+            || (Object.hasOwn(clause, 'estimatedPrice') && clause.estimatedPrice === null && row.estimatedPrice === null)
         ))
         && (!where.estimatedPrice || (row.estimatedPrice !== null && row.estimatedPrice <= where.estimatedPrice.lte))
     );

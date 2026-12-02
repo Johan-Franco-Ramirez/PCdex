@@ -13,8 +13,8 @@ export const register = async (username:string, email:string, password:string, c
  if (!result.user) throw new Error('No se pudo completar el registro.')
  return {user:toDemoUser(result.user)}
 }
-export const signIn = async (email:string, password:string):Promise<AuthResponse> => {
- const result = await api<{user?:AuthUser;requiresTotp?:boolean}>('/api/auth/login','POST',{email,password})
+export const signIn = async (email:string, password:string, captchaToken?:string):Promise<AuthResponse> => {
+ const result = await api<{user?:AuthUser;requiresTotp?:boolean}>('/api/auth/login','POST',{email,password,...(captchaToken?{captchaToken}:{})})
  if (result.requiresTotp) throw new Error('Completa el segundo factor desde el formulario de acceso.')
  if (!result.user) throw new Error('No se pudo completar el acceso.')
  return {user:toDemoUser(result.user)}

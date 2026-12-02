@@ -11,6 +11,7 @@ import {
 } from '../../services/chat'
 import type { DemoUser } from '../../types/auth'
 import type { Build, CatalogComponent } from '../../types/hardware'
+import { useConfirmation } from '../../components/layout/ConfirmationDialog'
 import ChatWorkspace from './ChatWorkspace'
 import './chat.css'
 
@@ -39,6 +40,7 @@ export default function ChatPage({
   onApplyProposal,
   onOpenBuilder,
 }: ChatPageProps) {
+  const confirm = useConfirmation()
   const [conversations, setConversations] = useState<ChatConversationSummary[]>([])
   const [historyLoadedOwner, setHistoryLoadedOwner] = useState<string | null>(null)
   const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false)
@@ -87,7 +89,7 @@ export default function ChatPage({
   }
 
   async function handleDelete(id: string) {
-    if (!window.confirm('¿Eliminar esta conversación del historial?')) return
+    if (!await confirm({ title: '¿Eliminar conversación?', message: 'Esta conversación se eliminará de tu historial y no se podrá recuperar.', confirmLabel: 'Eliminar', tone: 'danger' })) return
     setSidebarError('')
     try {
       await deleteChatConversation(id)

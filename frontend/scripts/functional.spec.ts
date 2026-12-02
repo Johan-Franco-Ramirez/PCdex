@@ -150,7 +150,11 @@ test('constructor automático y mixto: propuesta, presupuesto, pieza fijada y gu
   category,description:'Componente simulado para una prueba de navegador.',image:null,
   estimatedPrice:500000,priceSource:'test',priceReferenceDate:'2026-11-29',priceKind:'DEMO',currency:'COP',active:true,specs:{},
  }))
+ const componenteSinPrecio={...componentes.find(item=>item.category==='motherboard')!,id:'motherboard-sin-precio',name:'Motherboard sin precio',estimatedPrice:null}
+ const catalogo=[...componentes,componenteSinPrecio]
  const diagnostico={status:'COMPATIBLE',scope:'Solo reglas simuladas en navegador.',checks:[{rule:'Compatibilidad de prueba',status:'COMPATIBLE',componentIds:componentes.map(item=>item.id),message:'Combinación aceptada por el simulador.'}]}
+ const componentesPropuesta=componentes.map(item=>item.category==='motherboard'?componenteSinPrecio:item)
+ const diagnosticoParcial={...diagnostico,status:'UNVERIFIED',checks:[...diagnostico.checks,{rule:'Presupuesto',status:'UNVERIFIED',componentIds:[componenteSinPrecio.id],message:'Presupuesto no verificable: hay componentes sin precio.'}]}
  const savedBuilds:Array<Record<string,unknown>>=[]
  const generationRequests:Array<{path:string;body:Record<string,unknown>}>=[]
  const saveRequests:Array<Record<string,unknown>>=[]
@@ -158,7 +162,7 @@ test('constructor automático y mixto: propuesta, presupuesto, pieza fijada y gu
   const request=route.request(),url=new URL(request.url()),path=url.pathname,method=request.method()
   const respond=(data:unknown,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(status>=400?{success:false,error:{message:data}}:{success:true,data})})
   if(path==='/api/auth/session'&&method==='GET')return respond({user:{id:'e2e-user',username:'Usuario de prueba',email:'e2e@example.invalid',roles:['USER'],mfa:false},csrfToken:'csrf-token-de-prueba'})
-  if(path==='/api/components'&&method==='GET')return respond(componentes)
+  if(path==='/api/components'&&method==='GET')return respond(catalogo)
   if(path==='/api/favorites'&&method==='GET')return respond([])
   if(path==='/api/builds'&&method==='GET')return respond(savedBuilds)
   if(path==='/api/compatibility/check'&&method==='POST')return respond({total:0,warnings:[],compatibility:diagnostico})
@@ -167,12 +171,12 @@ test('constructor automático y mixto: propuesta, presupuesto, pieza fijada y gu
    generationRequests.push({path,body})
    if(Number(body.presupuesto)<4_000_000)return respond('El presupuesto es insuficiente para cubrir el precio mínimo de todas las categorías.',422)
    const fixedIds=(body.componente_ids_fijos as string[]|undefined)??[]
-   return respond({perfil:body.uso,presupuesto:body.presupuesto,total:4_000_000,moneda:'COP',componente_ids:componentes.map(item=>item.id),componente_ids_fijos:fixedIds,componentes,compatibilidad:{compatible:true,errores:[],advertencias:[]},diagnostico,advertencias:['Datos de navegador simulados; no son una cotización.']})
+   return respond({perfil:body.uso,presupuesto:body.presupuesto,total:null,subtotal_conocido:3_500_000,presupuesto_verificable:false,moneda:'COP',componente_ids:componentesPropuesta.map(item=>item.id),componente_ids_fijos:fixedIds,componentes:componentesPropuesta,compatibilidad:{compatible:true,errores:[],advertencias:[]},diagnostico:diagnosticoParcial,advertencias:['Presupuesto no verificable: hay componentes sin precio.']})
   }
   if(path==='/api/builds'&&method==='POST'){
    const body=request.postDataJSON() as Record<string,unknown>
    saveRequests.push(body)
-   const build={id:`saved-${savedBuilds.length+1}`,name:body.name,mode:body.mode,budget:body.budget,profile:body.profile,total:4_000_000,componentIds:body.componentIds,components:componentes,changes:[],draft:false,updatedAt:'2026-11-29T00:00:00.000Z',warnings:[],compatibility:diagnostico}
+   const build={id:`saved-${savedBuilds.length+1}`,name:body.name,mode:body.mode,budget:body.budget,profile:body.profile,total:null,subtotal:3_500_000,presupuestoVerificable:false,componentIds:body.componentIds,components:componentesPropuesta,changes:[],draft:true,updatedAt:'2026-11-29T00:00:00.000Z',warnings:['Presupuesto no verificable: hay componentes sin precio.'],compatibility:diagnosticoParcial}
    savedBuilds.push(build)
    return respond(build)
   }
@@ -182,10 +186,14 @@ test('constructor automático y mixto: propuesta, presupuesto, pieza fijada y gu
  await page.goto(base+'/#/builder')
  await expect(page.getByRole('heading',{name:/Diseña tu próxima máquina/})).toBeVisible()
  await page.getByRole('button',{name:'Automático',exact:true}).click()
+ await expect(page.getByRole('heading',{name:'Motherboard sin precio'})).toBeVisible()
+ await expect(page.getByText('Precio desconocido')).toBeVisible()
  await page.getByLabel('Presupuesto máximo (COP)').fill('6000000')
  await page.getByRole('button',{name:'Generar propuesta',exact:true}).click()
  await expect(page.getByRole('heading',{name:'Propuesta para revisar'})).toBeVisible()
- await expect(page.locator('.module-section .home-cards article')).toHaveCount(8)
+ await expect(page.locator('section[aria-live="polite"].module-section .home-cards article')).toHaveCount(8)
+ await expect(page.getByText('SUBTOTAL DE COMPONENTES CON PRECIO · COP')).toBeVisible()
+ await expect(page.locator('p[role="alert"]').filter({hasText:'Presupuesto no verificable: hay componentes sin precio.'})).toBeVisible()
  expect(saveRequests).toHaveLength(0)
 
  await page.getByLabel('Presupuesto máximo (COP)').fill('1')
@@ -194,17 +202,19 @@ test('constructor automático y mixto: propuesta, presupuesto, pieza fijada y gu
  await page.getByLabel('Presupuesto máximo (COP)').fill('6000000')
  await page.getByRole('button',{name:'Generar propuesta',exact:true}).click()
  await expect(page.getByRole('heading',{name:'Propuesta para revisar'})).toBeVisible()
- await page.getByRole('button',{name:'Guardar configuración privada',exact:true}).click()
+ await page.getByRole('button',{name:'Guardar borrador privado',exact:true}).click()
  await expect(page.getByRole('heading',{name:'Mi próximo build',exact:true})).toBeVisible()
  expect(saveRequests).toHaveLength(1)
  expect(saveRequests[0]?.mode).toBe('automatic')
 
  await page.getByRole('button',{name:'Mixto',exact:true}).click()
- await page.getByLabel('Procesadores',{exact:true}).selectOption('cpu-1')
+ await expect(page.getByRole('heading',{name:'Motherboard sin precio'})).toBeVisible()
+ await page.getByRole('button',{name:'Fijar para el modo mixto'}).click()
  await page.getByRole('button',{name:'Completar piezas restantes',exact:true}).click()
+ await expect(page.locator('p[role="alert"]').filter({hasText:'Presupuesto no verificable: hay componentes sin precio.'})).toBeVisible()
  await expect(page.getByText('Pieza fijada · conservada')).toBeVisible()
  const mixedRequest=generationRequests.find(item=>item.path==='/api/v1/builds/mixed')
- expect(mixedRequest?.body.componente_ids_fijos).toEqual(['cpu-1'])
+ expect(mixedRequest?.body.componente_ids_fijos).toEqual(['motherboard-sin-precio'])
  expect(generationRequests.some(item=>item.path==='/api/v1/builds/generate')).toBe(true)
 })
 

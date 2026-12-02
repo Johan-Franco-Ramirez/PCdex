@@ -17,9 +17,9 @@ export function select(data: Database, selected: string[]): Component[] {
 }
 /** Calcula importes y advertencias para la selección usando los precios disponibles. */
 export function totals(items: Component[], budget: number) {
-    const total = items.reduce((sum, x) => sum + Math.round((x.estimatedPrice ?? 0) * 100), 0) / 100;
+    const total = items.reduce((sum, x) => x.estimatedPrice === null ? sum : sum + Math.round(x.estimatedPrice * 100), 0) / 100;
     return {
-        total, warnings: [...(total > budget ? ['El costo estimado supera el presupuesto.'] : []), ...(items.some(x => x.estimatedPrice === null) ? ['Faltan precios: el total es parcial.'] : []), 'Precios de prueba o estimados en COP; no son cotizaciones actuales.']
+        total, warnings: [...(total > budget ? ['El subtotal de los componentes con precio supera el presupuesto.'] : []), ...(items.some(x => x.estimatedPrice === null) ? ['Faltan precios: el subtotal conocido es parcial.', 'Presupuesto no verificable: hay componentes sin precio.'] : []), 'Precios de prueba o estimados en COP; no son cotizaciones actuales.']
     };
 }
 /** Construye la representación de un armado a partir de los parámetros y componentes recibidos. */
@@ -42,7 +42,7 @@ export function recommend(value: unknown, data: Database) {
     const pools = new Map<Category, Component[]>();
     for (const c of categories) {
         const fixed = locked.find(x => x.category === c);
-        pools.set(c, fixed ? [fixed] : data.components.filter(x => x.active && x.category === c && x.estimatedPrice !== null && (!(c === 'cpu' && preferred) || x.brand === preferred)).sort((a, b) => (a.estimatedPrice ?? 0) - (b.estimatedPrice ?? 0)));
+        pools.set(c, fixed ? [fixed] : data.components.filter(x => x.active && x.category === c && x.estimatedPrice !== null && (!(c === 'cpu' && preferred) || x.brand === preferred)).sort((a, b) => a.estimatedPrice! - b.estimatedPrice!));
     }
     if (categories.some(c => !pools.get(c)?.length))
         return {

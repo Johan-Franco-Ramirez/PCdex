@@ -26,6 +26,19 @@ type Row = Prisma.PcBuildGetPayload<{
 /** Transforma el registro de una configuración a la representación utilizada por el servicio. */
 export function buildView(row: Row) {
     const snapshots = row.items.map(x => JSON.parse(x.componentSnapshot) as Component);
+    const presupuestoVerificable = snapshots.every(item => item.estimatedPrice !== null);
+    const subtotalConocido = snapshots.filter(item => item.estimatedPrice !== null)
+        .reduce((sum, item) => sum + Math.round(item.estimatedPrice! * 100), 0) / 100;
+    const compatibilityView = JSON.parse(row.compatibility) as Compatibility;
+    const warningsView = JSON.parse(row.warnings) as string[];
+    if (!presupuestoVerificable) {
+        const message = 'Presupuesto no verificable: hay componentes sin precio.';
+        if (!warningsView.includes(message)) warningsView.push(message);
+        if (!compatibilityView.checks.some(check => check.rule === 'Presupuesto' && check.status === 'UNVERIFIED')) {
+            compatibilityView.checks.push({ rule: 'Presupuesto', status: 'UNVERIFIED', componentIds: snapshots.filter(item => item.estimatedPrice === null).map(item => item.id), message });
+        }
+        if (compatibilityView.status === 'COMPATIBLE') compatibilityView.status = 'UNVERIFIED';
+    }
     const changes = row.items.flatMap(item => {
         const old = JSON.parse(item.componentSnapshot) as Component, current = fromRow(item.component);
         return [...(!current.active ? [`${current.name}: componente desactivado; puedes conservarlo en este borrador o sustituirlo.`] : []), ...(JSON.stringify({
@@ -35,9 +48,9 @@ export function buildView(row: Row) {
             }) ? [`${current.name}: su precio o ficha han cambiado desde el último guardado.`] : [])];
     });
     return {
-        id: row.id, ownerId: row.ownerId, name: row.name, mode: row.mode, budget: Number(row.budget), profile: row.profile, total: Number(row.total), visibility: row.visibility, componentIds: row.items.map(x => x.componentId), components: snapshots, priceSnapshots: row.items.map(x => ({
+        id: row.id, ownerId: row.ownerId, name: row.name, mode: row.mode, budget: Number(row.budget), profile: row.profile, total: presupuestoVerificable ? subtotalConocido : null, subtotal: subtotalConocido, presupuestoVerificable, visibility: row.visibility, componentIds: row.items.map(x => x.componentId), components: snapshots, priceSnapshots: row.items.map(x => ({
             componentId: x.componentId, estimatedPrice: x.priceSnapshot === null ? null : Number(x.priceSnapshot)
-        })), compatibility: JSON.parse(row.compatibility) as Compatibility, warnings: JSON.parse(row.warnings) as string[], changes, createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString(), draft: (JSON.parse(row.compatibility) as Compatibility).status !== 'COMPATIBLE'
+        })), compatibility: compatibilityView, warnings: warningsView, changes, createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString(), draft: compatibilityView.status !== 'COMPATIBLE'
     };
 }
 /** Consulta las configuraciones disponibles para el usuario autorizado. */
@@ -96,6 +109,11 @@ export async function saveBuild(value: unknown, ownerId: string, id?: string, im
             throw new ApiError(400, 'Solo se admite una pieza por categoría.');
         const allowIntegratedGraphics = ['oficina', 'estudio', 'trabajo'].includes(usage) && !items.some(x => x.category === 'gpu');
         const money = totals(items, budget), checks = compatibility(items, { allowIntegratedGraphics });
+        const withoutPrice = items.filter(x => x.estimatedPrice === null);
+        if (withoutPrice.length) {
+            checks.checks.push({ rule: 'Presupuesto', status: 'UNVERIFIED', componentIds: withoutPrice.map(x => x.id), message: 'Presupuesto no verificable: hay componentes sin precio.' });
+            if (checks.status === 'COMPATIBLE') checks.status = 'UNVERIFIED';
+        }
         if (items.some(x => !x.active))
             checks.checks.push({
                 rule: 'Disponibilidad', status: 'UNVERIFIED', componentIds: items.filter(x => !x.active).map(x => x.id), message: 'El borrador conserva piezas desactivadas. Sustitúyelas para una selección actual.'
@@ -103,6 +121,8 @@ export async function saveBuild(value: unknown, ownerId: string, id?: string, im
         if (items.some(x => !x.active) && checks.status === 'COMPATIBLE')
             checks.status = 'UNVERIFIED';
         const data = {
+            // El esquema histórico mantiene total como NOT NULL; aquí conserva solo el subtotal conocido.
+            // buildView expone total=null cuando alguna pieza no tiene precio y devuelve subtotal por separado.
             name, mode: String(v.mode), budget: new Prisma.Decimal(budget.toFixed(2)), profile: usage, total: new Prisma.Decimal(money.total.toFixed(2)), compatibility: JSON.stringify(checks), warnings: JSON.stringify(money.warnings)
         };
         const detail = items.map(x => ({

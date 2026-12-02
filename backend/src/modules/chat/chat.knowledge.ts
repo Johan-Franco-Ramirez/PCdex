@@ -149,12 +149,14 @@ export async function buildHardwareGrounding(
                 .map(item => `- ${item.category}: [${item.id}] ${item.name} — ${item.estimatedPrice === null ? 'Sin precio' : formatCop(item.estimatedPrice)}`)
                 .join('\n');
             generatedBuildSection =
-                `ENSAMBLE COMPATIBLE CALCULADO POR EL MOTOR DETERMINISTA DE PCDEX PARA ${formatCop(detectedBudget)} (criterio ${usage}):\n`
+                `ENSAMBLE CALCULADO POR EL MOTOR DETERMINISTA DE PCDEX PARA ${formatCop(detectedBudget)} (criterio ${usage}):\n`
                 + `${buildLines}\n`
-                + `Total exacto: ${formatCop(Number(generated.total))}\n`
+                + (generated.presupuesto_verificable
+                    ? `Total conocido: ${formatCop(generated.total!)}\n`
+                    : `Subtotal de componentes con precio: ${formatCop(generated.subtotal_conocido)}\nPresupuesto no verificable: hay componentes sin precio.\n`)
                 + `Compatibilidad: ${generated.compatibilidad.compatible ? 'COMPATIBLE' : 'CON OBSERVACIONES'}\n`
-                + (generated.compatibilidad.advertencias.length
-                    ? `Advertencias: ${generated.compatibilidad.advertencias.join(' | ')}`
+                + (generated.advertencias.length
+                    ? `Advertencias: ${generated.advertencias.join(' | ')}`
                     : '');
         } catch (error) {
             const msg = error instanceof Error ? error.message : 'No se pudo generar una combinación completa.';

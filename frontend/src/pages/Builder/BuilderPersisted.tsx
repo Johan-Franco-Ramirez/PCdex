@@ -7,7 +7,7 @@ import type { Build, CatalogComponent, Category } from '../../types/hardware'
 import { api, toCatalog, type ApiBuild, type Compatibility, type Evaluation, type GeneratedBuild, type AuthUser } from '../../services/api'
 import { formatCOP } from '../../services/catalog'
 import type { ChatProfile } from '../../services/chat'
-import { useConfirmation } from '../../components/layout/ConfirmationDialog'
+import { useConfirmation } from '../../components/layout/confirmation-context'
 import './builder.css'
 
 type BuilderMode = 'manual' | 'automatic' | 'mixed'

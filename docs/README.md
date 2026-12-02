@@ -30,6 +30,7 @@ Las imágenes de apoyo y diagramas están agrupadas en la carpeta `image`.
 | [Implementación MySQL](seguimiento/migracion-mysql-implementacion.md) | Cambios, arranque, pruebas realizadas y validaciones pendientes. |
 | [Persistencia de cuentas](seguimiento/persistencia-cuentas-mysql.md) | Verificación paso a paso del registro y del volumen MySQL. |
 | [Bitácora](seguimiento/bitacora.md) | Cambios por fecha, motivo, comprobaciones y pendientes. |
+| [Corrección de Fast Refresh en las confirmaciones — 2 de diciembre](seguimiento/correccion-fast-refresh-confirmacion-2026-12-02.md) | Causa del fallo de lint del PR y comprobaciones de la corrección local. |
 | [Docker: diagnóstico](seguimiento/docker-diagnostico.md) | Estado comunicado, significado de los resultados y pasos de diagnóstico. |
 | [Habilitación del proyecto normal — 28 de noviembre](seguimiento/habilitacion-proyecto-normal-2026-11-28.md) | Migraciones, catálogo, ajustes de Compose y comprobaciones del arranque integrado. |
 | [Constructores automático y mixto — 29 de noviembre](seguimiento/constructores-automatico-mixto-2026-11-29.md) | Alcance, contrato, validaciones y estado de pruebas de ambos constructores. |

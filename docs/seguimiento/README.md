@@ -24,6 +24,8 @@ Esta carpeta reúne los registros de trabajo y las guías técnicas del equipo. 
 
 ## Cambios y verificaciones
 
+- [Corrección de Fast Refresh en las confirmaciones — 2 de diciembre](correccion-fast-refresh-confirmacion-2026-12-02.md)
+
 - [Arranque y verificación local — 2 de diciembre](diagnostico-arranque-2026-12-02.md)
 
 - [Verificación en dos pasos para usuarios — 2 de diciembre](verificacion-dos-pasos-2026-12-02.md)

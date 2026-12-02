@@ -32,7 +32,7 @@ import {
 } from '../../services/chat'
 import type { DemoUser } from '../../types/auth'
 import type { Build, CatalogComponent } from '../../types/hardware'
-import { useConfirmation } from '../../components/layout/ConfirmationDialog'
+import { useConfirmation } from '../../components/layout/confirmation-context'
 import ChatMarkdown from './ChatMarkdown'
 import ProposalCard from './ProposalCard'
 

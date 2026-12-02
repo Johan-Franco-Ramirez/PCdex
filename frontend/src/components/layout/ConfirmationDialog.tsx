@@ -1,16 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ShieldAlert } from 'lucide-react'
+import { ConfirmationContext, type ConfirmAction, type ConfirmOptions } from './confirmation-context'
 import './confirmation-dialog.css'
-
-export type ConfirmOptions = {
- title: string
- message: string
- confirmLabel?: string
- cancelLabel?: string
- tone?: 'warning' | 'danger'
-}
-type ConfirmAction = (options: ConfirmOptions) => Promise<boolean>
-const ConfirmationContext = createContext<ConfirmAction | null>(null)
 
 export function ConfirmationProvider({ children }: { children: ReactNode }) {
  const [request, setRequest] = useState<ConfirmOptions | null>(null)
@@ -63,10 +54,4 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
    </section>
   </div>}
  </ConfirmationContext.Provider>
-}
-
-export function useConfirmation() {
- const confirm = useContext(ConfirmationContext)
- if (!confirm) throw new Error('useConfirmation debe utilizarse dentro de ConfirmationProvider.')
- return confirm
 }

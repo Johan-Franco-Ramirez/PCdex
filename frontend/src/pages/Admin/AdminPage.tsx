@@ -4,7 +4,7 @@ import {useEffect,useState,type FormEvent} from 'react'
 import {Pencil,Plus,Trash2} from 'lucide-react'
 import {api,names,type ApiComponent} from '../../services/api'
 import {formatCOP} from '../../services/catalog'
-import {useConfirmation} from '../../components/layout/ConfirmationDialog'
+import {useConfirmation} from '../../components/layout/confirmation-context'
 const initial:Omit<ApiComponent,'id'>={name:'',brand:'',model:'',category:'cpu',description:'',estimatedPrice:null,priceSource:'Valor demostrativo',priceReferenceDate:new Date().toISOString().slice(0,10),priceKind:'DEMO',currency:'COP',active:true,specs:{}}
 /** Administra componentes persistentes mediante las rutas protegidas. */
 export default function AdminPage({onChanged}:{onChanged:()=>Promise<void>}){

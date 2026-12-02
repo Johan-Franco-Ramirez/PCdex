@@ -247,3 +247,7 @@ La recuperación de main se reforzó en la copia de integración para invalidar 
 ### Integración local — 2 de diciembre
 
 La carpeta oficial contiene los archivos revisados de main c32be20 y la corrección local de recuperación; el código coincide con la copia verificada. La integración quedó registrada en el commit local 80de3aa; el push requiere autorización. Antes de publicar: revisar tres alertas altas de backend y nueve moderadas de frontend, configurar y probar Render/Vercel/Aiven y proveedores reales, y contar con autorización expresa y respaldo verificable para cualquier cambio de base real.
+
+### Respaldo de datos locales — 2 de diciembre
+
+El respaldo del volumen local detenido se restauró y consultó en aislamiento: cinco cuentas, 75 componentes, cinco ensambles y 13 migraciones. En la copia se ensayó la migración a 14, conservando esos totales. La base original y Aiven no se modificaron; resta verificar el destino, los accesos y autorizar cualquier traslado real.

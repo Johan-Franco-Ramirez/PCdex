@@ -33,6 +33,7 @@ test('cambios de correo y contraseña requieren contraseña y mantienen la cuent
   assert.equal((await prisma.user.findUnique({where:{id:user.id}}))?.email,replacement);
   const favorites=await (await call(changedSession,'/api/auth/favoritos')).json() as {data:{id:string}[]};assert.equal(favorites.data[0]?.id,componentId);
   assert.equal((await call(changedSession,'/api/auth/perfil/contrasena','PATCH',{currentPassword:'incorrecta12345',newPassword:'Nueva123456789'})).status,401);
+  assert.equal((await call(changedSession,'/api/auth/perfil/contrasena','PATCH',{currentPassword:'Original12345',newPassword:'            '})).status,400);
   const passwordChange=await call(changedSession,'/api/auth/perfil/contrasena','PATCH',{currentPassword:'Original12345',newPassword:'Nueva123456789'});assert.equal(passwordChange.status,200);const current=await renewed(passwordChange);
   assert.equal((await call(current,'/api/auth/sesion')).status,200);assert.equal((await call(other,'/api/auth/sesion')).status,401);
   const visitor=await session();assert.equal((await call(visitor,'/api/auth/login','POST',{email:replacement,password:'Original12345'})).status,401);

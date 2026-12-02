@@ -48,3 +48,6 @@ Actualización posterior: el backend quedó con tres alertas altas tras ensayar 
 
 El frontend incluye vercel.json con cabeceras de seguridad. No incorpora todavía el rewrite a Render ni se ha validado en un despliegue real.
 
+## Preparación de rutas y carga de datos
+
+Vercel usa la variable RENDER_URL como origen HTTPS de Render, sin barra final, para las rutas /api y /health. La configuración pasó la validación del esquema oficial y requiere una prueba en la vista previa real. El Dockerfile actual no incluye los scripts de importación de catálogo ni de creación de administrador: ejecutar operaciones puntuales solo tras verificar destino, respaldo y autorización, con la herramienta completa en un entorno controlado. El comando admin:create rechaza correos existentes y no asigna el rol a una cuenta ya registrada; no utilizarlo suponiendo que promoverá automáticamente una cuenta Google existente.

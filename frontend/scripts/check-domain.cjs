@@ -14,7 +14,11 @@ function load(file) {
 }
 const {catalog}=load('../backend/tests/fixtures/frontend-legado/data/components.ts'),{categories}=load('src/data/categories.ts')
 const {diagnose,buildTotal}=load('../backend/tests/fixtures/frontend-legado/services/builder.ts'),{parseImport}=load('../backend/tests/fixtures/frontend-legado/services/admin.ts'),{searchCatalog}=load('src/services/catalog.ts')
-const {isAdmin,navigationFor,routeForUser}=load('src/routes/navigation.ts')
+const {isAdmin,navigationFor,routeForUser,initialRouteForPath}=load('src/routes/navigation.ts')
+assert.equal(initialRouteForPath('/catalogo'),'catalog')
+assert.equal(initialRouteForPath('/login'),'login')
+assert.equal(initialRouteForPath('/constructor/'),'builder')
+assert.equal(initialRouteForPath('/desconocida'),'home')
 const adminUser={username:'Admin',email:'admin@example.test',role:'ADMIN'}
 const regularUser={username:'Usuario',email:'user@example.test',role:'USUARIO'}
 const legacyUser={username:'Anterior',email:'legacy@example.test'}

@@ -32,6 +32,7 @@ import {
 } from '../../services/chat'
 import type { DemoUser } from '../../types/auth'
 import type { Build, CatalogComponent } from '../../types/hardware'
+import { useConfirmation } from '../../components/layout/confirmation-context'
 import ChatMarkdown from './ChatMarkdown'
 import ProposalCard from './ProposalCard'
 
@@ -89,6 +90,7 @@ export default function ChatWorkspace({
   conversations: externalConversations,
   onConversationsLoaded,
 }: ChatWorkspaceProps) {
+  const confirm = useConfirmation()
   const [statusState, setStatusState] = useState<{ loadedFor: string; data: ChatStatusResponse | null }>({
     loadedFor: '',
     data: null,
@@ -256,7 +258,7 @@ export default function ChatWorkspace({
 
   async function handleDeleteConversation(id: string) {
     if (sending || !user) return
-    if (!window.confirm('¿Eliminar esta conversación del historial?')) return
+    if (!await confirm({ title: '¿Eliminar conversación?', message: 'Esta conversación se eliminará de tu historial y no se podrá recuperar.', confirmLabel: 'Eliminar', tone: 'danger' })) return
     setError('')
     try {
       await deleteChatConversation(id)

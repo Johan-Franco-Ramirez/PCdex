@@ -10,6 +10,8 @@ import { hashPassword, checkPassword, encrypt, decrypt, newTotp, totpStep } from
 import { googleAuth } from './google.routes.js';
 import { requestEmailCode, reserveEmailCode } from './email-verification.js';
 import { cookieSecureFlag } from './session.js';
+import { captchaConfig, verifyLoginCaptcha } from './captcha.service.js';
+import { consumePasswordReset, GENERIC_RESPONSE, requestPasswordReset } from './password-reset.js';
 /** Obtiene el usuario correspondiente a la sesión y devuelve los datos necesarios para autorización. */
 export async function userFor(req: Request) {
     const userId = req.session.userId;
@@ -25,7 +27,7 @@ export async function userFor(req: Request) {
     if (!user || (req.session.credentialVersion ?? 0) !== user.credentialVersion)
         return null;
     return {
-        id: user.id, email: user.email, username: user.username, roles: user.roles.map(x => x.roleName), mfa: req.session.mfa === true, hasPassword: user.passwordHash !== null
+        id: user.id, email: user.email, username: user.username, roles: user.roles.map(x => x.roleName), mfa: req.session.mfa === true, hasPassword: user.passwordHash !== null, secondFactorEnabled: user.totpEnabled
     };
 }
 export const requireUser: RequestHandler = async (req, _res, next) => {
@@ -68,6 +70,9 @@ auth.get('/session', async (req, res) => {
         }
     });
 });
+auth.get('/captcha/config', (_req, res) => {
+    res.json({ success: true, data: captchaConfig() });
+});
 auth.use(rateLimit({
     windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false, message: {
         success: false, error: {
@@ -76,6 +81,32 @@ auth.use(rateLimit({
     }
 }));
 auth.use(googleAuth);
+const passwordResetRequestLimit = rateLimit({
+    windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false,
+    message: { success: false, error: { message: 'Demasiadas solicitudes. Inténtalo más tarde.' } },
+});
+const passwordResetConfirmLimit = rateLimit({
+    windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false,
+    message: { success: false, error: { message: 'Demasiados intentos. Inténtalo más tarde.' } },
+});
+auth.post('/password-reset/request', passwordResetRequestLimit, async (req, res) => {
+    const v = object(req.body);
+    if (Object.keys(v).some(key => key !== 'email')) throw new ApiError(400, 'Datos de recuperación inválidos.');
+    const normalized = email(v.email);
+    void requestPasswordReset(normalized).catch(() => {
+        // No registrar correo, token ni detalles SMTP; la respuesta pública es uniforme.
+        console.error('No se pudo procesar una solicitud de recuperación de contraseña.');
+    });
+    res.status(202).json({ success: true, data: { message: GENERIC_RESPONSE } });
+});
+auth.post('/password-reset/confirm', passwordResetConfirmLimit, async (req, res) => {
+    const v = object(req.body);
+    if (Object.keys(v).some(key => !['token', 'newPassword'].includes(key)))
+        throw new ApiError(400, 'Datos de recuperación inválidos.');
+    const nextPassword = password(v.newPassword);
+    await consumePasswordReset(v.token, nextPassword);
+    res.json({ success: true, data: { message: 'Tu contraseña cambió. Ya puedes iniciar sesión.' } });
+});
 auth.post('/verification/email', async (req, res) => {
     if (process.env.REQUIRE_EMAIL_VERIFICATION !== 'true')
         throw new ApiError(503, 'La verificación por correo aún no está activada.');
@@ -125,7 +156,10 @@ auth.post('/register', async (req, res) => {
 });
 auth.post('/login', async (req, res) => {
     const v = object(req.body), normalized = email(v.email);
+    if (Object.keys(v).some(key => !['email', 'password', 'captchaToken'].includes(key)))
+        throw new ApiError(400, 'Datos de acceso inválidos.');
     if (typeof v.password !== 'string' || v.password.length < 8 || v.password.length > 128) throw new ApiError(400, 'Contraseña inválida.');
+    await verifyLoginCaptcha(v.captchaToken);
     const pass = v.password;
     const user = await prisma.user.findUnique({
         where: {
@@ -141,7 +175,7 @@ auth.post('/login', async (req, res) => {
     await regenerate(req);
     req.session.csrf = randomBytes(32).toString('hex');
     req.session.credentialVersion = user.credentialVersion;
-    if (user.roles.some(x => x.roleName === 'ADMIN')) {
+    if (user.roles.some(x => x.roleName === 'ADMIN') || user.totpEnabled) {
         req.session.pendingUserId = user.id;
         req.session.pendingUntil = Date.now() + 5 * 60000;
         await save(req);
@@ -172,8 +206,9 @@ async function pending(req: Request) {
             roles: true
         }
     });
-    if (!user || (req.session.credentialVersion ?? 0) !== user.credentialVersion || !user.roles.some(x => x.roleName === 'ADMIN'))
-        throw new ApiError(403, 'Acceso administrativo requerido.');
+    if (!user || (req.session.credentialVersion ?? 0) !== user.credentialVersion ||
+        (!user.roles.some(x => x.roleName === 'ADMIN') && !user.totpEnabled))
+        throw new ApiError(403, 'El segundo factor no está habilitado para esta sesión.');
     return user;
 }
 auth.post('/totp/setup', async (req, res) => {
@@ -232,6 +267,96 @@ auth.post('/totp/verify', async (req, res) => {
         }
     });
 });
+const totpActionLimit = rateLimit({
+    windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: 'draft-7', legacyHeaders: false,
+    message: { success: false, error: { message: 'Demasiados intentos de segundo factor. Inténtalo más tarde.' } },
+});
+const reauthenticationProofHash = (proof: unknown) => typeof proof === 'string' && /^[a-f0-9]{64}$/.test(proof)
+    ? createHash('sha256').update(proof).digest('hex') : null;
+async function consumeGoogleReauthentication(req: Request) {
+    const tokenHash = reauthenticationProofHash(req.session.googleReauthProof);
+    if (!tokenHash) throw new ApiError(403, 'Confirma tu cuenta de Google antes de continuar.');
+    const consumed = await prisma.googleReauthProof.deleteMany({ where: { tokenHash, sessionId: req.sessionID, expiresAt: { gt: new Date() } } });
+    if (consumed.count !== 1) throw new ApiError(403, 'La confirmación de Google venció o ya fue utilizada.');
+    delete req.session.googleReauthProof;
+}
+async function profileTotpUser(req: Request) {
+    const user = await userFor(req);
+    if (!user) throw new ApiError(401, 'Inicia sesión para continuar.');
+    if (user.roles.includes('ADMIN')) throw new ApiError(403, 'El segundo factor administrativo se gestiona durante el acceso.');
+    return prisma.user.findUniqueOrThrow({ where: { id: user.id }, include: { roles: true } });
+}
+auth.get('/perfil/totp', requireUser, async (req, res) => {
+    const user = await profileTotpUser(req);
+    const linkedGoogle = await prisma.googleIdentity.findUnique({ where: { userId: user.id }, select: { userId: true } });
+    res.json({ success: true, data: { enabled: user.totpEnabled, hasPassword: user.passwordHash !== null, googleConnected: !!linkedGoogle } });
+});
+auth.post('/perfil/totp/setup', requireUser, totpActionLimit, async (req, res) => {
+    const v = object(req.body);
+    if (Object.keys(v).some(key => key !== 'currentPassword')) throw new ApiError(400, 'Datos de verificación inválidos.');
+    const user = await profileTotpUser(req);
+    if (user.totpEnabled) throw new ApiError(409, 'El segundo factor ya está activo.');
+    if (user.passwordHash) {
+        if (typeof v.currentPassword !== 'string' || !await checkPassword(v.currentPassword, user.passwordHash))
+            throw new ApiError(401, 'La contraseña actual es incorrecta.');
+    } else {
+        await consumeGoogleReauthentication(req);
+    }
+    if (!user.totpSecret) {
+        const otp = newTotp(user.email);
+        await prisma.user.updateMany({ where: { id: user.id, totpSecret: null, totpEnabled: false }, data: { totpSecret: encrypt(otp.secret.base32) } });
+    }
+    const current = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+    if (current.totpEnabled || !current.totpSecret) throw new ApiError(409, 'No se pudo iniciar la configuración. Vuelve a intentarlo.');
+    const secret = decrypt(current.totpSecret), otp = newTotp(user.email);
+    otp.secret = (await import('otpauth')).Secret.fromBase32(secret);
+    res.json({ success: true, data: { secret, uri: otp.toString() } });
+});
+auth.post('/perfil/totp/confirm', requireUser, totpActionLimit, async (req, res) => {
+    const v = object(req.body);
+    if (Object.keys(v).some(key => key !== 'code')) throw new ApiError(400, 'Datos de verificación inválidos.');
+    const user = await profileTotpUser(req);
+    if (user.totpEnabled || !user.totpSecret) throw new ApiError(409, 'Inicia primero la configuración del segundo factor.');
+    const step = totpStep(decrypt(user.totpSecret), text(v.code, 'code', 6));
+    const changed = await prisma.user.updateMany({
+        where: { id: user.id, totpSecret: user.totpSecret, totpEnabled: false, lastTotpStep: { lt: step }, credentialVersion: user.credentialVersion },
+        data: { totpEnabled: true, lastTotpStep: step, credentialVersion: { increment: 1 } },
+    });
+    if (changed.count !== 1) throw new ApiError(409, 'La configuración cambió o el código ya se utilizó. Espera el siguiente código.');
+    await regenerate(req);
+    req.session.userId = user.id;
+    req.session.credentialVersion = user.credentialVersion + 1;
+    req.session.mfa = true;
+    req.session.csrf = randomBytes(32).toString('hex');
+    await save(req);
+    res.json({ success: true, data: { user: await userFor(req), csrfToken: req.session.csrf } });
+});
+auth.post('/perfil/totp/disable', requireUser, totpActionLimit, async (req, res) => {
+    const v = object(req.body);
+    if (Object.keys(v).some(key => !['currentPassword', 'code'].includes(key))) throw new ApiError(400, 'Datos de verificación inválidos.');
+    const user = await profileTotpUser(req);
+    if (!user.totpEnabled || !user.totpSecret) throw new ApiError(409, 'El segundo factor no está activo.');
+    if (user.passwordHash) {
+        if (typeof v.currentPassword !== 'string' || !await checkPassword(v.currentPassword, user.passwordHash))
+            throw new ApiError(401, 'La contraseña actual es incorrecta.');
+    } else if (typeof req.session.googleReauthProof !== 'string') {
+        throw new ApiError(403, 'Confirma tu cuenta de Google antes de continuar.');
+    }
+    const step = totpStep(decrypt(user.totpSecret), text(v.code, 'code', 6));
+    if (!user.passwordHash) await consumeGoogleReauthentication(req);
+    const changed = await prisma.user.updateMany({
+        where: { id: user.id, totpSecret: user.totpSecret, totpEnabled: true, lastTotpStep: { lt: step }, credentialVersion: user.credentialVersion },
+        data: { totpSecret: null, totpEnabled: false, lastTotpStep: step, credentialVersion: { increment: 1 } },
+    });
+    if (changed.count !== 1) throw new ApiError(409, 'La cuenta cambió o el código ya se utilizó. Espera el siguiente código.');
+    await regenerate(req);
+    req.session.userId = user.id;
+    req.session.credentialVersion = user.credentialVersion + 1;
+    req.session.mfa = false;
+    req.session.csrf = randomBytes(32).toString('hex');
+    await save(req);
+    res.json({ success: true, data: { user: await userFor(req), csrfToken: req.session.csrf } });
+});
 // La creación de contraseña requiere una reautenticación Google de un solo uso.
 auth.post('/perfil/contrasena/crear', requireUser, async (req, res) => {
     const v = object(req.body);
@@ -284,6 +409,8 @@ auth.patch('/perfil/correo', requireUser, async (req, res) => {
                 data:{email:nextEmail,credentialVersion:{increment:1}},
             });
             if (changed.count !== 1) throw new ApiError(409, 'La cuenta cambió; vuelve a intentarlo.');
+            // Los enlaces enviados al correo anterior dejan de ser válidos con el cambio.
+            await tx.passwordReset.deleteMany({where:{userId:current.id}});
         }, {isolationLevel:'Serializable'});
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')
@@ -314,11 +441,15 @@ auth.patch('/perfil/contrasena', requireUser, async (req, res) => {
     if (!current?.passwordHash || !await checkPassword(v.currentPassword, current.passwordHash))
         throw new ApiError(401, 'No se pudo verificar la contraseña actual.');
     const nextHash = await hashPassword(next);
-    const changed = await prisma.user.updateMany({
-        where:{id:current.id,passwordHash:current.passwordHash,credentialVersion:current.credentialVersion},
-        data:{passwordHash:nextHash,credentialVersion:{increment:1}},
-    });
-    if (changed.count !== 1) throw new ApiError(409, 'La cuenta cambió; vuelve a intentarlo.');
+    await prisma.$transaction(async tx => {
+        const changed = await tx.user.updateMany({
+            where:{id:current.id,passwordHash:current.passwordHash,credentialVersion:current.credentialVersion},
+            data:{passwordHash:nextHash,credentialVersion:{increment:1}},
+        });
+        if (changed.count !== 1) throw new ApiError(409, 'La cuenta cambió; vuelve a intentarlo.');
+        // Revoca de forma atómica los enlaces emitidos antes de esta contraseña.
+        await tx.passwordReset.deleteMany({where:{userId:current.id}});
+    }, {isolationLevel:'Serializable'});
     const mfa = req.session.mfa === true;
     await regenerate(req);
     req.session.userId = current.id;

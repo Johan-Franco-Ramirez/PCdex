@@ -21,5 +21,13 @@ export function routeForUser(route: Route, user: DemoUser | null): Route {
  if (route === 'admin') return user ? 'home' : 'login'
  return route
 }
+/** Convierte rutas directas del servidor en las rutas hash usadas por la aplicación. */
+export function initialRouteForPath(pathname: string): Route {
+ const path = pathname.replace(/^\/+|\/+$/g, '').toLowerCase()
+ const aliases = new Map<string, Route>([['catalogo','catalog'],['constructor','builder'],['ofertas','comparison'],['perfil','profile'],['registro','register'],['inicio','home']])
+ const routes: readonly Route[] = ['ai','login','register','home','catalog','component','builder','comparison','admin','profile']
+ const alias = aliases.get(path)
+ return alias ?? (routes.includes(path as Route) ? path as Route : 'home')
+}
 /** Interpreta la ruta de navegación actual y la convierte al formato usado por la interfaz. */
 export function readRoute(): Route { const value=window.location.hash.slice(2).split('?')[0]; return ['ai','login','register','home','catalog','component','builder','comparison','admin','profile'].includes(value)?value as Route:'home' }

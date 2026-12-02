@@ -40,7 +40,7 @@
     "db:push": "tsx scripts/run-prisma-safely.ts push",
     "seed:main": "tsx prisma/seed.ts",
     "test:main:unit": "tsx --test tests/builds.test.ts tests/compatibility.test.ts tests/import.test.ts",
-    "test:unit:all": "tsx --test tests/unit.test.ts tests/chat.test.ts tests/builds-exact-local.test.ts tests/builds-migration-audit.test.ts tests/catalog-compatibility.test.ts tests/catalog-diff.test.ts tests/catalog-main-adapter.test.ts tests/compatibility-review.test.ts tests/lineage-audit.test.ts tests/migration-safety.test.ts tests/password-compatibility.test.ts tests/power.test.ts",
+    "test:unit:all": "tsx --test tests/unit.test.ts tests/chat.test.ts tests/builds-exact-local.test.ts tests/builds-migration-audit.test.ts tests/catalog-compatibility.test.ts tests/catalog-diff.test.ts tests/catalog-main-adapter.test.ts tests/compatibility-review.test.ts tests/lineage-audit.test.ts tests/migration-safety.test.ts tests/password-compatibility.test.ts tests/power.test.ts tests/captcha.test.ts",
     "typecheck:main": "tsc -p tsconfig.test.json"
   },
   "dependencies": {

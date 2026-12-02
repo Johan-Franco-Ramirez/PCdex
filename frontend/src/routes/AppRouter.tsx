@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Check, LogOut, X } from 'lucide-react'
 import Brand from '../components/layout/Brand'
 import HomePage from '../pages/Home/HomePage'
@@ -16,6 +16,7 @@ import type { ChatProfile, ChatRecommendationProposal } from '../services/chat'
 import type { Build, CatalogComponent } from '../types/hardware'
 import type { DemoUser, SavedAction, SavedComponent } from '../types/auth'
 import { useToast } from '../hooks/useToast'
+import { useConfirmation } from '../components/layout/confirmation-context'
 import { isAdmin, navigationFor, readRoute, routeForUser, type Route } from './navigation'
 import '../pages/Catalog/catalog.css'
 import '../pages/ComponentDetail/component-detail.css'
@@ -38,12 +39,18 @@ export default function AppRouter(){
  const favoriteBusy=useRef(new Set<string>())
  const [pending,setPending]=useState<{action:SavedAction;id:string}|null>(null)
  const resume=useRef<Route>('home')
+ const builderHasUnsavedChanges=useRef(false)
+ const [builderDirty,setBuilderDirty]=useState(false)
+ const currentRoute=useRef(route)
+ const reportBuilderChanges=useCallback((dirty:boolean)=>{builderHasUnsavedChanges.current=dirty;setBuilderDirty(dirty)},[])
  const [selection,setSelection]=useState<Build['selection']>({}),[budget,setBudget]=useState(10000000)
  const [builderProfile,setBuilderProfile]=useState<ChatProfile>('gaming')
  const [activeChatId,setActiveChatId]=useState<string|null>(null)
  const [floatingChatOpen,setFloatingChatOpen]=useState(false)
  const {toast,setToast}=useToast()
+ const confirm=useConfirmation()
  const sessionRevision=useRef(0)
+ useEffect(()=>{if(!builderDirty)return;const warnBeforeUnload=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue=''};window.addEventListener('beforeunload',warnBeforeUnload);return()=>window.removeEventListener('beforeunload',warnBeforeUnload)},[builderDirty])
  useEffect(()=>{let active=true; void loadApiCatalog().then(data=>{if(active){setItems(data);setApiStatus('connected')}}).catch(()=>{if(active)setApiStatus('offline')});return()=>{active=false}},[])
  useEffect(()=>{let active=true;const revision=sessionRevision.current;void getSession().then(result=>{if(active&&revision===sessionRevision.current)setUser(result.user)}).catch(error=>{if(active&&revision===sessionRevision.current&&!(error instanceof ApiError&&error.status===401))setToast('No se pudo comprobar la sesión.')}).finally(()=>{if(active&&revision===sessionRevision.current)setSessionReady(true)});return()=>{active=false}},[setToast])
  const owner=user?.email.toLowerCase()??''
@@ -58,14 +65,16 @@ export default function AppRouter(){
  const activeSelectedId=selectedId||(items[0]?.id??'')
  const selected=items.find(i=>i.id===activeSelectedId)
  useEffect(()=>{let active=true;if(!owner)return;void listFavorites(itemsRef.current).then(favItems=>{if(active)setFavoritesState({owner,refresh:favoritesRefresh,items:favItems,status:'ready',error:''})}).catch(error=>{if(active)setFavoritesState({owner,refresh:favoritesRefresh,items:[],status:'error',error:error instanceof Error?error.message:'No se pudieron cargar los favoritos.'})});return()=>{active=false}},[owner,favoritesRefresh])
- useEffect(()=>{const listener=()=>{setRoute(readRoute());if(readRoute()==='component')setSelectedId(new URLSearchParams(location.hash.split('?')[1]).get('id')??itemsRef.current[0]?.id??'')};window.addEventListener('hashchange',listener);return()=>window.removeEventListener('hashchange',listener)},[])
+ useEffect(()=>{currentRoute.current=route},[route])
+ useEffect(()=>{const listener=()=>{const next=readRoute();if(next!=='builder'&&builderHasUnsavedChanges.current){void confirm({title:'¿Salir del constructor?',message:'Tienes cambios sin guardar. Si sales, se perderán el nombre, el estado de edición y cualquier propuesta no guardada. La selección, el presupuesto y el perfil se conservarán en esta sesión.',confirmLabel:'Salir',tone:'warning'}).then(accepted=>{if(!accepted){window.location.hash=`#/${currentRoute.current}`;return}reportBuilderChanges(false);setRoute(next);if(next==='component')setSelectedId(new URLSearchParams(location.hash.split('?')[1]).get('id')??itemsRef.current[0]?.id??'')});return}setRoute(next);if(next==='component')setSelectedId(new URLSearchParams(location.hash.split('?')[1]).get('id')??itemsRef.current[0]?.id??'')};window.addEventListener('hashchange',listener);return()=>window.removeEventListener('hashchange',listener)},[confirm,reportBuilderChanges])
  useEffect(()=>{if(sessionReady&&requestedRoute!==route){if(!user&&(requestedRoute==='builder'||requestedRoute==='profile'))resume.current=requestedRoute;window.location.replace(`#/${route}`)}},[requestedRoute,route,sessionReady,user])
  useEffect(()=>{document.title=`PCDex · ${{ai:'PCdex AI',home:'Inicio',catalog:'Catálogo',component:selected?.name??'Ficha',builder:'Constructor',comparison:'Ofertas',admin:'Administración',profile:'Mi perfil',login:'Iniciar sesión',register:'Registro'}[route]}`},[route,selected?.name])
- function navigate(next:Route){setRoute(next);location.hash=next==='component'&&activeSelectedId?`/component?id=${activeSelectedId}`:`/${next}`;window.scrollTo(0,0)}
- function open(id:string){setSelectedId(id);setRoute('component');location.hash=`/component?id=${id}`;window.scrollTo(0,0)}
- function requireLogin(target:Route){resume.current=target;navigate('login');setToast('Inicia sesión o regístrate para continuar.')}
- function updateSelection(id:string,add:boolean){const item=items.find(i=>i.id===id);if(item)setSelection(previous=>{const next={...previous};if(add)next[item.category]=id;else if(next[item.category]===id)delete next[item.category];return next})}
- function applyAiRecommendation(proposal:ChatRecommendationProposal){
+ async function mayLeaveBuilder(next:Route,consume=true){if(next==='builder'||!builderHasUnsavedChanges.current)return true;const accepted=await confirm({title:'¿Salir del constructor?',message:'Tienes cambios sin guardar. Si sales, se perderán el nombre, el estado de edición y cualquier propuesta no guardada. La selección, el presupuesto y el perfil se conservarán en esta sesión.',confirmLabel:'Salir',tone:'warning'});if(!accepted)return false;if(consume)reportBuilderChanges(false);return true}
+ async function navigate(next:Route){if(next!==route&&!await mayLeaveBuilder(next))return;setRoute(next);location.hash=next==='component'&&activeSelectedId?`/component?id=${activeSelectedId}`:`/${next}`;window.scrollTo(0,0)}
+ async function open(id:string,confirmExit=true){if(confirmExit&&!await mayLeaveBuilder('component'))return;setSelectedId(id);setRoute('component');location.hash=`/component?id=${id}`;window.scrollTo(0,0)}
+ function requireLogin(target:Route){resume.current=target;void navigate('login');setToast('Inicia sesión o regístrate para continuar.')}
+ function updateSelection(id:string,add:boolean){const item=items.find(i=>i.id===id);if(item){setSelection(previous=>{const next={...previous};if(add)next[item.category]=id;else if(next[item.category]===id)delete next[item.category];return next});reportBuilderChanges(true)}}
+ async function applyAiRecommendation(proposal:ChatRecommendationProposal){
   if(!user){requireLogin('builder');return}
   if(!proposal.canLoadInBuilder||proposal.status!=='VALID'){
    setToast(proposal.loadDisabledReason??'Esta recomendación no está validada para cargarse en el constructor.')
@@ -87,17 +96,18 @@ export default function AppRouter(){
    return
   }
   if(Object.values(selection).some(Boolean)){
-   const confirmed=window.confirm('Ya tienes componentes seleccionados en el constructor. ¿Deseas reemplazarlos por esta recomendación?')
+   const confirmed=await confirm({title:'¿Reemplazar la selección?',message:'Ya tienes componentes seleccionados en el constructor. ¿Quieres reemplazarlos por esta recomendación?',confirmLabel:'Reemplazar',tone:'warning'})
    if(!confirmed)return
   }
   setSelection(nextSelection)
+  reportBuilderChanges(true)
   if(typeof proposal.requestedBudget==='number'&&Number.isFinite(proposal.requestedBudget)&&proposal.requestedBudget>0){
    setBudget(proposal.requestedBudget)
   }
   setBuilderProfile(proposal.profile)
   setFloatingChatOpen(false)
   setToast(`Se cargaron ${Object.keys(nextSelection).length} piezas verificadas (${proposal.profile}) en el constructor.`)
-  navigate('builder')
+  void navigate('builder')
  }
  async function saveFavorite(id:string,add:boolean){
   if(!favoritesReady){setToast('Espera a que carguen tus favoritos o vuelve a intentarlo desde tu perfil.');return}
@@ -107,10 +117,10 @@ export default function AppRouter(){
   finally{favoriteBusy.current.delete(key)}
  }
  function save(action:SavedAction,id=activeSelectedId){if(!id)return;if(!user){setPending({action,id});setSelectedId(id);requireLogin('component');return}if(action==='favorite'){void saveFavorite(id,!saved[id]?.favorite);return}const nextAdded=!saved[id]?.added;updateSelection(id,nextAdded);setToast(nextAdded?'Componente añadido al ensamble durante esta sesión.':'Componente retirado del ensamble.')}
- function login(authUser:AuthUser){const profile=toDemoUser(authUser);sessionRevision.current++;setUser(profile);if(isAdmin(profile)){setPending(null);resume.current='home';navigate('admin');setToast(`Bienvenido, ${profile.username}.`);return}if(pending){if(pending.action==='favorite'){const id=pending.id,revision=sessionRevision.current;void setFavorite(id,true).then(()=>{if(revision===sessionRevision.current){setFavoritesRefresh(value=>value+1);setToast('Añadido a favoritos.')}}).catch(error=>{if(revision===sessionRevision.current)setToast(error instanceof Error?error.message:'No se pudo guardar el favorito.')})}else{updateSelection(pending.id,true);setToast('Sesión iniciada. Componente añadido al ensamble durante esta sesión.')}open(pending.id);setPending(null)}else{setToast(`Bienvenido, ${profile.username}.`);navigate(routeForUser(resume.current,profile))}resume.current='home'}
- async function logout(){try{await signOut();sessionRevision.current++;setFavoritesState({owner:'',refresh:-1,items:[],status:'ready',error:''});setUser(null);setSelection({});setPending(null);setActiveChatId(null);setFloatingChatOpen(false);navigate('home');setToast('Sesión cerrada.')}catch(error){setToast(error instanceof Error?error.message:'No se pudo cerrar la sesión.')}}
+ function login(authUser:AuthUser){const profile=toDemoUser(authUser);sessionRevision.current++;setUser(profile);if(isAdmin(profile)){setPending(null);resume.current='home';void navigate('admin');setToast(`Bienvenido, ${profile.username}.`);return}if(pending){if(pending.action==='favorite'){const id=pending.id,revision=sessionRevision.current;void setFavorite(id,true).then(()=>{if(revision===sessionRevision.current){setFavoritesRefresh(value=>value+1);setToast('Añadido a favoritos.')}}).catch(error=>{if(revision===sessionRevision.current)setToast(error instanceof Error?error.message:'No se pudo guardar el favorito.')})}else{updateSelection(pending.id,true);setToast('Sesión iniciada. Componente añadido al ensamble durante esta sesión.')}void open(pending.id,false);setPending(null)}else{setToast(`Bienvenido, ${profile.username}.`);void navigate(routeForUser(resume.current,profile))}resume.current='home'}
+ async function logout(){if(!await mayLeaveBuilder('home',false))return;try{await signOut();reportBuilderChanges(false);sessionRevision.current++;setFavoritesState({owner:'',refresh:-1,items:[],status:'ready',error:''});setUser(null);setSelection({});setPending(null);setActiveChatId(null);setFloatingChatOpen(false);void navigate('home');setToast('Sesión cerrada.')}catch(error){setToast(error instanceof Error?error.message:'No se pudo cerrar la sesión.')}}
  function changeItems(next:CatalogComponent[]){setItems(next);const valid=new Set(next.map(i=>i.id));setSelection(previous=>Object.fromEntries(Object.entries(previous).filter(([,id])=>valid.has(id))));}
- function catalogAt(value=''){setCategory(value);navigate('catalog')}
+ function catalogAt(value=''){setCategory(value);void navigate('catalog')}
  const auth=route==='login'||route==='register'
  const profileRevision=sessionRevision.current
  if(!sessionReady)return <main className="catalog-main" role="status" aria-live="polite"><Brand/><p>Comprobando sesión…</p></main>
@@ -119,7 +129,7 @@ export default function AppRouter(){
  {route==='home'&&<HomePage items={items} saved={saved} onOpen={open} onSave={save} onCatalog={catalogAt} onBuilder={()=>navigate('builder')} onChat={()=>navigate('ai')}/>}
  {route==='catalog'&&<CatalogPage key={category} items={items} initialCategory={category} saved={saved} onOpen={open} onSave={save}/>}
  {route==='component'&&<><div className="catalog-main detail-back"><button className="module-button" onClick={()=>navigate('catalog')}><ArrowLeft size={15}/> Volver al catálogo</button></div>{selected?<CatalogDetail item={selected} saved={saved[activeSelectedId]??emptySaved} onSave={save}/>:<main className="catalog-main"><h1>Componente no encontrado</h1><button className="module-button" onClick={()=>navigate('catalog')}>Ver catálogo</button></main>}</>}
- {route==='builder'&&user&&<BuilderPage key={user.id} items={items} selection={selection} setSelection={setSelection} budget={budget} setBudget={setBudget} profile={builderProfile} setProfile={setBuilderProfile} user={user} onLogin={()=>requireLogin('builder')}/>}
+ {route==='builder'&&user&&<BuilderPage key={user.id} items={items} selection={selection} setSelection={setSelection} budget={budget} setBudget={setBudget} profile={builderProfile} setProfile={setBuilderProfile} user={user} onLogin={()=>requireLogin('builder')} hasPendingBuilderChanges={builderDirty} onUnsavedChangesChange={reportBuilderChanges}/>}
  {route==='ai'&&<ChatPage user={user} items={items} selection={selection} budget={budget} profile={builderProfile} activeConversationId={activeChatId} onActiveConversationChange={setActiveChatId} onRequireLogin={()=>requireLogin('ai')} onApplyProposal={applyAiRecommendation} onOpenBuilder={()=>navigate('builder')}/>}
  {route==='comparison'&&<ComparisonPage items={items}/>}
  {route==='profile'&&user&&<ProfilePage user={user} favorites={favorites} saved={saved} loading={favoritesLoading} error={!favoritesLoading?favoritesState.error:''} onRetry={()=>setFavoritesRefresh(value=>value+1)} onUser={updated=>{if(profileRevision!==sessionRevision.current)return;setUser(updated)}} onOpen={open} onSave={save}/>}

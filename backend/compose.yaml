@@ -19,6 +19,7 @@ services:
   migrate:
     build: .
     environment:
+      NODE_ENV: ${NODE_ENV:-production}
       DATABASE_URL: "mysql://pcdex:${MYSQL_PASSWORD:?Define MYSQL_PASSWORD en .env.mysql}@mysql:3306/pcdex"
     depends_on:
       mysql:
@@ -47,6 +48,10 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       EMAIL_CODE_SECRET: ${EMAIL_CODE_SECRET:?Define EMAIL_CODE_SECRET en .env.mysql}
       REQUIRE_EMAIL_VERIFICATION: ${REQUIRE_EMAIL_VERIFICATION:-false}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      TURNSTILE_REQUIRED: ${TURNSTILE_REQUIRED:-false}
+      TURNSTILE_TEST_MODE: ${TURNSTILE_TEST_MODE:-false}
       AI_PROVIDER: ${AI_PROVIDER:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}

@@ -22,7 +22,7 @@ export default function ComparisonPage({ items }: { items: CatalogComponent[] })
   const rightSpecs = new Map(rightItem?.specs ?? [])
   const specKeys = Array.from(new Set([...(leftItem?.specs.map(([key]) => key) ?? []), ...(rightItem?.specs.map(([key]) => key) ?? [])]))
   const priceDiff =
-    leftItem && rightItem && leftItem.priceKnown !== false && !leftItem.priceMissing && rightItem.priceKnown !== false && !rightItem.priceMissing
+    leftItem && rightItem && leftItem.price !== null && rightItem.price !== null && leftItem.priceKnown !== false && !leftItem.priceMissing && rightItem.priceKnown !== false && !rightItem.priceMissing
       ? Math.abs(leftItem.price - rightItem.price)
       : null
 

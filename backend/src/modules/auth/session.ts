@@ -9,7 +9,7 @@ declare module 'express-session' {
         pendingUntil?: number;
         csrf?: string;
         mfa?: boolean;
-        googleOAuth?: { state: string; nonce: string; verifier: string; expiresAt: number; mode?: 'login' | 'setup'; userId?: string };
+        googleOAuth?: { state: string; nonce: string; verifier: string; expiresAt: number; mode?: 'login' | 'setup' | 'totp'; userId?: string };
         googleReauthProof?: string;
     }
 }

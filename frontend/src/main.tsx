@@ -3,11 +3,13 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { ConfirmationProvider } from './components/layout/ConfirmationDialog'
+import { initialRouteForPath } from './routes/navigation'
 
-if (!window.location.hash) window.history.replaceState(window.history.state, '', '#/home')
+if (!window.location.hash) window.history.replaceState(window.history.state, '', `#/${initialRouteForPath(window.location.pathname)}`)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ConfirmationProvider><App /></ConfirmationProvider>
   </StrictMode>,
 )

@@ -26,7 +26,7 @@ Esta carpeta reúne los registros de trabajo y las guías técnicas del equipo. 
 
 ## Cambios y verificaciones
 
-- [Corrección de Fast Refresh en las confirmaciones — 2 de diciembre](correccion-fast-refresh-confirmacion-2026-12-02.md)
+- [Logo y organización del constructor automático/mixto — 3 de diciembre](mejoras-interfaz-2026-12-03.md)
 
 - [Arranque y verificación local — 2 de diciembre](diagnostico-arranque-2026-12-02.md)
 

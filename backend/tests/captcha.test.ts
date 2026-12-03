@@ -8,7 +8,7 @@ process.env.FRONTEND_URL='https://pcdex.example.invalid';
 process.env.TURNSTILE_SITE_KEY='site-key-test';
 process.env.TURNSTILE_SECRET_KEY='secret-key-test';
 process.env.TURNSTILE_TEST_MODE='true';
-const {captchaConfig,verifyLoginCaptcha}=await import('../src/modules/auth/captcha.service.js');
+const {captchaConfig,verifyCaptcha,verifyLoginCaptcha}=await import('../src/modules/auth/captcha.service.js');
 
 test('CAPTCHA exige token válido, acción y dominio correctos en producción',async()=>{
  const original=globalThis.fetch;
@@ -34,4 +34,16 @@ test('CAPTCHA exige token válido, acción y dominio correctos en producción',a
   globalThis.fetch=(async()=>new Response(null,{status:503})) as typeof fetch;
   await assert.rejects(verifyLoginCaptcha('token-de-prueba'),{status:503});
  } finally {globalThis.fetch=original}
+});
+
+test('cada formulario exige la acción correcta y rechaza tokens de otra acción', async () => {
+ const original = globalThis.fetch;
+ try {
+  for (const action of ['login', 'register', 'recovery', 'google'] as const) {
+   globalThis.fetch = (async () => Response.json({ success: true, action, hostname: 'pcdex.example.invalid' })) as typeof fetch;
+   await verifyCaptcha('token-de-prueba', action);
+   const other = action === 'login' ? 'google' : 'login';
+   await assert.rejects(verifyCaptcha('token-de-prueba', other), { status: 401 });
+  }
+ } finally { globalThis.fetch = original; }
 });

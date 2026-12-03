@@ -4,6 +4,8 @@ import { OAuth2Client, CodeChallengeMethod } from 'google-auth-library';
 import { Prisma } from '@prisma/client';
 import { Router, type Request, type Response } from 'express';
 import { prisma, frontendOrigin } from '../../config/database.js';
+import { captchaConfig, expandedCaptchaEnabled, verifyCaptcha } from './captcha.service.js';
+import { ApiError } from '../../domain.js';
 
 export const googleAuth = Router();
 const save = (req: Request) => new Promise<void>((resolve, reject) => req.session.save(error => error ? reject(error) : resolve()));
@@ -29,16 +31,22 @@ function config() {
     } catch { return null; }
 }
 
-googleAuth.get('/google', async (req, res) => {
+// El inicio protegido valida el reto y crea OAuth en la misma solicitud, sin poner el token en la URL.
+async function beginGoogle(req: Request, res: Response, intent: string, asJson: boolean) {
     const settings = config();
-    if (!settings) return fail(res, 'no_configurado');
-    const setup = req.query.intent === 'crear_contrasena';
-    const totpReauthentication = req.query.intent === 'configurar_2fa';
+    if (!settings) {
+        if (asJson) throw new ApiError(503, 'El acceso con Google aún no está configurado.');
+        return fail(res, 'no_configurado');
+    }
+    const setup = intent === 'crear_contrasena';
+    const totpReauthentication = intent === 'configurar_2fa';
     if (setup || totpReauthentication) {
         const user = req.session.userId ? await prisma.user.findUnique({where:{id:req.session.userId},include:{roles:true,googleIdentity:true}}) : null;
         if (!user || (setup && user.passwordHash !== null) || !user.googleIdentity || (req.session.credentialVersion ?? 0) !== user.credentialVersion ||
-            user.roles.some(role=>role.roleName==='ADMIN'))
+            user.roles.some(role=>role.roleName==='ADMIN')) {
+            if (asJson) throw new ApiError(403, 'No se puede confirmar esta cuenta con Google.');
             return res.redirect(303, front(setup ? 'profile?google_setup_error=no_disponible' : 'profile?google_2fa_error=no_disponible'));
+        }
     }
     // state y nonce vinculan la respuesta al intento; PKCE protege el intercambio.
     const state = randomBytes(32).toString('hex');
@@ -48,10 +56,24 @@ googleAuth.get('/google', async (req, res) => {
     req.session.googleOAuth = { state, nonce, verifier, expiresAt: Date.now() + 10 * 60_000, mode:setup?'setup':totpReauthentication?'totp':'login', ...((setup || totpReauthentication)?{userId:req.session.userId}:{}) };
     await save(req);
     const client = new OAuth2Client({ clientId: settings.clientId, clientSecret: settings.clientSecret, redirectUri: settings.redirectUri });
-    return res.redirect(302, client.generateAuthUrl({
+    const url = client.generateAuthUrl({
         response_type: 'code', scope: ['openid', 'email', 'profile'], state, nonce,
         code_challenge: challenge, code_challenge_method: CodeChallengeMethod.S256, ...((setup || totpReauthentication)?{prompt:'login'}:{})
-    }));
+    });
+    return asJson ? res.json({ success: true, data: { url } }) : res.redirect(302, url);
+}
+
+googleAuth.post('/google/prepare', async (req, res) => {
+    const intent = req.body?.intent ?? '';
+    if (!['', 'crear_contrasena', 'configurar_2fa'].includes(intent)) throw new ApiError(400, 'Solicitud de Google inválida.');
+    await verifyCaptcha(req.body?.captchaToken, 'google');
+    return beginGoogle(req, res, intent, true);
+});
+
+googleAuth.get('/google', async (req, res) => {
+    if (expandedCaptchaEnabled() && (captchaConfig().required || captchaConfig().enabled)) return fail(res, 'captcha_requerido');
+    const intent = typeof req.query.intent === 'string' ? req.query.intent : '';
+    return beginGoogle(req, res, intent, false);
 });
 
 googleAuth.get('/google/callback', async (req, res) => {

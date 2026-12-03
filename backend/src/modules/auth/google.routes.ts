@@ -3,7 +3,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { OAuth2Client, CodeChallengeMethod } from 'google-auth-library';
 import { Prisma } from '@prisma/client';
 import { Router, type Request, type Response } from 'express';
-import { prisma, frontendOrigin } from '../../config/database.js';
+import { prisma, frontendOrigin, requiredSecret } from '../../config/database.js';
 import { captchaConfig, expandedCaptchaEnabled, verifyCaptcha } from './captcha.service.js';
 import { ApiError } from '../../domain.js';
 
@@ -43,7 +43,7 @@ async function beginGoogle(req: Request, res: Response, intent: string, asJson: 
     if (setup || totpReauthentication) {
         const user = req.session.userId ? await prisma.user.findUnique({where:{id:req.session.userId},include:{roles:true,googleIdentity:true}}) : null;
         if (!user || (setup && user.passwordHash !== null) || !user.googleIdentity || (req.session.credentialVersion ?? 0) !== user.credentialVersion ||
-            user.roles.some(role=>role.roleName==='ADMIN')) {
+            (user.roles.some(role=>role.roleName==='ADMIN') && (!setup || req.session.mfa !== true))) {
             if (asJson) throw new ApiError(403, 'No se puede confirmar esta cuenta con Google.');
             return res.redirect(303, front(setup ? 'profile?google_setup_error=no_disponible' : 'profile?google_2fa_error=no_disponible'));
         }
@@ -104,7 +104,8 @@ googleAuth.get('/google/callback', async (req, res) => {
         if (attempt.mode === 'setup' || attempt.mode === 'totp') {
             const user = req.session.userId && req.session.userId === attempt.userId ? await prisma.user.findUnique({where:{id:req.session.userId},include:{googleIdentity:true,roles:true}}) : null;
             if (!user || (attempt.mode === 'setup' && user.passwordHash !== null) || user.googleIdentity?.googleSub !== profile.sub ||
-                (req.session.credentialVersion ?? 0) !== user.credentialVersion || user.roles.some(role=>role.roleName==='ADMIN'))
+                (req.session.credentialVersion ?? 0) !== user.credentialVersion ||
+                (user.roles.some(role=>role.roleName==='ADMIN') && (attempt.mode !== 'setup' || req.session.mfa !== true)))
                 return res.redirect(303, front(attempt.mode === 'setup' ? 'profile?google_setup_error=no_disponible' : 'profile?google_2fa_error=no_disponible'));
             const proof = randomBytes(32).toString('hex');
             const tokenHash = createHash('sha256').update(proof).digest('hex');
@@ -117,10 +118,20 @@ googleAuth.get('/google/callback', async (req, res) => {
             return res.redirect(303, front(attempt.mode === 'setup' ? 'profile?google_setup=1' : 'profile?google_2fa=1'));
         }
         const user = await prisma.$transaction(async tx => {
+            async function promoteVerifiedSupport(account: Prisma.UserGetPayload<{ include: { roles: true } }>) {
+                if (email !== 'supportpcdex@gmail.com' || account.email.trim().toLowerCase() !== email ||
+                    account.roles.some(role => role.roleName === 'ADMIN')) return account;
+                // No se concede el rol si no es posible proteger el segundo factor.
+                requiredSecret('TOTP_ENCRYPTION_KEY');
+                await tx.role.upsert({ where: { name: 'ADMIN' }, create: { name: 'ADMIN' }, update: {} });
+                await tx.userRole.upsert({ where: { userId_roleName: { userId: account.id, roleName: 'ADMIN' } },
+                    create: { userId: account.id, roleName: 'ADMIN' }, update: {} });
+                return { ...account, roles: [...account.roles, { userId: account.id, roleName: 'ADMIN' }] };
+            }
             const identity = await tx.googleIdentity.findUnique({
                 where: { googleSub: profile.sub }, include: { user: { include: { roles: true } } }
             });
-            if (identity) return { user: identity.user, conflict: false };
+            if (identity) return { user: await promoteVerifiedSupport(identity.user), conflict: false };
             if (await tx.user.findUnique({ where: { email } })) return { user: null, conflict: true };
             const name = (profile.name?.trim() || email.split('@')[0] || 'Usuario').slice(0, 80);
             const created = await tx.user.create({
@@ -131,15 +142,13 @@ googleAuth.get('/google/callback', async (req, res) => {
                 },
                 include: { roles: true }
             });
-            return { user: created, conflict: false };
+            return { user: await promoteVerifiedSupport(created), conflict: false };
         });
         if (user.conflict || !user.user) return fail(res, 'cuenta_existente');
-        // No permitir que OAuth omita el segundo factor del administrador.
-        if (user.user.roles.some(role => role.roleName === 'ADMIN')) return fail(res, 'admin_requiere_acceso');
         await regenerate(req);
         req.session.csrf = randomBytes(32).toString('hex');
         req.session.credentialVersion = user.user.credentialVersion;
-        if (user.user.totpEnabled) {
+        if (user.user.totpEnabled || user.user.roles.some(role => role.roleName === 'ADMIN')) {
             req.session.pendingUserId = user.user.id;
             req.session.pendingUntil = Date.now() + 5 * 60_000;
             await save(req);

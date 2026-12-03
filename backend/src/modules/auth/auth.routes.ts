@@ -63,9 +63,12 @@ function password(value: unknown) {
 export const auth = Router();
 auth.get('/session', async (req, res) => {
     req.session.csrf ??= randomBytes(32).toString('hex');
+    const pendingTotp = !!req.session.pendingUserId && !!req.session.pendingUntil && req.session.pendingUntil > Date.now();
+    const pendingUser = pendingTotp ? await pending(req) : null;
     res.json({
         success: true, data: {
-            user: await userFor(req), csrfToken: req.session.csrf, pendingTotp: !!req.session.pendingUserId && !!req.session.pendingUntil && req.session.pendingUntil > Date.now(),
+            user: await userFor(req), csrfToken: req.session.csrf, pendingTotp,
+            pendingTotpNeedsSetup: !!pendingUser && !pendingUser.totpEnabled,
             emailVerificationRequired: process.env.REQUIRE_EMAIL_VERIFICATION === 'true'
         }
     });
@@ -370,6 +373,7 @@ auth.post('/perfil/contrasena/crear', requireUser, async (req, res) => {
     if (!proof || !/^[a-f0-9]{64}$/.test(proof)) throw new ApiError(403, 'Confirma tu cuenta con Google antes de crear una contraseña.');
     const user = await userFor(req);
     if (!user) throw new ApiError(401, 'Inicia sesión para continuar.');
+      if (user.roles.includes('ADMIN') && !user.mfa) throw new ApiError(403, 'Se requiere el segundo factor administrativo.');
     const current = await prisma.user.findUnique({where:{id:user.id}});
     if (!current || current.passwordHash !== null) throw new ApiError(409, 'La cuenta ya tiene contraseña o cambió.');
     const hash = await hashPassword(next), tokenHash = createHash('sha256').update(proof).digest('hex');

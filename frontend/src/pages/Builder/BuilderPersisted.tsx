@@ -196,6 +196,23 @@ export default function BuilderPage({ items, selection, setSelection, budget, se
    {([['manual', 'Manual'], ['automatic', 'Automático'], ['mixed', 'Mixto']] as const).map(([value, label]) => <button key={value} type="button" className={mode === value ? 'module-button selected' : 'module-button'} aria-pressed={mode === value} onClick={() => changeMode(value)}>{label}</button>)}
   </div>
 
+  {generated && mode !== 'manual' && <section className="panel p-6 module-section builder-proposal" aria-live="polite">
+   <h2>Propuesta para revisar</h2>
+   {generated.budgetVerifiable && generated.total !== null ? <><p className="card-price-label">TOTAL ESTIMADO · COP</p><div className="price">{formatCOP(generated.total)}</div></> : <><p className="card-price-label">SUBTOTAL DE COMPONENTES CON PRECIO · COP</p><div className="price">{formatCOP(generated.subtotal)}</div><p role="alert" className="field-error">Presupuesto no verificable: hay componentes sin precio.</p></>}
+   <span className={`chip ${generated.compatibility.status === 'COMPATIBLE' ? 'cyan' : 'amber'}`}>{statusLabel(generated.compatibility.status)}</span>
+   <div className="home-cards">{generated.components.map(item => <article key={item.id}>
+    <ComponentImage item={item} variant="card"/>
+    <span className="chip">{item.category}</span><h3>{item.name}</h3><p>{item.brand} · {item.price === null ? 'Precio desconocido' : formatCOP(item.price)}</p>
+    {generated.fixedIds.includes(item.id) && <span className="chip cyan">Pieza fijada · conservada</span>}
+    <p className="muted">{item.badge}</p>
+   </article>)}</div>
+   {generated.warnings.map((warning, index) => <p className="muted" key={index}>{warning}</p>)}
+   <div className="diagnostics">{generated.compatibility.checks.map(check => <div className={`diagnostic ${check.status === 'INCOMPATIBLE' ? 'error' : check.status === 'COMPATIBLE' ? 'pass' : 'warning'}`} key={check.rule}><strong>{check.rule} / {check.status}</strong><p>{check.message}</p></div>)}</div>
+   <p className="muted">{generated.compatibility.scope}</p>
+   <label className="module-field">Nombre de la configuración<input required maxLength={100} value={name} onChange={event => { setName(event.target.value); setProposalDirty(true) }}/></label>
+   <button className="auth-submit" disabled={busy || !name.trim()} onClick={() => void saveGenerated()}><Save size={16}/>{busy ? 'Guardando…' : generated.budgetVerifiable ? 'Guardar configuración privada' : 'Guardar borrador privado'}</button>
+  </section>}
+
   <fieldset disabled={busy} className="builder-grid" style={{ border: 0, padding: 0, minWidth: 0 }}>
    {mode === 'manual' ? <section className="panel p-6">
     <h3>Selección manual de componentes</h3>
@@ -223,8 +240,10 @@ export default function BuilderPage({ items, selection, setSelection, budget, se
      </div>
     })}
     {mode === 'automatic' && <p className="muted">PCdex buscará una pieza para cada una de las ocho categorías según el perfil y la compatibilidad. Puede incluir piezas sin precio si hacen falta para completar una propuesta compatible; en ese caso el presupuesto no será verificable.</p>}
-    <section className="module-section" aria-label="Componentes sin precio">
-     <h3>Componentes sin precio estipulado <span className="chip amber">{unpricedComponents.length}</span></h3>
+    <details className="builder-unpriced">
+     <summary>Explorar componentes sin precio <span className="chip amber">{unpricedComponents.length}</span></summary>
+     <section className="module-section" aria-label="Componentes sin precio">
+     <h3>Componentes sin precio estipulado</h3>
      <p className="muted">Puedes fijarlas en el modo mixto o permitir que el modo automático las considere. Si una propuesta incluye alguna, se mostrará el subtotal conocido y la advertencia de presupuesto no verificable.</p>
      <div className="module-filters">
       <label className="module-field">Buscar componente<input type="search" value={catalogQuery} onChange={event => setCatalogQuery(event.target.value)} placeholder="Nombre, marca o categoría"/></label>
@@ -236,7 +255,8 @@ export default function BuilderPage({ items, selection, setSelection, budget, se
       <p className="muted">Sin precio estipulado. Su inclusión hace que el presupuesto no sea verificable.</p>
       {mode === 'mixed' && <button type="button" className="module-button" onClick={async () => { if (!await confirmProposalReplacement('Cambiar una pieza fijada')) return; setFixedSelection(previous => ({ ...previous, [item.category]: item.id })); setProposalDirty(true) }}>{fixedSelection[item.category] === item.id ? 'Pieza fijada' : 'Fijar para el modo mixto'}</button>}
      </article>)}</div>}
-    </section>
+     </section>
+    </details>
    </section>}
 
    <aside className="panel p-6">
@@ -263,23 +283,6 @@ export default function BuilderPage({ items, selection, setSelection, budget, se
     </>}
    </aside>
   </fieldset>
-
-  {generated && mode !== 'manual' && <section className="panel p-6 module-section" aria-live="polite">
-   <h2>Propuesta para revisar</h2>
-   {generated.budgetVerifiable && generated.total !== null ? <><p className="card-price-label">TOTAL ESTIMADO · COP</p><div className="price">{formatCOP(generated.total)}</div></> : <><p className="card-price-label">SUBTOTAL DE COMPONENTES CON PRECIO · COP</p><div className="price">{formatCOP(generated.subtotal)}</div><p role="alert" className="field-error">Presupuesto no verificable: hay componentes sin precio.</p></>}
-   <span className={`chip ${generated.compatibility.status === 'COMPATIBLE' ? 'cyan' : 'amber'}`}>{statusLabel(generated.compatibility.status)}</span>
-   <div className="home-cards">{generated.components.map(item => <article key={item.id}>
-    <ComponentImage item={item} variant="card"/>
-    <span className="chip">{item.category}</span><h3>{item.name}</h3><p>{item.brand} · {item.price === null ? 'Precio desconocido' : formatCOP(item.price)}</p>
-    {generated.fixedIds.includes(item.id) && <span className="chip cyan">Pieza fijada · conservada</span>}
-    <p className="muted">{item.badge}</p>
-   </article>)}</div>
-   {generated.warnings.map((warning, index) => <p className="muted" key={index}>{warning}</p>)}
-   <div className="diagnostics">{generated.compatibility.checks.map(check => <div className={`diagnostic ${check.status === 'INCOMPATIBLE' ? 'error' : check.status === 'COMPATIBLE' ? 'pass' : 'warning'}`} key={check.rule}><strong>{check.rule} / {check.status}</strong><p>{check.message}</p></div>)}</div>
-   <p className="muted">{generated.compatibility.scope}</p>
-   <label className="module-field">Nombre de la configuración<input required maxLength={100} value={name} onChange={event => { setName(event.target.value); setProposalDirty(true) }}/></label>
-   <button className="auth-submit" disabled={busy || !name.trim()} onClick={() => void saveGenerated()}><Save size={16}/>{busy ? 'Guardando…' : generated.budgetVerifiable ? 'Guardar configuración privada' : 'Guardar borrador privado'}</button>
-  </section>}
 
   <div className="catalog-results-heading"><h2>Mis configuraciones privadas <span>{user ? builds.length : 0}</span></h2></div>
   {!user ? <p>Inicia sesión para recuperar tus ensambles.</p> : <div className="home-cards">{builds.map(build => <article key={build.id}>

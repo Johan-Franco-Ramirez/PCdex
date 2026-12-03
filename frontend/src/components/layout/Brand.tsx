@@ -1,4 +1,14 @@
 /* PCdex: Renderiza la identidad visual compartida de PCdex. */
-import { Cpu } from 'lucide-react'
-/** Renderiza la marca visual compartida por las pantallas. */
-export default function Brand() { return <div className="auth-brand"><Cpu size={27}/><span>PC<span>Dex</span><sup>®</sup></span></div> }
+type BrandProps = { variant?: 'full' | 'icon' }
+
+/** Renderiza el logo horizontal o el isotipo de PCdex. */
+export default function Brand({ variant = 'full' }: BrandProps) {
+ const icon = variant === 'icon'
+ return <div className={`auth-brand ${icon ? 'auth-brand-icon-wrap' : ''}`}>
+  <img
+   className={icon ? 'auth-brand-icon' : 'auth-brand-full'}
+   src={icon ? '/logo-pcdex-icon.png' : '/logo-full-pcdex-transparente.png'}
+   alt="PCdex"
+  />
+ </div>
+}

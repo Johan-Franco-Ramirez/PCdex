@@ -1,5 +1,9 @@
 # Estado de PCdex
 
+> **3 de diciembre de 2026 — actualización desde main:** la rama local mejoras-interfaz integró origin/main hasta 7e4b673 en el merge a9dbac5. Los cambios locales de interfaz fueron restaurados; el stash previo se conserva. Las pruebas posteriores a la integración están pendientes. No se hizo push.
+
+> **3 de diciembre de 2026 — interfaz y marca:** en la rama local mejoras-interfaz se conectó el logo horizontal y el icono al frontend; una variante transparente evita que el patrón de cuadros tape el fondo. Vite sirve el PNG y el módulo de marca con HTTP 200. En automático/mixto, la propuesta se ubica antes del formulario y el catálogo de piezas sin precio queda plegado. Falta build, lint y revisión visual en navegador. Ver [detalle](mejoras-interfaz-2026-12-03.md).
+
 > **2 de diciembre de 2026 — CAPTCHA ampliado:** se preparó protección para registro, recuperación y Google, además del acceso con contraseña. Compilaciones y pruebas simuladas pasaron; faltan publicación escalonada y pruebas con proveedores reales. Ver [detalle](captcha-flujos-2026-12-02.md).
 
 > **2 de diciembre de 2026 — ejecución local:** Docker Desktop se inició y el perfil `app` levantó MySQL, backend y frontend; los tres están `healthy`. La web responde 200, `/health/ready` está `ready`, el catálogo entrega 75 piezas y CAPTCHA figura habilitado/obligatorio con clave pública presente. Suites de backend (3/3) y frontend pasaron con servicios simulados. Playwright E2E quedó inconcluso y se interrumpió sin cambios de datos; Google, TOTP interactivo, CAPTCHA real y chatbot con proveedor real no se probaron. Sin migraciones ni borrado de volúmenes; se conservaron cambios locales Git. Ver [diagnóstico](diagnostico-arranque-2026-12-02.md).

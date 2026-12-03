@@ -26,6 +26,8 @@ Esta carpeta reúne los registros de trabajo y las guías técnicas del equipo. 
 
 ## Cambios y verificaciones
 
+- [Logo y organización del constructor automático/mixto — 3 de diciembre](mejoras-interfaz-2026-12-03.md)
+
 - [Arranque y verificación local — 2 de diciembre](diagnostico-arranque-2026-12-02.md)
 
 - [Verificación en dos pasos para usuarios — 2 de diciembre](verificacion-dos-pasos-2026-12-02.md)

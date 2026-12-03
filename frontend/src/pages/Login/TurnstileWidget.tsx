@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 
+export type CaptchaAction = 'login' | 'register' | 'recovery' | 'google'
 type TurnstileOptions = {
  sitekey:string
- action:'login'
+ action:CaptchaAction
  callback:(token:string)=>void
  'expired-callback':()=>void
  'error-callback':()=>void
@@ -29,7 +30,7 @@ function loadTurnstile(){
  return scriptPromise
 }
 
-export default function TurnstileWidget({siteKey,onToken,onError}:{siteKey:string;onToken:(token:string)=>void;onError:(message:string)=>void}){
+export default function TurnstileWidget({siteKey,action='login',onToken,onError}:{siteKey:string;action?:CaptchaAction;onToken:(token:string)=>void;onError:(message:string)=>void}){
  const container=useRef<HTMLDivElement>(null)
  useEffect(()=>{
   let active=true,widgetId:string|undefined
@@ -38,13 +39,13 @@ export default function TurnstileWidget({siteKey,onToken,onError}:{siteKey:strin
    if(!active||!container.current||!window.turnstile)return
    widgetId=window.turnstile.render(container.current,{
     sitekey:siteKey,
-    action:'login',
+    action,
     callback:onToken,
     'expired-callback':()=>onToken(''),
     'error-callback':()=>{onToken('');onError('No se pudo validar el CAPTCHA. Recárgalo e inténtalo de nuevo.')},
    })
   }).catch(()=>{if(active)onError('No se pudo cargar el CAPTCHA. Comprueba tu conexión y vuelve a intentarlo.')})
   return()=>{active=false;if(widgetId&&window.turnstile)window.turnstile.remove(widgetId)}
- },[siteKey,onToken,onError])
+ },[siteKey,action,onToken,onError])
  return <div className="module-field" aria-label="Verificación CAPTCHA"><div ref={container}/></div>
 }

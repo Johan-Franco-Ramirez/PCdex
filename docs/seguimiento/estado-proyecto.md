@@ -1,6 +1,6 @@
 # Estado de PCdex
 
-> **2 de diciembre de 2026 — validaciones frontend:** se separó el hook `useConfirmation` y su contexto del componente `ConfirmationProvider` para corregir ESLint Fast Refresh. Pasaron lint, build, pruebas frontend y enlaces de tiendas en la rama local `corregir-fast-refresh-confirmacion`, basada en `origin/main` (`c32be20`). Pendiente autorización para publicar la rama y que GitHub repita el workflow. Ver [detalle](correccion-fast-refresh-confirmacion-2026-12-02.md).
+> **2 de diciembre de 2026 — CAPTCHA ampliado:** se preparó protección para registro, recuperación y Google, además del acceso con contraseña. Compilaciones y pruebas simuladas pasaron; faltan publicación escalonada y pruebas con proveedores reales. Ver [detalle](captcha-flujos-2026-12-02.md).
 
 > **2 de diciembre de 2026 — ejecución local:** Docker Desktop se inició y el perfil `app` levantó MySQL, backend y frontend; los tres están `healthy`. La web responde 200, `/health/ready` está `ready`, el catálogo entrega 75 piezas y CAPTCHA figura habilitado/obligatorio con clave pública presente. Suites de backend (3/3) y frontend pasaron con servicios simulados. Playwright E2E quedó inconcluso y se interrumpió sin cambios de datos; Google, TOTP interactivo, CAPTCHA real y chatbot con proveedor real no se probaron. Sin migraciones ni borrado de volúmenes; se conservaron cambios locales Git. Ver [diagnóstico](diagnostico-arranque-2026-12-02.md).
 
@@ -228,3 +228,28 @@ Actualización de continuidad del 27 de noviembre: integración aún incompleta;
 Actualización: ESLint del formulario de administración pasó en un contenedor temporal sin red; permanecen pendientes las pruebas con proveedores reales y el reinicio completo de Docker.
 
 30 de noviembre: reinicio real de Docker Desktop ensayado; servicios recuperados y 75 componentes disponibles. SMTP verificó conexión y autenticación sin enviar correo. Pendientes Google real, envío a destinatario autorizado e IA real; ver bitácora.
+
+1 de diciembre: acceso Google devuelve `redirect_uri_mismatch`; Compose configura retorno local `http://localhost:8081/api/auth/google/callback`, pendiente comparar con Google Cloud y con la URL efectiva del servicio. SMTP aceptó un correo de prueba, pendiente confirmar recepción. Ollama pequeño respondió en prueba local con memoria simulada; sigue pendiente recorrido real integrado. Ver bitácora.
+
+
+1 de diciembre: Docker sirve el código 1d662be; el constructor automático y mixto pasó una prueba de navegador con API simulada. Los servicios responden en http://localhost:8081 y MySQL conserva su contenedor con 13 migraciones al día. Los documentos locales se preservaron. Falta comprobar con una cuenta real los modos manual, automático y mixto.
+
+
+2 de diciembre: validación de contraseñas y cross-spawn corregidos y probados en aislamiento. No hay despliegue validado en Vercel, Render o Aiven; revisar [preparación y pendientes](despliegue-vercel-render-aiven-2026-12-02.md). Estado global de Git pendiente por error de lectura de OneDrive.
+
+
+2 de diciembre, revisión posterior: las actualizaciones compatibles del frontend pasaron pruebas y npm audit indicó cero alertas críticas o altas y nueve moderadas. GitHub main c32be2 incluye tres commits aún no conciliados con cambios locales, entre ellos recuperación de contraseña y una migración adicional. No se ha desplegado.
+
+### Preparación para Vercel, Render y Aiven (2 de diciembre)
+
+La carpeta oficial conserva cambios de seguridad locales y eliminaciones intencionales. El main remoto c32be20 contiene recuperación, CAPTCHA y una migración adicionales que aún no se han integrado oficialmente. En una base MySQL desechable se aplicaron 14 migraciones y pasaron las pruebas de cuentas, recuperación y favoritos con Google y correo simulados. Pendientes: validar e integrar main sin perder cambios, comprobar proveedores y HTTPS reales, revisar las tres alertas altas transitivas de Prisma y nueve moderadas del frontend, y obtener autorización concreta antes de migrar datos reales.
+
+La recuperación de main se reforzó en la copia de integración para invalidar enlaces al cambiar correo o contraseña. Se comprobó en MySQL aislado, junto con una restauración simulada desde 13 migraciones y actualización a 14, conservando datos ficticios de usuario, favoritos, ensamble y chat. La carpeta oficial aún no incluye esa función y la base de trabajo no se ha migrado.
+
+### Integración local — 2 de diciembre
+
+La carpeta oficial contiene los archivos revisados de main c32be20 y la corrección local de recuperación; el código coincide con la copia verificada. La integración quedó registrada en el commit local 80de3aa; el push requiere autorización. Antes de publicar: revisar tres alertas altas de backend y nueve moderadas de frontend, configurar y probar Render/Vercel/Aiven y proveedores reales, y contar con autorización expresa y respaldo verificable para cualquier cambio de base real.
+
+### Respaldo de datos locales — 2 de diciembre
+
+El respaldo del volumen local detenido se restauró y consultó en aislamiento: cinco cuentas, 75 componentes, cinco ensambles y 13 migraciones. En la copia se ensayó la migración a 14, conservando esos totales. La base original y Aiven no se modificaron; resta verificar el destino, los accesos y autorizar cualquier traslado real.

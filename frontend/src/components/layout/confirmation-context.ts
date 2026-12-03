@@ -7,9 +7,7 @@ export type ConfirmOptions = {
  cancelLabel?: string
  tone?: 'warning' | 'danger'
 }
-
 export type ConfirmAction = (options: ConfirmOptions) => Promise<boolean>
-
 export const ConfirmationContext = createContext<ConfirmAction | null>(null)
 
 export function useConfirmation() {

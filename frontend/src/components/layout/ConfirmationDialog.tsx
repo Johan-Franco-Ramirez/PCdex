@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { ShieldAlert } from 'lucide-react'
 import { ConfirmationContext, type ConfirmAction, type ConfirmOptions } from './confirmation-context'
+import { ShieldAlert } from 'lucide-react'
 import './confirmation-dialog.css'
 
 export function ConfirmationProvider({ children }: { children: ReactNode }) {

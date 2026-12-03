@@ -10,7 +10,7 @@ import { hashPassword, checkPassword, encrypt, decrypt, newTotp, totpStep } from
 import { googleAuth } from './google.routes.js';
 import { requestEmailCode, reserveEmailCode } from './email-verification.js';
 import { cookieSecureFlag } from './session.js';
-import { captchaConfig, verifyLoginCaptcha } from './captcha.service.js';
+import { captchaConfig, verifyAdditionalCaptcha, verifyLoginCaptcha } from './captcha.service.js';
 import { consumePasswordReset, GENERIC_RESPONSE, requestPasswordReset } from './password-reset.js';
 /** Obtiene el usuario correspondiente a la sesión y devuelve los datos necesarios para autorización. */
 export async function userFor(req: Request) {
@@ -56,6 +56,8 @@ function email(value: unknown) {
 function password(value: unknown) {
     if (typeof value !== 'string' || value.length < 12 || value.length > 128)
         throw new ApiError(400, 'La contraseña debe tener entre 12 y 128 caracteres.');
+    if (!/\S/u.test(value))
+        throw new ApiError(400, 'La contraseña no puede contener solo espacios.');
     return value;
 }
 export const auth = Router();
@@ -89,8 +91,9 @@ const passwordResetConfirmLimit = rateLimit({
 });
 auth.post('/password-reset/request', passwordResetRequestLimit, async (req, res) => {
     const v = object(req.body);
-    if (Object.keys(v).some(key => key !== 'email')) throw new ApiError(400, 'Datos de recuperación inválidos.');
+    if (Object.keys(v).some(key => !['email', 'captchaToken'].includes(key))) throw new ApiError(400, 'Datos de recuperación inválidos.');
     const normalized = email(v.email);
+    await verifyAdditionalCaptcha(v.captchaToken, 'recovery');
     void requestPasswordReset(normalized).catch(() => {
         // No registrar correo, token ni detalles SMTP; la respuesta pública es uniforme.
         console.error('No se pudo procesar una solicitud de recuperación de contraseña.');
@@ -99,16 +102,19 @@ auth.post('/password-reset/request', passwordResetRequestLimit, async (req, res)
 });
 auth.post('/password-reset/confirm', passwordResetConfirmLimit, async (req, res) => {
     const v = object(req.body);
-    if (Object.keys(v).some(key => !['token', 'newPassword'].includes(key)))
+    if (Object.keys(v).some(key => !['token', 'newPassword', 'captchaToken'].includes(key)))
         throw new ApiError(400, 'Datos de recuperación inválidos.');
     const nextPassword = password(v.newPassword);
+    await verifyAdditionalCaptcha(v.captchaToken, 'recovery');
     await consumePasswordReset(v.token, nextPassword);
     res.json({ success: true, data: { message: 'Tu contraseña cambió. Ya puedes iniciar sesión.' } });
 });
 auth.post('/verification/email', async (req, res) => {
     if (process.env.REQUIRE_EMAIL_VERIFICATION !== 'true')
         throw new ApiError(503, 'La verificación por correo aún no está activada.');
-    const normalized = email(object(req.body).email);
+    const value = object(req.body);
+    const normalized = email(value.email);
+    await verifyAdditionalCaptcha(value.captchaToken, 'register');
     await requestEmailCode(normalized);
     res.status(202).json({ success: true, data: { message: 'Si el correo puede registrarse, recibirás un código.' } });
 });
@@ -117,6 +123,7 @@ auth.post('/register', async (req, res) => {
     if ('roles' in v || 'role' in v)
         throw new ApiError(400, 'El registro público no admite roles.');
     const normalized = email(v.email), username = text(v.username, 'username', 80), pass = password(v.password);
+    await verifyAdditionalCaptcha(v.captchaToken, 'register');
     if (await prisma.user.findUnique({
         where: {
             email: normalized
@@ -407,6 +414,8 @@ auth.patch('/perfil/correo', requireUser, async (req, res) => {
                 data:{email:nextEmail,credentialVersion:{increment:1}},
             });
             if (changed.count !== 1) throw new ApiError(409, 'La cuenta cambió; vuelve a intentarlo.');
+            // Los enlaces enviados al correo anterior dejan de ser válidos con el cambio.
+            await tx.passwordReset.deleteMany({where:{userId:current.id}});
         }, {isolationLevel:'Serializable'});
     } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')
@@ -437,11 +446,15 @@ auth.patch('/perfil/contrasena', requireUser, async (req, res) => {
     if (!current?.passwordHash || !await checkPassword(v.currentPassword, current.passwordHash))
         throw new ApiError(401, 'No se pudo verificar la contraseña actual.');
     const nextHash = await hashPassword(next);
-    const changed = await prisma.user.updateMany({
-        where:{id:current.id,passwordHash:current.passwordHash,credentialVersion:current.credentialVersion},
-        data:{passwordHash:nextHash,credentialVersion:{increment:1}},
-    });
-    if (changed.count !== 1) throw new ApiError(409, 'La cuenta cambió; vuelve a intentarlo.');
+    await prisma.$transaction(async tx => {
+        const changed = await tx.user.updateMany({
+            where:{id:current.id,passwordHash:current.passwordHash,credentialVersion:current.credentialVersion},
+            data:{passwordHash:nextHash,credentialVersion:{increment:1}},
+        });
+        if (changed.count !== 1) throw new ApiError(409, 'La cuenta cambió; vuelve a intentarlo.');
+        // Revoca de forma atómica los enlaces emitidos antes de esta contraseña.
+        await tx.passwordReset.deleteMany({where:{userId:current.id}});
+    }, {isolationLevel:'Serializable'});
     const mfa = req.session.mfa === true;
     await regenerate(req);
     req.session.userId = current.id;

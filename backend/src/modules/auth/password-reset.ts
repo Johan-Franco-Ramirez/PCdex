@@ -37,38 +37,36 @@ export async function requestPasswordReset(email: string): Promise<void> {
     const mail = mailTransport();
     if (!mail) return;
 
-    const user = await prisma.user.findUnique({
-        where: { email },
-        select: { id: true, passwordHash: true },
-    });
-    if (!user?.passwordHash) return; // Incluye cuentas inexistentes y cuentas solo Google.
-
     const now = new Date();
-    const existing = await prisma.passwordReset.findUnique({
-        where: { userId: user.id },
-        select: { createdAt: true },
-    });
-    if (existing && existing.createdAt.getTime() > now.getTime() - REQUEST_COOLDOWN_MS) return;
-
     const token = randomBytes(32).toString('base64url');
     const tokenHash = hashToken(token);
     const expiresAt = new Date(now.getTime() + TOKEN_TTL_MS);
-    if (existing) {
-        const reserved = await prisma.passwordReset.updateMany({
-            where: { userId: user.id, createdAt: { lte: new Date(now.getTime() - REQUEST_COOLDOWN_MS) } },
-            data: { tokenHash, createdAt: now, expiresAt },
-        });
-        if (reserved.count !== 1) return;
-    } else {
-        try {
-            await prisma.passwordReset.create({ data: { userId: user.id, tokenHash, createdAt: now, expiresAt } });
-        } catch (error) {
-            // Si dos solicitudes llegan juntas, solo la primera reserva el enlace.
-            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return;
-            throw error;
-        }
+    let userId: string | null;
+    try {
+        // Reserva y comprueba el correo en una sola transacción para evitar emitir
+        // enlaces después de un cambio concurrente de contraseña o dirección.
+        userId = await prisma.$transaction(async tx => {
+            const user = await tx.user.findUnique({ where: { email }, select: { id: true, passwordHash: true } });
+            if (!user?.passwordHash) return null;
+            const existing = await tx.passwordReset.findUnique({ where: { userId: user.id }, select: { createdAt: true } });
+            if (existing && existing.createdAt.getTime() > now.getTime() - REQUEST_COOLDOWN_MS) return null;
+            if (existing) {
+                const reserved = await tx.passwordReset.updateMany({
+                    where: { userId: user.id, createdAt: { lte: new Date(now.getTime() - REQUEST_COOLDOWN_MS) } },
+                    data: { tokenHash, createdAt: now, expiresAt },
+                });
+                if (reserved.count !== 1) return null;
+            } else {
+                await tx.passwordReset.create({ data: { userId: user.id, tokenHash, createdAt: now, expiresAt } });
+            }
+            return user.id;
+        }, { isolationLevel: 'Serializable' });
+    } catch (error) {
+        // Dos solicitudes concurrentes pueden competir por la misma reserva.
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return;
+        throw error;
     }
-
+    if (!userId) return;
     const frontendUrl = new URL(process.env.FRONTEND_URL || 'http://localhost:8081');
     frontendUrl.hash = `/login?reset_token=${encodeURIComponent(token)}`;
     try {
@@ -79,7 +77,7 @@ export async function requestPasswordReset(email: string): Promise<void> {
             text: `Recibimos una solicitud para cambiar tu contraseña de PCdex. Abre este enlace dentro de los próximos 30 minutos:\n\n${frontendUrl.toString()}\n\nSi no solicitaste el cambio, ignora este mensaje.`,
         });
     } catch (error) {
-        await prisma.passwordReset.deleteMany({ where: { userId: user.id, tokenHash } });
+        await prisma.passwordReset.deleteMany({ where: { userId, tokenHash } });
         throw error;
     } finally {
         mail.transport.close();

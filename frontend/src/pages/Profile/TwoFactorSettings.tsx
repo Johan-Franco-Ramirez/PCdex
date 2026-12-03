@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { api, type AuthUser } from '../../services/api'
+import GoogleChallengeButton from '../Login/GoogleChallengeButton'
 
-const googleReauthenticationUrl = `${(import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')}/api/auth/google?intent=configurar_2fa`
 
 /** Permite activar o desactivar TOTP de seis dígitos para una cuenta normal. */
 export default function TwoFactorSettings({ user, onUser }: { user: AuthUser; onUser: (user: AuthUser) => void }) {
@@ -75,7 +75,7 @@ export default function TwoFactorSettings({ user, onUser }: { user: AuthUser; on
   {!enabled && !secret && <form onSubmit={startSetup}>
    {hasPassword ? <label className="module-field">Contraseña actual<input type="password" value={password} onChange={event=>setPassword(event.target.value)} autoComplete="current-password" required maxLength={128}/></label> : googleConnected ? <p className="muted">Confirma la cuenta de Google vinculada antes de mostrar la clave de configuración.</p> : <p className="muted">Esta cuenta no tiene contraseña ni una cuenta Google vinculada para confirmar la identidad.</p>}
    {error&&<p className="field-error" role="alert">{error}</p>}
-   {hasPassword ? <button className="auth-submit profile-save" type="submit" disabled={busy}>{busy?'Comprobando…':'Configurar segundo factor'}</button> : googleConnected ? <a className="module-button" href={googleReauthenticationUrl}>Confirmar con Google</a> : null}
+   {hasPassword ? <button className="auth-submit profile-save" type="submit" disabled={busy}>{busy?'Comprobando…':'Configurar segundo factor'}</button> : googleConnected ? <GoogleChallengeButton intent="configurar_2fa" label="Confirmar con Google"/> : null}
   </form>}
   {secret && <form onSubmit={confirmSetup}>
    <h3>Vincula tu aplicación</h3><p className="muted">Abre el enlace en una aplicación compatible o introduce manualmente esta clave. Solo se muestra durante la configuración.</p>
@@ -85,7 +85,7 @@ export default function TwoFactorSettings({ user, onUser }: { user: AuthUser; on
    <button className="auth-submit profile-save" type="submit" disabled={busy||code.length!==6}>{busy?'Verificando…':'Confirmar y activar'}</button>
   </form>}
   {enabled && <form onSubmit={disable}>
-   {hasPassword ? <label className="module-field">Contraseña actual<input type="password" value={password} onChange={event=>setPassword(event.target.value)} autoComplete="current-password" required maxLength={128}/></label> : googleConnected && !googleConfirmed ? <><p className="muted">Confirma de nuevo la cuenta de Google vinculada para desactivar esta protección.</p><a className="module-button" href={googleReauthenticationUrl}>Confirmar con Google</a></> : null}
+   {hasPassword ? <label className="module-field">Contraseña actual<input type="password" value={password} onChange={event=>setPassword(event.target.value)} autoComplete="current-password" required maxLength={128}/></label> : googleConnected && !googleConfirmed ? <><p className="muted">Confirma de nuevo la cuenta de Google vinculada para desactivar esta protección.</p><GoogleChallengeButton intent="configurar_2fa" label="Confirmar con Google"/></> : null}
    <label className="module-field">Código actual<input value={code} onChange={event=>setCode(event.target.value.replace(/\D/g,'').slice(0,6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required/></label>
    {error&&<p className="field-error" role="alert">{error}</p>}
    <button className="module-button" type="submit" disabled={busy||code.length!==6||(!hasPassword&&!googleConfirmed)}>{busy?'Verificando…':'Desactivar segundo factor'}</button>

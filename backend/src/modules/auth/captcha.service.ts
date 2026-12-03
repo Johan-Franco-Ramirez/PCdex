@@ -12,8 +12,10 @@ export function captchaConfig() {
     };
 }
 
-/** Valida en el servidor el token de Turnstile antes de permitir el acceso. */
-export async function verifyLoginCaptcha(token: unknown) {
+export type CaptchaAction = 'login' | 'register' | 'recovery' | 'google';
+
+/** Valida el token en Cloudflare y lo vincula a la acción y al dominio previstos. */
+export async function verifyCaptcha(token: unknown, action: CaptchaAction) {
     const config = captchaConfig();
     const hasSiteKey = Boolean(env.TURNSTILE_SITE_KEY);
     const hasSecretKey = Boolean(env.TURNSTILE_SECRET_KEY);
@@ -50,7 +52,15 @@ export async function verifyLoginCaptcha(token: unknown) {
     }
     const allowCloudflareTestResponse = env.TURNSTILE_TEST_MODE && process.env.NODE_ENV !== 'production'
         && result.hostname === 'example.com' && result.action === undefined;
-    if (result.success !== true || (!allowCloudflareTestResponse && (result.action !== 'login' || result.hostname !== expectedHostname))) {
+    if (result.success !== true || (!allowCloudflareTestResponse && (result.action !== action || result.hostname !== expectedHostname))) {
         throw new ApiError(401, 'La verificación CAPTCHA venció o no es válida. Inténtalo de nuevo.');
     }
+}
+
+export const verifyLoginCaptcha = (token: unknown) => verifyCaptcha(token, 'login');
+
+// Permite desplegar backend y frontend por etapas; la protección queda activa por defecto.
+export const expandedCaptchaEnabled = () => process.env.AUTH_CAPTCHA_EXPANDED !== 'false';
+export async function verifyAdditionalCaptcha(token: unknown, action: Exclude<CaptchaAction, 'login'>) {
+    if (expandedCaptchaEnabled()) await verifyCaptcha(token, action);
 }

@@ -57,7 +57,16 @@ export default function AuthForm({ mode, onSuccess, navigate }: { mode: 'login' 
 
  useEffect(() => {
   let active = true
-  void session().then(data => { if (active) { setEmailRequired(data.emailVerificationRequired === true); if (data.pendingTotp) setPending(true) } })
+  void session().then(async data => { if (active) {
+   setEmailRequired(data.emailVerificationRequired === true)
+   if (data.pendingTotp) {
+    setPending(true)
+    if (data.pendingTotpNeedsSetup) {
+     const enrollment = await api<{ secret: string; uri: string }>('/api/auth/totp/setup', 'POST', {})
+     if (active) { setSecret(enrollment.secret); setUri(enrollment.uri) }
+    }
+   }
+  } })
    .catch(() => { if (active) setError('No se pudo comprobar la configuración del registro.') })
   return () => { active = false }
  }, [])

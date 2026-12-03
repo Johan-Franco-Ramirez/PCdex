@@ -4,6 +4,8 @@ Esta carpeta reúne los registros de trabajo y las guías técnicas del equipo. 
 
 ## Estado y planificación
 
+- [Turnstile en flujos de autenticación y despliegue por etapas](captcha-flujos-2026-12-02.md)
+
 - [Finalización visual del catálogo de 75 componentes del 29 de noviembre](catalogo-imagenes-final.md)
 
 - [Docker en 8081, recuperación del proxy y acceso con Google, 29 de noviembre](correccion-docker-frontend-urls.md)

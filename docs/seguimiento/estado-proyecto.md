@@ -1,5 +1,7 @@
 # Estado de PCdex
 
+> **2 de diciembre de 2026 — CAPTCHA ampliado:** se preparó protección para registro, recuperación y Google, además del acceso con contraseña. Compilaciones y pruebas simuladas pasaron; faltan publicación escalonada y pruebas con proveedores reales. Ver [detalle](captcha-flujos-2026-12-02.md).
+
 > **2 de diciembre de 2026 — ejecución local:** Docker Desktop se inició y el perfil `app` levantó MySQL, backend y frontend; los tres están `healthy`. La web responde 200, `/health/ready` está `ready`, el catálogo entrega 75 piezas y CAPTCHA figura habilitado/obligatorio con clave pública presente. Suites de backend (3/3) y frontend pasaron con servicios simulados. Playwright E2E quedó inconcluso y se interrumpió sin cambios de datos; Google, TOTP interactivo, CAPTCHA real y chatbot con proveedor real no se probaron. Sin migraciones ni borrado de volúmenes; se conservaron cambios locales Git. Ver [diagnóstico](diagnostico-arranque-2026-12-02.md).
 
 > **2 de diciembre de 2026 — diálogos visuales:** las confirmaciones internas del constructor, navegación, ensambles, chat y administración ahora usan un modal con estética de PCdex. Compilación frontend correcta; se reconstruyó solo frontend y Compose lo reportó `healthy`. Backend y MySQL no se recrearon. El aviso de cerrar/recargar pestaña sigue siendo nativo del navegador. No hubo pruebas automatizadas ni commit/push. Ver [detalle](confirmaciones-y-proteccion-ensambles-2026-12-02.md).

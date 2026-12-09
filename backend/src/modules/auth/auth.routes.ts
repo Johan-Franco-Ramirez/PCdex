@@ -11,6 +11,11 @@ import { googleAuth } from './google.routes.js';
 import { requestEmailCode, reserveEmailCode } from './email-verification.js';
 import { cookieSecureFlag } from './session.js';
 import { captchaConfig, verifyAdditionalCaptcha, verifyLoginCaptcha } from './captcha.service.js';
+import {
+    assertLegalConsentAccepted,
+    createServerLegalConsent,
+    legalStatusForSession,
+} from './legal.js';
 import { consumePasswordReset, GENERIC_RESPONSE, requestPasswordReset } from './password-reset.js';
 /** Obtiene el usuario correspondiente a la sesión y devuelve los datos necesarios para autorización. */
 export async function userFor(req: Request) {
@@ -63,14 +68,43 @@ function password(value: unknown) {
 export const auth = Router();
 auth.get('/session', async (req, res) => {
     req.session.csrf ??= randomBytes(32).toString('hex');
+    const activeUser = await userFor(req);
     const pendingTotp = !!req.session.pendingUserId && !!req.session.pendingUntil && req.session.pendingUntil > Date.now();
     const pendingUser = pendingTotp ? await pending(req) : null;
+    const pendingGoogleRaw = req.session.pendingGoogleRegistration;
+    const pendingGoogleConsent = pendingGoogleRaw && pendingGoogleRaw.expiresAt > Date.now()
+        ? { email: pendingGoogleRaw.email, name: pendingGoogleRaw.name }
+        : null;
     res.json({
         success: true, data: {
-            user: await userFor(req), csrfToken: req.session.csrf, pendingTotp,
+            user: activeUser,
+            csrfToken: req.session.csrf,
+            pendingTotp,
             pendingTotpNeedsSetup: !!pendingUser && !pendingUser.totpEnabled,
-            emailVerificationRequired: process.env.REQUIRE_EMAIL_VERIFICATION === 'true'
+            emailVerificationRequired: process.env.REQUIRE_EMAIL_VERIFICATION === 'true',
+            pendingGoogleConsent,
+            legal: legalStatusForSession(req.session.legalConsent, activeUser?.id ?? null),
         }
+    });
+});
+auth.get('/legal/status', async (req, res) => {
+    const activeUser = await userFor(req);
+    res.json({
+        success: true,
+        data: legalStatusForSession(req.session.legalConsent, activeUser?.id ?? null),
+    });
+});
+auth.post('/legal/accept', requireUser, async (req, res) => {
+    const v = object(req.body);
+    assertLegalConsentAccepted(v);
+    const activeUser = await userFor(req);
+    if (!activeUser) throw new ApiError(401, 'Inicia sesión para continuar.');
+    const consent = createServerLegalConsent('profile_update', activeUser.id);
+    req.session.legalConsent = consent;
+    await save(req);
+    res.json({
+        success: true,
+        data: legalStatusForSession(consent, activeUser.id),
     });
 });
 auth.get('/captcha/config', (_req, res) => {
@@ -119,14 +153,29 @@ auth.post('/verification/email', async (req, res) => {
     const normalized = email(value.email);
     await verifyAdditionalCaptcha(value.captchaToken, 'register');
     await requestEmailCode(normalized);
-    res.status(202).json({ success: true, data: { message: 'Si el correo puede registrarse, recibirás un código.' } });
+    req.session.registerCaptchaProof = { email: normalized, expiresAt: Date.now() + 15 * 60_000 };
+    await save(req);
+    res.status(202).json({
+        success: true,
+        data: { message: 'Si el correo puede registrarse, recibirás un código.', captchaVerifiedForRegister: true }
+    });
 });
 auth.post('/register', async (req, res) => {
     const v = object(req.body);
     if ('roles' in v || 'role' in v)
         throw new ApiError(400, 'El registro público no admite roles.');
     const normalized = email(v.email), username = text(v.username, 'username', 80), pass = password(v.password);
-    await verifyAdditionalCaptcha(v.captchaToken, 'register');
+    assertLegalConsentAccepted(v);
+    const emailVerificationEnabled = process.env.REQUIRE_EMAIL_VERIFICATION === 'true';
+    const sessionProof = req.session.registerCaptchaProof;
+    const hasValidSessionCaptcha = emailVerificationEnabled
+        && !!sessionProof
+        && sessionProof.email === normalized
+        && sessionProof.expiresAt > Date.now();
+    if (!hasValidSessionCaptcha) {
+        await verifyAdditionalCaptcha(v.captchaToken, 'register');
+    }
+    delete req.session.registerCaptchaProof;
     if (await prisma.user.findUnique({
         where: {
             email: normalized
@@ -139,7 +188,7 @@ auth.post('/register', async (req, res) => {
         roles: { create: { role: { connect: { name: 'USER' } } } }
     };
     let user;
-    if (process.env.REQUIRE_EMAIL_VERIFICATION === 'true') {
+    if (emailVerificationEnabled) {
         const challengeHash = await reserveEmailCode(normalized, v.codigo);
         user = await prisma.$transaction(async tx => {
             const consumed = await tx.emailVerification.deleteMany({
@@ -151,14 +200,18 @@ auth.post('/register', async (req, res) => {
     } else {
         user = await prisma.user.create({ data: userData });
     }
+    const consent = createServerLegalConsent('register', user.id);
     await regenerate(req);
     req.session.userId = user.id;
     req.session.credentialVersion = user.credentialVersion;
+    req.session.legalConsent = consent;
     req.session.csrf = randomBytes(32).toString('hex');
     await save(req);
     res.status(201).json({
         success: true, data: {
-            user: await userFor(req), csrfToken: req.session.csrf
+            user: await userFor(req),
+            csrfToken: req.session.csrf,
+            legal: legalStatusForSession(consent, user.id),
         }
     });
 });
@@ -384,10 +437,12 @@ auth.post('/perfil/contrasena/crear', requireUser, async (req, res) => {
         if (updated.count !== 1) throw new ApiError(409, 'La cuenta cambió; vuelve a intentarlo.');
     }, {isolationLevel:'Serializable'});
     const mfa = req.session.mfa === true;
+    const prevConsent = req.session.legalConsent?.userId === current.id ? req.session.legalConsent : undefined;
     await regenerate(req);
     req.session.userId = current.id;
     req.session.credentialVersion = current.credentialVersion + 1;
     req.session.mfa = mfa;
+    if (prevConsent) req.session.legalConsent = prevConsent;
     req.session.csrf = randomBytes(32).toString('hex');
     await save(req);
     res.json({success:true,data:{user:await userFor(req),csrfToken:req.session.csrf}});
@@ -427,10 +482,12 @@ auth.patch('/perfil/correo', requireUser, async (req, res) => {
         throw error;
     }
     const mfa = req.session.mfa === true;
+    const prevConsent = req.session.legalConsent?.userId === current.id ? req.session.legalConsent : undefined;
     await regenerate(req);
     req.session.userId = current.id;
     req.session.credentialVersion = current.credentialVersion + 1;
     req.session.mfa = mfa;
+    if (prevConsent) req.session.legalConsent = prevConsent;
     req.session.csrf = randomBytes(32).toString('hex');
     await save(req);
     res.json({success:true,data:{user:await userFor(req),csrfToken:req.session.csrf}});
@@ -460,10 +517,12 @@ auth.patch('/perfil/contrasena', requireUser, async (req, res) => {
         await tx.passwordReset.deleteMany({where:{userId:current.id}});
     }, {isolationLevel:'Serializable'});
     const mfa = req.session.mfa === true;
+    const prevConsent = req.session.legalConsent?.userId === current.id ? req.session.legalConsent : undefined;
     await regenerate(req);
     req.session.userId = current.id;
     req.session.credentialVersion = current.credentialVersion + 1;
     req.session.mfa = mfa;
+    if (prevConsent) req.session.legalConsent = prevConsent;
     req.session.csrf = randomBytes(32).toString('hex');
     await save(req);
     res.json({success:true,data:{ok:true,csrfToken:req.session.csrf}});

@@ -94,10 +94,10 @@ test('recorrido MySQL: sesiones, MFA, catálogo, propiedad, snapshots y reinicio
             email: 'user@example.invalid', username: 'User', password: 'User test password 123!', role: 'ADMIN'
         })).status, 400);
         assert.equal((await user.request('/api/auth/register', 'POST', {
-            email: 'user@example.invalid', username: 'User', password: 'User test password 123!'
+            email: 'user@example.invalid', username: 'User', password: 'User test password 123!', acceptTerms: true, acceptPrivacy: true
         })).status, 201);
         assert.equal((await other.request('/api/auth/register', 'POST', {
-            email: 'other@example.invalid', username: 'Other', password: 'Other test password 123!'
+            email: 'other@example.invalid', username: 'Other', password: 'Other test password 123!', acceptTerms: true, acceptPrivacy: true
         })).status, 201);
         assert.equal((await user.request('/api/components', 'POST', {})).status, 403);
         const login = await admin.request('/api/auth/login', 'POST', {

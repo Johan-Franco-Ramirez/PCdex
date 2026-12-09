@@ -244,6 +244,23 @@ test('endpoints v1: consultas, CSRF y generación con Prisma simulado', async ()
         assert.ok(mixedBuild.total <= 6000000);
         assert.equal(mixedBuild.diagnostico.status, 'COMPATIBLE');
         assert.equal((await post('/api/v1/builds/mixed', { presupuesto: 6000000, uso: 'gaming', componente_ids_fijos: [] }, headers)).status, 400);
+
+        // Autoridad económica del servidor: rechaza intentos de manipulación de precios/totales desde el cliente.
+        for (const [path, payload] of [
+            ['/api/compatibility/check', { componentIds: selection, budget: 4000000, total: 1 }],
+            ['/api/compatibility/check', { componentIds: selection, budget: 4000000, prices: { 'cpu-1': 1 } }],
+            ['/api/v1/builds/generate', { presupuesto: 6000000, uso: 'gaming', total: 100 }],
+            ['/api/v1/builds/mixed', { presupuesto: 6000000, uso: 'gaming', componente_ids_fijos: ['cpu-1'], subtotal: 100 }],
+            ['/api/builds', { name: 'Build manipulado', mode: 'manual', budget: 4000000, profile: 'gaming', componentIds: selection, total: 1 }],
+        ] as const) {
+            assert.equal((await post(path, payload, headers)).status, 400, `${path} debe rechazar manipulación económica`);
+        }
+        const checkWithSummary = await post('/api/compatibility/check', { componentIds: selection, budget: 4000000, profile: 'gaming' }, headers);
+        assert.equal(checkWithSummary.status, 200);
+        const checkSummaryData: any = (await checkWithSummary.json() as any).data;
+        assert.equal(checkSummaryData.resumenPresupuesto.saldoRestante, 290000);
+        assert.equal(checkSummaryData.resumenPresupuesto.exceso, 0);
+        assert.equal(checkSummaryData.resumenPresupuesto.estrategiaPerfil.perfil, 'gaming');
     } finally {
         await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
         Object.defineProperty(prisma, 'component', { value: originalComponent, configurable: true });

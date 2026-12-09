@@ -11,6 +11,20 @@ declare module 'express-session' {
         mfa?: boolean;
         googleOAuth?: { state: string; nonce: string; verifier: string; expiresAt: number; mode?: 'login' | 'setup' | 'totp'; userId?: string };
         googleReauthProof?: string;
+        registerCaptchaProof?: { email: string; expiresAt: number };
+        legalConsent?: {
+            termsVersion: string;
+            privacyVersion: string;
+            acceptedAt: string;
+            method: 'register' | 'google_oauth' | 'profile_update';
+            userId?: string;
+        };
+        pendingGoogleRegistration?: {
+            googleSub: string;
+            email: string;
+            name: string;
+            expiresAt: number;
+        };
     }
 }
 export class SqlSessionStore extends Store {

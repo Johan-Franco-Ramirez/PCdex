@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { api, session, type AuthUser } from '../../services/api'
 import TurnstileWidget from '../Login/TurnstileWidget'
 
@@ -8,27 +8,35 @@ export default function EmailChangeForm({user,onUpdated}:{user:AuthUser;onUpdate
  const [available,setAvailable]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('')
  const [captcha,setCaptcha]=useState<{enabled:boolean;required:boolean;siteKey:string|null}|null>(null)
  const [captchaToken,setCaptchaToken]=useState(''),[captchaError,setCaptchaError]=useState(''),[captchaVersion,setCaptchaVersion]=useState(0)
+ const requestLockRef=useRef(false)
+ const submitLockRef=useRef(false)
  const onCaptchaToken=useCallback((value:string)=>setCaptchaToken(value),[])
  const onCaptchaError=useCallback((value:string)=>setCaptchaError(value),[])
  useEffect(()=>{let active=true;void session().then(data=>{if(active)setAvailable(data.emailVerificationRequired===true)}).catch(()=>{if(active)setError('No se pudo comprobar la verificación por correo.')});return()=>{active=false}},[])
  useEffect(()=>{if(!available)return;let active=true;void api<{enabled:boolean;required:boolean;siteKey:string|null}>('/api/auth/captcha/config').then(value=>{if(active)setCaptcha(value)}).catch(()=>{if(active)setCaptchaError('No se pudo comprobar la verificación de seguridad.')});return()=>{active=false}},[available])
  const captchaBlocked=available&&(!captcha||(captcha.required&&!captcha.enabled)||(captcha.enabled&&!captchaToken))
  async function requestCode(){
+  if(requestLockRef.current||busy)return
   setError('');setMessage('')
   if(!email.trim()||email.trim().toLowerCase()===user.email.toLowerCase()){setError('Escribe un correo nuevo.');return}
   if(captchaBlocked){setError('Completa la verificación de seguridad antes de solicitar el código.');return}
+  requestLockRef.current=true
   setBusy(true)
-  try{await api('/api/auth/verification/email','POST',{email,...(captchaToken?{captchaToken}:{})});setMessage('Si el correo puede usarse, recibirás un código. Revisa también spam.')}
+  let tokenSent=false
+  try{tokenSent=Boolean(captchaToken);await api('/api/auth/verification/email','POST',{email,...(captchaToken?{captchaToken}:{})});setMessage('Si el correo puede usarse, recibirás un código. Revisa también spam.')}
   catch(failure){setError(failure instanceof Error?failure.message:'No se pudo enviar el código.')}
-  finally{setBusy(false);setCaptchaToken('');setCaptchaVersion(value=>value+1)}
+  finally{requestLockRef.current=false;setBusy(false);if(tokenSent){setCaptchaToken('');setCaptchaVersion(value=>value+1)}}
  }
  async function submit(event:FormEvent<HTMLFormElement>){
-  event.preventDefault();setError('');setMessage('')
+  event.preventDefault()
+  if(submitLockRef.current||busy)return
+  setError('');setMessage('')
   if(!/^\d{6}$/.test(code)){setError('Introduce el código de seis dígitos.');return}
+  submitLockRef.current=true
   setBusy(true)
   try{const result=await api<{user:AuthUser}>('/api/auth/perfil/correo','PATCH',{email,currentPassword:current,codigo:code});onUpdated(result.user);setEmail(result.user.email);setCurrent('');setCode('');setMessage('Correo actualizado. Las demás sesiones deben iniciar de nuevo.')}
   catch(failure){setError(failure instanceof Error?failure.message:'No se pudo cambiar el correo.')}
-  finally{setBusy(false)}
+  finally{submitLockRef.current=false;setBusy(false)}
  }
  return <section className="panel p-6 profile-card"><h2>Cambiar correo</h2>
   <p className="muted">Necesitas tu contraseña actual y un código enviado al correo nuevo. Si tu cuenta no tiene contraseña, puedes intentar configurarla con Google.</p>

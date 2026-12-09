@@ -5,7 +5,13 @@ import { Prisma } from '@prisma/client';
 import { Router, type Request, type Response } from 'express';
 import { prisma, frontendOrigin, requiredSecret } from '../../config/database.js';
 import { captchaConfig, expandedCaptchaEnabled, verifyCaptcha } from './captcha.service.js';
+import {
+    assertLegalConsentAccepted,
+    createServerLegalConsent,
+    legalStatusForSession,
+} from './legal.js';
 import { ApiError } from '../../domain.js';
+import { object } from '../../validation.js';
 
 export const googleAuth = Router();
 const save = (req: Request) => new Promise<void>((resolve, reject) => req.session.save(error => error ? reject(error) : resolve()));
@@ -117,44 +123,55 @@ googleAuth.get('/google/callback', async (req, res) => {
             await save(req);
             return res.redirect(303, front(attempt.mode === 'setup' ? 'profile?google_setup=1' : 'profile?google_2fa=1'));
         }
-        const user = await prisma.$transaction(async tx => {
-            async function promoteVerifiedSupport(account: Prisma.UserGetPayload<{ include: { roles: true } }>) {
-                if (email !== 'supportpcdex@gmail.com' || account.email.trim().toLowerCase() !== email ||
-                    account.roles.some(role => role.roleName === 'ADMIN')) return account;
-                // No se concede el rol si no es posible proteger el segundo factor.
-                requiredSecret('TOTP_ENCRYPTION_KEY');
-                await tx.role.upsert({ where: { name: 'ADMIN' }, create: { name: 'ADMIN' }, update: {} });
-                await tx.userRole.upsert({ where: { userId_roleName: { userId: account.id, roleName: 'ADMIN' } },
-                    create: { userId: account.id, roleName: 'ADMIN' }, update: {} });
-                return { ...account, roles: [...account.roles, { userId: account.id, roleName: 'ADMIN' }] };
-            }
+        async function promoteVerifiedSupport(
+            tx: Prisma.TransactionClient,
+            account: Prisma.UserGetPayload<{ include: { roles: true } }>,
+            accountEmail: string,
+        ) {
+            if (accountEmail !== 'supportpcdex@gmail.com' || account.email.trim().toLowerCase() !== accountEmail ||
+                account.roles.some(role => role.roleName === 'ADMIN')) return account;
+            // No se concede el rol si no es posible proteger el segundo factor.
+            requiredSecret('TOTP_ENCRYPTION_KEY');
+            await tx.role.upsert({ where: { name: 'ADMIN' }, create: { name: 'ADMIN' }, update: {} });
+            await tx.userRole.upsert({
+                where: { userId_roleName: { userId: account.id, roleName: 'ADMIN' } },
+                create: { userId: account.id, roleName: 'ADMIN' }, update: {},
+            });
+            return { ...account, roles: [...account.roles, { userId: account.id, roleName: 'ADMIN' }] };
+        }
+        const lookup = await prisma.$transaction(async tx => {
             const identity = await tx.googleIdentity.findUnique({
                 where: { googleSub: profile.sub }, include: { user: { include: { roles: true } } }
             });
-            if (identity) return { user: await promoteVerifiedSupport(identity.user), conflict: false };
-            if (await tx.user.findUnique({ where: { email } })) return { user: null, conflict: true };
-            const name = (profile.name?.trim() || email.split('@')[0] || 'Usuario').slice(0, 80);
-            const created = await tx.user.create({
-                data: {
-                    email, username: name, passwordHash: null,
-                    roles: { create: { role: { connect: { name: 'USER' } } } },
-                    googleIdentity: { create: { googleSub: profile.sub } }
-                },
-                include: { roles: true }
-            });
-            return { user: await promoteVerifiedSupport(created), conflict: false };
+            if (identity) return { kind: 'existing' as const, user: await promoteVerifiedSupport(tx, identity.user, email) };
+            if (await tx.user.findUnique({ where: { email } })) return { kind: 'conflict' as const };
+            return { kind: 'needs_consent' as const };
         });
-        if (user.conflict || !user.user) return fail(res, 'cuenta_existente');
+        if (lookup.kind === 'conflict') return fail(res, 'cuenta_existente');
+        if (lookup.kind === 'needs_consent') {
+            const name = (profile.name?.trim() || email.split('@')[0] || 'Usuario').slice(0, 80);
+            await regenerate(req);
+            req.session.csrf = randomBytes(32).toString('hex');
+            req.session.pendingGoogleRegistration = {
+                googleSub: profile.sub,
+                email,
+                name,
+                expiresAt: Date.now() + 10 * 60_000,
+            };
+            await save(req);
+            return res.redirect(303, front('login?google_consent=1'));
+        }
+        const existingUser = lookup.user;
         await regenerate(req);
         req.session.csrf = randomBytes(32).toString('hex');
-        req.session.credentialVersion = user.user.credentialVersion;
-        if (user.user.totpEnabled || user.user.roles.some(role => role.roleName === 'ADMIN')) {
-            req.session.pendingUserId = user.user.id;
+        req.session.credentialVersion = existingUser.credentialVersion;
+        if (existingUser.totpEnabled || existingUser.roles.some(role => role.roleName === 'ADMIN')) {
+            req.session.pendingUserId = existingUser.id;
             req.session.pendingUntil = Date.now() + 5 * 60_000;
             await save(req);
             return res.redirect(303, front('login?mfa_pending=1'));
         }
-        req.session.userId = user.user.id;
+        req.session.userId = existingUser.id;
         await save(req);
         return res.redirect(303, front('home'));
     } catch (error) {
@@ -170,4 +187,102 @@ googleAuth.get('/google/callback', async (req, res) => {
         console.error(`No se pudo completar el acceso con Google: ${safeCode}${responseStatus}`);
         return fail(res, 'fallo');
     }
+});
+
+/** Completa el alta de una cuenta nueva con Google despues de aceptar los terminos y privacidad. */
+googleAuth.post('/google/complete-registration', async (req, res) => {
+    const v = object(req.body);
+    assertLegalConsentAccepted(v);
+    const pending = req.session.pendingGoogleRegistration;
+    if (!pending || pending.expiresAt <= Date.now()) {
+        delete req.session.pendingGoogleRegistration;
+        throw new ApiError(400, 'La autorización de Google expiró o no está disponible. Inicia nuevamente el acceso con Google.');
+    }
+
+    let createdUser;
+    try {
+        createdUser = await prisma.$transaction(async tx => {
+            if (await tx.googleIdentity.findUnique({ where: { googleSub: pending.googleSub } })
+                || await tx.user.findUnique({ where: { email: pending.email } })) {
+                return null;
+            }
+            const created = await tx.user.create({
+                data: {
+                    email: pending.email,
+                    username: pending.name,
+                    passwordHash: null,
+                    roles: { create: { role: { connect: { name: 'USER' } } } },
+                    googleIdentity: { create: { googleSub: pending.googleSub } },
+                },
+                include: { roles: true },
+            });
+            if (pending.email === 'supportpcdex@gmail.com'
+                && created.email.trim().toLowerCase() === pending.email
+                && !created.roles.some(role => role.roleName === 'ADMIN')) {
+                requiredSecret('TOTP_ENCRYPTION_KEY');
+                await tx.role.upsert({ where: { name: 'ADMIN' }, create: { name: 'ADMIN' }, update: {} });
+                await tx.userRole.upsert({
+                    where: { userId_roleName: { userId: created.id, roleName: 'ADMIN' } },
+                    create: { userId: created.id, roleName: 'ADMIN' },
+                    update: {},
+                });
+                return { ...created, roles: [...created.roles, { userId: created.id, roleName: 'ADMIN' }] };
+            }
+            return created;
+        });
+    } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+            throw new ApiError(409, 'Ya existe una cuenta registrada con este correo.');
+        }
+        throw error;
+    }
+
+    if (!createdUser) {
+        delete req.session.pendingGoogleRegistration;
+        throw new ApiError(409, 'Ya existe una cuenta registrada con este correo.');
+    }
+
+    const consent = createServerLegalConsent('google_oauth', createdUser.id);
+    await regenerate(req);
+    req.session.csrf = randomBytes(32).toString('hex');
+    req.session.credentialVersion = createdUser.credentialVersion;
+    req.session.legalConsent = consent;
+
+    const needsMfa = createdUser.totpEnabled || createdUser.roles.some(role => role.roleName === 'ADMIN');
+    if (needsMfa) {
+        req.session.pendingUserId = createdUser.id;
+        req.session.pendingUntil = Date.now() + 5 * 60_000;
+        await save(req);
+        res.status(201).json({
+            success: true,
+            data: {
+                user: null,
+                pendingTotp: true,
+                pendingTotpNeedsSetup: !createdUser.totpEnabled,
+                csrfToken: req.session.csrf,
+                legal: legalStatusForSession(consent, createdUser.id),
+            },
+        });
+        return;
+    }
+
+    req.session.userId = createdUser.id;
+    await save(req);
+    res.status(201).json({
+        success: true,
+        data: {
+            user: {
+                id: createdUser.id,
+                email: createdUser.email,
+                username: createdUser.username,
+                roles: createdUser.roles.map(role => role.roleName),
+                mfa: false,
+                hasPassword: false,
+                secondFactorEnabled: createdUser.totpEnabled,
+            },
+            pendingTotp: false,
+            csrfToken: req.session.csrf,
+            legal: legalStatusForSession(consent, createdUser.id),
+        },
+    });
 });

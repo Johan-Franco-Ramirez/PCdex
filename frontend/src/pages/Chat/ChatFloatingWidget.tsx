@@ -1,6 +1,6 @@
 /* PCdex: Botón flotante permanente y ventana compacta del asistente IA para usuarios autenticados. */
-import { useEffect } from 'react'
-import { Bot, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Bot } from 'lucide-react'
 import type { ChatProfile, ChatRecommendationProposal } from '../../services/chat'
 import type { DemoUser } from '../../types/auth'
 import type { Build, CatalogComponent } from '../../types/hardware'
@@ -39,20 +39,35 @@ export default function ChatFloatingWidget({
   onActiveConversationChange,
   onApplyProposal,
 }: ChatFloatingWidgetProps) {
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
+
+  const closeWidget = useCallback(() => {
+    setDrawerOpen(false)
+    onClose()
+    requestAnimationFrame(() => triggerRef.current?.focus())
+  }, [onClose])
+
   useEffect(() => {
     if (!open) return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      if (drawerOpen && window.innerWidth < 1024) {
+        setDrawerOpen(false)
+        return
+      }
+      closeWidget()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onClose, open])
+  }, [closeWidget, drawerOpen, open])
 
   return (
     <div className="chat-floating-root">
       {open && (
         <div
-          className="chat-floating-panel"
+          className={`chat-floating-panel${drawerOpen ? ' has-history' : ''}`}
           role="dialog"
           aria-modal="false"
           aria-label="Asistente IA de PCdex"
@@ -68,21 +83,24 @@ export default function ChatFloatingWidget({
             onActiveConversationChange={onActiveConversationChange}
             onRequireLogin={onRequireLogin}
             onApplyProposal={onApplyProposal}
+            drawerOpen={drawerOpen}
+            onDrawerOpenChange={setDrawerOpen}
             onOpenBuilder={() => {
-              onClose()
+              closeWidget()
               onOpenBuilder()
             }}
             onExpandPage={() => {
-              onClose()
+              closeWidget()
               onExpandPage()
             }}
-            onMinimize={onClose}
+            onMinimize={closeWidget}
           />
         </div>
       )}
 
       {!open && (
         <button
+          ref={triggerRef}
           type="button"
           className="chat-floating-trigger"
           aria-label="Asistente IA de PCdex"
@@ -93,17 +111,6 @@ export default function ChatFloatingWidget({
           <span className="chat-floating-dot" aria-hidden="true" />
           <Bot size={20} aria-hidden="true" />
           <span className="chat-floating-label">Asistente IA</span>
-        </button>
-      )}
-
-      {open && (
-        <button
-          type="button"
-          className="chat-floating-close-mobile"
-          aria-label="Cerrar asistente IA"
-          onClick={onClose}
-        >
-          <X size={18} />
         </button>
       )}
     </div>

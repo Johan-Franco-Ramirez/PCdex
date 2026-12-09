@@ -13,11 +13,7 @@ import {
 export const CHAT_MAX_MESSAGE_LENGTH = 2000;
 
 const REQUIRED_ENV_LIST = [
-    'GEMINI_API_KEY (recomendado)',
-    'OPENAI_API_KEY',
-    'GROQ_API_KEY',
-    'OPENROUTER_API_KEY',
-    'OLLAMA_BASE_URL',
+    'GEMINI_API_KEY',
 ];
 
 const DEFAULT_MODELS: Record<AiProviderName, string> = {
@@ -99,10 +95,13 @@ async function fetchJsonSafe(
 
 function mapProviderFailure(status: number, provider: AiProviderName): never {
     if (status === 401 || status === 403) {
-        throw new ChatProviderError(502, `El proveedor de IA (${provider}) rechazó la credencial configurada.`);
+        throw new ChatProviderError(502, `El proveedor de IA (${provider}) rechazó la clave de API o no tiene permisos.`);
+    }
+    if (status === 404) {
+        throw new ChatProviderError(502, `El modelo configurado para ${provider} no está disponible en este momento.`);
     }
     if (status === 429) {
-        throw new ChatProviderError(502, `El proveedor de IA (${provider}) alcanzó su límite de solicitudes o cuota. Intenta más tarde.`);
+        throw new ChatProviderError(502, `El proveedor de IA (${provider}) alcanzó su límite de solicitudes o cuota agotada. Intenta más tarde.`);
     }
     if (status === 504 || status === 408) {
         throw new ChatProviderError(504, `El proveedor de IA (${provider}) agotó el tiempo de espera.`);
@@ -163,7 +162,7 @@ function createGeminiProvider(apiKey: string, model: string, fetchImpl: typeof f
     };
 }
 
-function createOpenAiCompatibleProvider(
+export function createOpenAiCompatibleProvider(
     name: Exclude<AiProviderName, 'gemini'>,
     baseUrl: string,
     apiKey: string | undefined,
@@ -217,7 +216,7 @@ function createOpenAiCompatibleProvider(
     };
 }
 
-function buildProvider(
+export function buildProvider(
     name: AiProviderName,
     env: NodeJS.ProcessEnv,
     fetchImpl: typeof fetch,
@@ -252,39 +251,27 @@ function buildProvider(
     return createOpenAiCompatibleProvider('ollama', normalizedBase, env.OLLAMA_API_KEY?.trim() || undefined, env.OLLAMA_MODEL?.trim() || DEFAULT_MODELS.ollama, fetchImpl);
 }
 
-/** Resuelve el proveedor de IA configurado mediante variables de entorno; nunca inventa claves ni simula respuestas. */
+/** Resuelve exclusivamente Google Gemini mediante variables de entorno; nunca usa fallback a otros proveedores. */
 export function resolveAiProvider(
     env: NodeJS.ProcessEnv = process.env,
     fetchImpl: typeof fetch = fetch,
 ): AiProvider {
     const requested = env.AI_PROVIDER?.trim().toLowerCase();
-    if (requested) {
-        if (!AI_PROVIDERS.includes(requested as AiProviderName)) {
-            throw new ChatConfigError(
-                `AI_PROVIDER="${requested}" no es válido. Usa uno de: ${AI_PROVIDERS.join(', ')}.`,
-                REQUIRED_ENV_LIST,
-            );
-        }
-        const provider = buildProvider(requested as AiProviderName, env, fetchImpl);
-        if (!provider) {
-            const needed = requested === 'ollama' ? ['OLLAMA_BASE_URL'] : [`${requested.toUpperCase()}_API_KEY`];
-            throw new ChatConfigError(
-                `El proveedor de IA "${requested}" está seleccionado pero falta configurar ${needed.join(', ')}.`,
-                needed,
-            );
-        }
-        return provider;
+    if (requested && requested !== 'gemini') {
+        throw new ChatConfigError(
+            `PCdex está configurado para operar exclusivamente con Google Gemini en este entorno (AI_PROVIDER="${requested}" no está habilitado y no se realizan respaldos hacia otros proveedores). Configura AI_PROVIDER=gemini y GEMINI_API_KEY en el archivo privado del backend.`,
+            REQUIRED_ENV_LIST,
+        );
     }
 
-    for (const candidate of AI_PROVIDERS) {
-        const provider = buildProvider(candidate, env, fetchImpl);
-        if (provider) return provider;
+    const provider = buildProvider('gemini', env, fetchImpl);
+    if (!provider) {
+        throw new ChatConfigError(
+            'El asistente de IA con Google Gemini aún no tiene GEMINI_API_KEY configurada en el servidor. Configúrala en el archivo privado del backend (sin exponerla en el frontend).',
+            REQUIRED_ENV_LIST,
+        );
     }
-
-    throw new ChatConfigError(
-        'El asistente de IA aún no tiene una clave de API configurada en el servidor. Configura GEMINI_API_KEY, OPENAI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY o OLLAMA_BASE_URL en el archivo .env.mysql del backend.',
-        REQUIRED_ENV_LIST,
-    );
+    return provider;
 }
 
 /** Informa de forma segura al frontend si existe un proveedor real disponible sin exponer secretos. */

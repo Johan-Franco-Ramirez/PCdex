@@ -2,7 +2,7 @@
 import { Prisma } from '@prisma/client';
 export { generarBuild } from './builds-generation.service.js';
 import { prisma } from '../../config/database.js';
-import { ApiError, type Component, type Compatibility } from '../../domain.js';
+import { ApiError, type Component, type Compatibility, type Profile } from '../../domain.js';
 import { object, ids, text, money, profile } from '../../validation.js';
 import { compatibility } from '../../compatibility.js';
 import { totals } from '../../services.js';
@@ -11,6 +11,7 @@ import { toMainCatalogResponse } from '../catalog/catalog.main-adapter.js';
 import { AppError } from '../../shared/errors.js';
 import { seleccionarBuildLocal } from './builds.exact.js';
 import { generarBodySchema, type GenerarBody } from './builds.schemas.js';
+import { assertNoEconomicOverrides, summarizeBudget } from './budget-summary.js';
 const includeItems = {
     items: {
         include: {
@@ -50,7 +51,7 @@ export function buildView(row: Row) {
     return {
         id: row.id, ownerId: row.ownerId, name: row.name, mode: row.mode, budget: Number(row.budget), profile: row.profile, total: presupuestoVerificable ? subtotalConocido : null, subtotal: subtotalConocido, presupuestoVerificable, visibility: row.visibility, componentIds: row.items.map(x => x.componentId), components: snapshots, priceSnapshots: row.items.map(x => ({
             componentId: x.componentId, estimatedPrice: x.priceSnapshot === null ? null : Number(x.priceSnapshot)
-        })), compatibility: compatibilityView, warnings: warningsView, changes, createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString(), draft: compatibilityView.status !== 'COMPATIBLE'
+        })), compatibility: compatibilityView, warnings: warningsView, changes, resumenPresupuesto: summarizeBudget(snapshots, Number(row.budget), row.profile as Profile), createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString(), draft: compatibilityView.status !== 'COMPATIBLE'
     };
 }
 /** Consulta las configuraciones disponibles para el usuario autorizado. */
@@ -79,6 +80,7 @@ export async function saveBuild(value: unknown, ownerId: string, id?: string, im
     const v = object(value);
     if ('ownerId' in v || 'owner' in v || 'visibility' in v)
         throw new ApiError(400, 'El propietario y la privacidad los determina el servidor.');
+    assertNoEconomicOverrides(v);
     const componentIds = ids(v.componentIds), budget = money(v.budget, 'budget'), usage = profile(v.profile), name = text(v.name, 'name', 100);
     if (!['manual', 'automatic', 'mixed'].includes(String(v.mode)))
         throw new ApiError(400, 'Modalidad inválida.');

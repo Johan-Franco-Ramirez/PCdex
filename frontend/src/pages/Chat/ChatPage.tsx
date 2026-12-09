@@ -1,6 +1,9 @@
 /* PCdex: Página completa del Chatbot IA con historial persistente en MySQL y tarjetas de recomendación. */
 import { useEffect, useState } from 'react'
-import { History, MessageSquarePlus, Trash2 } from 'lucide-react'
+import { ArrowLeft, History, MessageSquarePlus, RefreshCw, Trash2 } from 'lucide-react'
+import {
+  ApiError,
+} from '../../services/api'
 import {
   createChatConversation,
   deleteChatConversation,
@@ -50,6 +53,21 @@ export default function ChatPage({
   const historyLoading = Boolean(user && historyLoadedOwner !== user.id)
 
   useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return
+    const media = window.matchMedia('(min-width: 961px)')
+    const sync = (event: MediaQueryListEvent | MediaQueryList) => {
+      if (event.matches) setMobileHistoryOpen(false)
+    }
+    sync(media)
+    if (typeof media.addEventListener === 'function') {
+      media.addEventListener('change', sync)
+      return () => media.removeEventListener('change', sync)
+    }
+    media.addListener(sync)
+    return () => media.removeListener(sync)
+  }, [])
+
+  useEffect(() => {
     if (!user) return
     const controller = new AbortController()
     void listChatConversations(controller.signal)
@@ -62,11 +80,29 @@ export default function ChatPage({
       .catch((err: unknown) => {
         if (!controller.signal.aborted) {
           setHistoryLoadedOwner(user.id)
-          setSidebarError(err instanceof Error ? err.message : 'No se pudo cargar el historial.')
+          setSidebarError(
+            err instanceof ApiError && err.status === 401
+              ? 'Tu sesión expiró. Inicia sesión de nuevo.'
+              : err instanceof Error
+                ? err.message
+                : 'No se pudo cargar el historial.',
+          )
         }
       })
     return () => controller.abort()
   }, [user])
+
+  async function retrySidebarHistory() {
+    if (!user) return
+    setSidebarError('')
+    try {
+      const list = await listChatConversations()
+      setConversations(list)
+      setHistoryLoadedOwner(user.id)
+    } catch (err) {
+      setSidebarError(err instanceof Error ? err.message : 'No se pudo cargar el historial.')
+    }
+  }
 
   async function handleNewConversation() {
     setSidebarError('')
@@ -121,6 +157,13 @@ export default function ChatPage({
               <History size={16} /> Historial
             </h2>
             <span>{visibleConversations.length}</span>
+            <button
+              type="button"
+              className="module-button chat-mobile-back"
+              onClick={() => setMobileHistoryOpen(false)}
+            >
+              <ArrowLeft size={14} /> Volver
+            </button>
           </div>
 
           <button
@@ -132,9 +175,14 @@ export default function ChatPage({
           </button>
 
           {sidebarError && (
-            <p className="field-error" role="alert" style={{ marginBottom: 8 }}>
-              {sidebarError}
-            </p>
+            <div className="chat-history-error" style={{ marginBottom: 8 }}>
+              <p className="field-error" role="alert" style={{ margin: 0 }}>
+                {sidebarError}
+              </p>
+              <button type="button" className="module-button" onClick={() => void retrySidebarHistory()}>
+                <RefreshCw size={13} /> Reintentar
+              </button>
+            </div>
           )}
 
           {!user ? (

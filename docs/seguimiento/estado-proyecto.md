@@ -1,5 +1,7 @@
 # Estado de PCdex
 
+> **9 de diciembre de 2026 — pruebas del catálogo con precios actualizados:** se corrigieron expectativas obsoletas de `backend/tests/chat.test.ts` que bloqueaban CI tras completar los precios del catálogo. Se mantienen las reglas de incompatibilidad y presupuesto; no se modificaron recomendador, Prisma, migraciones ni MySQL. `test:unit:all` pasó 48/48 y el validador confirmó 75 componentes. La validación Prisma local requiere `DATABASE_URL`, ausente en este entorno. Ver [detalle](correccion-pruebas-precios-2026-12-09.md).
+
 > **9 de diciembre de 2026 — precios del catálogo:** se incorporaron los 35 precios COP aportados a sus componentes existentes, sin crear registros ni escribir en MySQL. La fuente conserva 75 componentes, no quedan precios nulos y el validador de catálogo pasó. Falta aplicar el cambio a la base local cuando se recupere su autenticación. Ver [detalle](actualizacion-precios-catalogo-2026-12-09.md).
 
 > **9 de diciembre de 2026 — rama de mejoramiento:** se creó `correcciones/plan-mejoramiento` siguiendo a su remoto. Dos comprobaciones con `fetch` mantuvieron ambas referencias en `1b76e9d`, sin commits por bajar; no se hizo `pull`. Los registros locales previos permanecen recuperables en `stash@{0}`. Ver [detalle](seguimiento-rama-plan-mejoramiento-2026-12-09.md).

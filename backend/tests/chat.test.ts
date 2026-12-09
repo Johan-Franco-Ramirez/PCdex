@@ -264,7 +264,7 @@ test('chat.knowledge compacta catálogo de 75 piezas para Ollama conservando sel
     }
 });
 
-test('regresión técnica: rechaza ASUS B760M-A D4 + Ryzen 5 7600 + DDR5 y precios nulos', () => {
+test('regresión técnica: rechaza ASUS B760M-A D4 + Ryzen 5 7600 + DDR5 con precios actualizados', () => {
     const file = new URL('../api/ejemplos/catalogo-verificado.json', import.meta.url);
     const parsed = JSON.parse(readFileSync(file, 'utf8')) as { components: Component[] };
     const result = validateRecommendationSelection(parsed.components, [
@@ -277,8 +277,8 @@ test('regresión técnica: rechaza ASUS B760M-A D4 + Ryzen 5 7600 + DDR5 y preci
     ]);
     assert.equal(result.valid, false);
     assert.equal(result.compatibility.status, 'INCOMPATIBLE');
-    assert.ok(result.missingPriceIds.includes('mb-asus-prime-b760m-a-d4'));
-    assert.equal(result.totalCost, null);
+    assert.equal(result.missingPriceIds.includes('mb-asus-prime-b760m-a-d4'), false);
+    assert.ok(result.totalCost !== null && result.totalCost > 0);
     assert.ok(result.compatibility.checks.some(c => c.rule === 'Socket CPU / placa' && c.status === 'INCOMPATIBLE'));
     assert.ok(result.compatibility.checks.some(c => c.rule === 'Tipo de RAM' && c.status === 'INCOMPATIBLE'));
 });
@@ -324,8 +324,12 @@ test('intención conversacional y recomendador: 3M gaming -> 2M oficina (Alexis)
     assert.equal(prop2.canLoadInBuilder, false);
     assert.equal(prop2.totalCost, null);
     assert.ok(prop2.minimumViableAlternative);
-    assert.equal(prop2.minimumViableAlternative!.totalCost, 2_260_000);
-    assert.equal(prop2.minimumViableAlternative!.deficit, 260_000);
+    assert.ok(prop2.minimumViableAlternative!.totalCost !== null);
+    assert.ok(prop2.minimumViableAlternative!.totalCost > turn2.intent.budgetCop!);
+    assert.equal(
+        prop2.minimumViableAlternative!.deficit,
+        prop2.minimumViableAlternative!.totalCost - turn2.intent.budgetCop!,
+    );
 
     // La guardia bloquea una respuesta alucinada del LLM con B760M-A D4 y RTX 4060.
     const hallucinated = 'Hola Alexis, te recomiendo ASUS PRIME B760M-A D4 con AMD Ryzen 5 7600 y NVIDIA GeForce RTX 4060 por 3.320.000 COP.';
@@ -356,9 +360,10 @@ test('intención conversacional y recomendador: 3M gaming -> 2M oficina (Alexis)
     // Perfiles diferenciados sobre el mismo presupuesto de 5M COP.
     const gaming5M = recommendConfiguration(catalog, { version: 1, budgetCop: 5_000_000, profile: 'gaming', wantsDedicatedGpu: true });
     const office5M = recommendConfiguration(catalog, { version: 2, budgetCop: 5_000_000, profile: 'oficina', wantsDedicatedGpu: false });
-    assert.equal(gaming5M.status, 'VALID');
+    assert.equal(gaming5M.status, 'INSUFFICIENT_BUDGET');
+    assert.equal(gaming5M.canLoadInBuilder, false);
+    assert.equal(gaming5M.totalCost, null);
     assert.equal(office5M.status, 'VALID');
-    assert.equal(gaming5M.components.some(c => c.category === 'gpu'), true);
     assert.equal(office5M.components.some(c => c.category === 'gpu'), false);
-    assert.ok((office5M.totalCost ?? 0) < (gaming5M.totalCost ?? 0));
+    assert.ok(office5M.totalCost !== null && office5M.totalCost <= 5_000_000);
 });

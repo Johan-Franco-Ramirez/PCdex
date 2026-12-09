@@ -30,7 +30,9 @@ En un equipo nuevo, el comando `node backend/scripts/init-mysql.mjs` crea la con
 
 Para el asistente con Ollama, la instalación actual utiliza `AI_PROVIDER=ollama`, `OLLAMA_MODEL=qwen2.5:1.5b` y `DOCKER_OLLAMA_BASE_URL=http://ollama:11434` en `backend/.env.mysql`. Cuando Express se ejecuta directamente en Windows, la dirección correspondiente es `OLLAMA_BASE_URL=http://127.0.0.1:11434`. El proyecto también admite proveedores externos mediante `GEMINI_API_KEY`, `OPENAI_API_KEY`, `GROQ_API_KEY` u `OPENROUTER_API_KEY`. Sin un proveedor configurado, el asistente responde con HTTP 503.
 
-## Iniciar o actualizar la instalación Docker existente
+Si no deseas utilizar Docker, sigue la [guía de ejecución nativa en Windows sin Docker](docs/seguimiento/guia-ejecucion-nativa-windows.md) (con `backend/.env`, MySQL 8.0 nativo y terminales independientes `npm run dev --prefix backend` y `npm run dev --prefix frontend`, o `.\scripts\iniciar-nativo.ps1`).
+
+## Iniciar o actualizar la instalación Docker existente (alternativa)
 
 Desde la raíz de PCdex, el primer comando inicia los servicios de datos existentes. El segundo compila el código actual y espera a que Express y Nginx estén disponibles.
 

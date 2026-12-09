@@ -1,17 +1,19 @@
 // El constructor presenta tres modalidades y conserva el recorrido manual existente.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Save, Trash2 } from 'lucide-react'
 import { ComponentImage } from '../../components/catalog/ComponentImage'
 import { categories } from '../../data/categories'
 import type { Build, CatalogComponent, Category } from '../../types/hardware'
-import { api, toCatalog, type ApiBuild, type Compatibility, type Evaluation, type GeneratedBuild, type AuthUser } from '../../services/api'
+import { api, toCatalog, type ApiBuild, type BudgetSummary, type Compatibility, type Evaluation, type GeneratedBuild, type AuthUser } from '../../services/api'
 import { formatCOP } from '../../services/catalog'
 import type { ChatProfile } from '../../services/chat'
 import { useConfirmation } from '../../components/layout/confirmation-context'
+import BudgetSummaryPanel from './BudgetSummaryPanel'
 import './builder.css'
 
 type BuilderMode = 'manual' | 'automatic' | 'mixed'
-type GeneratedView = { componentIds: string[]; fixedIds: string[]; components: CatalogComponent[]; total: number | null; subtotal: number; budgetVerifiable: boolean; compatibility: Compatibility; warnings: string[] }
+type GeneratedView = { componentIds: string[]; fixedIds: string[]; components: CatalogComponent[]; total: number | null; subtotal: number; budgetVerifiable: boolean; budgetSummary?: BudgetSummary; compatibility: Compatibility; warnings: string[] }
+type PendingManualChange = { key: string; action: 'Agregado' | 'Eliminado' | 'Reemplazado'; category: Category; previousComponent?: CatalogComponent; nextComponent?: CatalogComponent; previousEvaluation?: Evaluation }
 interface Props { items: CatalogComponent[]; selection: Build['selection']; setSelection: (value: Build['selection']) => void; budget: number; setBudget: (value: number) => void; profile: ChatProfile; setProfile: (value: ChatProfile) => void; user: AuthUser | null; onLogin: () => void; hasPendingBuilderChanges: boolean; onUnsavedChangesChange: (dirty: boolean) => void }
 
 const profiles = ['gaming', 'estudio', 'trabajo', 'oficina', 'diseño'] as const
@@ -25,6 +27,7 @@ function generatedView(result: GeneratedBuild): GeneratedView {
   total: result.total,
   subtotal: result.subtotal_conocido,
   budgetVerifiable: result.presupuesto_verificable,
+  budgetSummary: result.resumen_presupuesto,
   compatibility: result.diagnostico,
   warnings: result.advertencias.filter(warning => warning !== 'Presupuesto no verificable: hay componentes sin precio.'),
  }
@@ -43,15 +46,21 @@ export default function BuilderPage({ items, selection, setSelection, budget, se
  const [catalogCategory, setCatalogCategory] = useState<Category | 'all'>('all')
  const [generated, setGenerated] = useState<GeneratedView | null>(null)
  const [busy, setBusy] = useState(false)
+ const [generating, setGenerating] = useState(false)
+ const [generationScrollVersion, setGenerationScrollVersion] = useState(0)
  const [manualDirty, setManualDirty] = useState(hasPendingBuilderChanges)
  const [proposalDirty, setProposalDirty] = useState(false)
  const [notice, setNotice] = useState('')
  const [error, setError] = useState('')
+ const [generateError, setGenerateError] = useState('')
  const [preview, setPreview] = useState<{ key: string; value?: Evaluation; error?: string } | null>(null)
+ const [lastChange, setLastChange] = useState<PendingManualChange | null>(null)
+ const resultTopRef = useRef<HTMLElement | null>(null)
+ const generateLockRef = useRef(false)
 
  const selectedIds = Object.values(selection).filter((id): id is string => Boolean(id)).sort()
  const fixedIds = Object.values(fixedSelection).filter((id): id is string => Boolean(id)).sort()
- const key = JSON.stringify({ componentIds: selectedIds, budget, ...(editing ? { buildId: editing } : {}) })
+ const key = JSON.stringify({ componentIds: selectedIds, budget, profile, ...(editing ? { buildId: editing } : {}) })
  const available = [...items, ...extra.filter(item => !items.some(existing => existing.id === item.id))]
  const unpricedComponents = items.filter(item => item.priceMissing && (catalogCategory === 'all' || item.category === catalogCategory)
   && `${item.name} ${item.brand} ${item.category}`.toLocaleLowerCase().includes(catalogQuery.trim().toLocaleLowerCase()))
@@ -83,6 +92,16 @@ export default function BuilderPage({ items, selection, setSelection, budget, se
  const hasUnsavedChanges = manualDirty || proposalDirty
 
  useEffect(() => { onUnsavedChangesChange(hasUnsavedChanges) }, [hasUnsavedChanges, onUnsavedChangesChange])
+
+ useEffect(() => {
+  if (generationScrollVersion === 0 || !generated || mode === 'manual') return
+  const target = resultTopRef.current
+  if (target && typeof target.scrollIntoView === 'function') {
+   target.scrollIntoView({ behavior: 'instant', block: 'start' })
+  } else {
+   window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+ }, [generationScrollVersion, generated, mode])
  async function confirmProposalReplacement(action: string) {
   if (!generated) return true
   const confirmed = await confirm({ title: '¿Reemplazar la propuesta?', message: `${action} quitará de pantalla la propuesta actual. Si aún no la guardaste, se perderá. ¿Continuar?`, confirmLabel: 'Reemplazar' })
@@ -110,6 +129,7 @@ export default function BuilderPage({ items, selection, setSelection, budget, se
   setMode(next)
   setProposalDirty(fixedIds.length > 0)
   setError('')
+  setGenerateError('')
   setNotice('')
  }
 
@@ -129,18 +149,36 @@ export default function BuilderPage({ items, selection, setSelection, budget, se
  async function generate() {
   if (!user) { onLogin(); return }
   if (mode === 'manual') return
-  if (mode === 'mixed' && !fixedIds.length) { setError('Fija al menos un componente para completar el armado mixto.'); return }
-  if (generated && !await confirmProposalReplacement('Generar otra propuesta')) return
-  setBusy(true); setError(''); setNotice(''); setGenerated(null)
+  if (generateLockRef.current || busy || generating) return
+  if (mode === 'mixed' && !fixedIds.length) { setGenerateError('Fija al menos un componente para completar el armado mixto.'); return }
+  generateLockRef.current = true
   try {
-   const path = mode === 'automatic' ? '/api/v1/builds/generate' : '/api/v1/builds/mixed'
-   const body = { presupuesto: budget, uso: profile, ...(mode === 'mixed' ? { componente_ids_fijos: fixedIds } : {}) }
-   const result = await api<GeneratedBuild>(path, 'POST', body)
-   setGenerated(generatedView(result))
-   setProposalDirty(true)
-   setNotice(mode === 'automatic' ? 'Propuesta automática lista para revisar.' : 'Propuesta mixta lista; se conservaron las piezas fijadas.')
-  } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo generar la configuración.') }
-  finally { setBusy(false) }
+   if (generated) {
+    const confirmed = await confirm({
+     title: '¿Reemplazar la propuesta?',
+     message: 'Generar otra propuesta reemplazará la propuesta actual cuando la nueva esté lista. Si aún no la guardaste, se perderá. ¿Continuar?',
+     confirmLabel: 'Reemplazar',
+    })
+    if (!confirmed) return
+   }
+   setBusy(true); setGenerating(true); setError(''); setGenerateError(''); setNotice('')
+   try {
+    const path = mode === 'automatic' ? '/api/v1/builds/generate' : '/api/v1/builds/mixed'
+    const body = { presupuesto: budget, uso: profile, ...(mode === 'mixed' ? { componente_ids_fijos: fixedIds } : {}) }
+    const result = await api<GeneratedBuild>(path, 'POST', body)
+    setGenerated(generatedView(result))
+    setProposalDirty(true)
+    setNotice(mode === 'automatic' ? 'Propuesta automática lista para revisar.' : 'Propuesta mixta lista; se conservaron las piezas fijadas.')
+    setGenerationScrollVersion(value => value + 1)
+   } catch (e) {
+    setGenerateError(e instanceof Error ? e.message : 'No se pudo generar la configuración.')
+   } finally {
+    setBusy(false)
+    setGenerating(false)
+   }
+  } finally {
+   generateLockRef.current = false
+  }
  }
 
  async function saveGenerated() {
@@ -196,9 +234,17 @@ export default function BuilderPage({ items, selection, setSelection, budget, se
    {([['manual', 'Manual'], ['automatic', 'Automático'], ['mixed', 'Mixto']] as const).map(([value, label]) => <button key={value} type="button" className={mode === value ? 'module-button selected' : 'module-button'} aria-pressed={mode === value} onClick={() => changeMode(value)}>{label}</button>)}
   </div>
 
-  {generated && mode !== 'manual' && <section className="panel p-6 module-section builder-proposal" aria-live="polite">
-   <h2>Propuesta para revisar</h2>
+  {generated && mode !== 'manual' && <section ref={resultTopRef} className="panel p-6 module-section builder-proposal" aria-live="polite" tabIndex={-1}>
+   <div className="builder-proposal-head">
+    <h2>Propuesta para revisar</h2>
+    <div className="builder-proposal-meta">
+     <span className="chip cyan">Modalidad: {mode === 'automatic' ? 'Automática' : 'Mixta'}</span>
+     <span className="chip">Perfil: {profile}</span>
+     <span className="chip">Presupuesto: {formatCOP(budget)}</span>
+    </div>
+   </div>
    {generated.budgetVerifiable && generated.total !== null ? <><p className="card-price-label">TOTAL ESTIMADO · COP</p><div className="price">{formatCOP(generated.total)}</div></> : <><p className="card-price-label">SUBTOTAL DE COMPONENTES CON PRECIO · COP</p><div className="price">{formatCOP(generated.subtotal)}</div><p role="alert" className="field-error">Presupuesto no verificable: hay componentes sin precio.</p></>}
+   {generated.budgetSummary && <BudgetSummaryPanel summary={generated.budgetSummary}/>}
    <span className={`chip ${generated.compatibility.status === 'COMPATIBLE' ? 'cyan' : 'amber'}`}>{statusLabel(generated.compatibility.status)}</span>
    <div className="home-cards">{generated.components.map(item => <article key={item.id}>
     <ComponentImage item={item} variant="card"/>
@@ -220,7 +266,24 @@ export default function BuilderPage({ items, selection, setSelection, budget, se
      const selected = available.find(item => item.id === selection[category])
      return <div className="builder-slot" key={category}>
       <label htmlFor={`slot-${category}`}>{category}</label>
-      <div className="builder-slot-row">{selected && <ComponentImage item={selected} variant="thumb"/>}<select id={`slot-${category}`} value={selection[category] ?? ''} onChange={event => { const next = { ...selection }; if (event.target.value) next[category] = event.target.value; else delete next[category]; setSelection(next); setManualDirty(true) }}>
+      <div className="builder-slot-row">{selected && <ComponentImage item={selected} variant="thumb"/>}<select id={`slot-${category}`} value={selection[category] ?? ''} onChange={event => {
+       const nextId = event.target.value
+       const next = { ...selection }
+       if (nextId) next[category] = nextId
+       else delete next[category]
+       const nextComponent = nextId ? available.find(item => item.id === nextId) : undefined
+       const nextSelectedIds = Object.values(next).filter((id): id is string => Boolean(id)).sort()
+       const nextKey = JSON.stringify({ componentIds: nextSelectedIds, budget, profile, ...(editing ? { buildId: editing } : {}) })
+       setLastChange({
+        key: nextKey,
+        action: !selected ? 'Agregado' : !nextComponent ? 'Eliminado' : 'Reemplazado',
+        category,
+        previousComponent: selected,
+        nextComponent,
+        previousEvaluation: evaluation,
+       })
+       setSelection(next); setManualDirty(true)
+      }}>
        <option value="">Seleccionar componente</option>
        {available.filter(item => item.category === category).map(item => <option key={item.id} value={item.id}>{item.name} · {item.price === null ? 'Sin precio disponible' : formatCOP(item.price)}{items.some(current => current.id === item.id) ? '' : ' · Histórico / no disponible'}</option>)}
       </select></div>
@@ -267,6 +330,39 @@ export default function BuilderPage({ items, selection, setSelection, budget, se
     {mode === 'manual' ? <>
      {budget <= 0 ? <p role="alert" className="field-error">El presupuesto debe ser mayor que cero.</p> : previewError ? <p role="alert" className="field-error">{previewError}</p> : !evaluation ? <p role="status">Validando selección…</p> : <>
       {evaluation.presupuestoVerificable && evaluation.total !== null ? <><span className="card-price-label">TOTAL ESTIMADO POR EL SERVIDOR</span><div className="price">{formatCOP(evaluation.total)}</div></> : <><span className="card-price-label">SUBTOTAL DE COMPONENTES CON PRECIO · COP</span><div className="price">{formatCOP(evaluation.subtotal)}</div><p role="alert" className="field-error">Presupuesto no verificable: hay componentes sin precio.</p></>}
+      {evaluation.resumenPresupuesto && <BudgetSummaryPanel summary={evaluation.resumenPresupuesto}/>}
+      {lastChange && lastChange.key === key && (() => {
+       const prevEval = lastChange.previousEvaluation
+       const prevAmount = prevEval ? (prevEval.presupuestoVerificable && prevEval.total !== null ? prevEval.total : prevEval.subtotal) : null
+       const nextAmount = evaluation.presupuestoVerificable && evaluation.total !== null ? evaluation.total : evaluation.subtotal
+       const delta = prevAmount !== null ? Math.round((nextAmount - prevAmount) * 100) / 100 : null
+       const prevBad = new Set((prevEval?.compatibility.checks ?? []).filter(c => c.status === 'INCOMPATIBLE').map(c => c.rule))
+       const nextBad = new Set(evaluation.compatibility.checks.filter(c => c.status === 'INCOMPATIBLE').map(c => c.rule))
+       const newErrors = [...nextBad].filter(rule => !prevBad.has(rule))
+       const resolvedErrors = [...prevBad].filter(rule => !nextBad.has(rule))
+       const summary = evaluation.resumenPresupuesto
+       return <div className="builder-impact-card" role="status">
+        <div className="builder-impact-head">
+         <strong>Impacto del último cambio ({lastChange.action} · {lastChange.category})</strong>
+         <button type="button" className="module-button" onClick={() => setLastChange(null)}>Ocultar</button>
+        </div>
+        <p>
+         Anterior: <strong>{lastChange.previousComponent?.name ?? 'Sin componente'}</strong> → Nuevo: <strong>{lastChange.nextComponent?.name ?? 'Sin componente'}</strong>
+        </p>
+        {prevAmount !== null && <p>
+         Total/subtotal: {formatCOP(prevAmount)} → {formatCOP(nextAmount)} ({delta === null ? 'No verificable' : delta > 0 ? `+${formatCOP(delta)} incremento` : delta < 0 ? `−${formatCOP(Math.abs(delta))} ahorro` : 'Sin variación'})
+        </p>}
+        {summary && <p>
+         {summary.saldoRestante !== null
+          ? summary.saldoRestante >= 0
+           ? `Saldo restante: ${formatCOP(summary.saldoRestante)}`
+           : `Exceso sobre presupuesto: ${formatCOP(summary.exceso ?? 0)}`
+          : 'Saldo restante no verificable por componentes sin precio.'}
+        </p>}
+        {newErrors.length > 0 && <p className="field-error">Nuevas incompatibilidades: {newErrors.join(', ')}.</p>}
+        {resolvedErrors.length > 0 && <p className="profile-success">Incompatibilidades resueltas: {resolvedErrors.join(', ')}.</p>}
+       </div>
+      })()}
       {evaluation.warnings.filter(warning => warning !== 'Presupuesto no verificable: hay componentes sin precio.').map((warning, index) => <p key={index} className="muted">{warning}</p>)}
       <span className="chip amber">{statusLabel(evaluation.compatibility.status)}</span>
       {evaluation.compatibility.status === 'COMPATIBLE' && <p className="muted">Esto no garantiza BIOS, conectores ni otros aspectos que no se han comprobado.</p>}
@@ -279,7 +375,9 @@ export default function BuilderPage({ items, selection, setSelection, budget, se
     </> : <>
      {mode === 'mixed' && <p className="muted">Piezas fijadas: {fixedIds.length}. {fixedIds.length === 0 ? 'Elige al menos una para continuar.' : fixedIds.some(id => items.find(item => item.id === id)?.price === null) ? 'Hay una pieza fijada sin precio; la propuesta mostrará un subtotal y el presupuesto no será verificable.' : 'El subtotal de las piezas fijadas se tendrá en cuenta en la propuesta.'}</p>}
      {budget <= 0 && <p role="alert" className="field-error">El presupuesto debe ser mayor que cero.</p>}
-     <button className="auth-submit" disabled={busy || budget <= 0 || (mode === 'mixed' && fixedIds.length === 0)} onClick={() => void generate()}>{busy ? 'Buscando combinación…' : mode === 'automatic' ? 'Generar propuesta' : 'Completar piezas restantes'}</button>
+     {generateError && <p role="alert" className="field-error">{generateError}</p>}
+     {generating && <p role="status" className="builder-generating-status">Buscando una configuración compatible para perfil <strong>{profile}</strong> con presupuesto de <strong>{formatCOP(budget)}</strong>…</p>}
+     <button className="auth-submit" disabled={busy || generating || budget <= 0 || (mode === 'mixed' && fixedIds.length === 0)} onClick={() => void generate()}>{generating ? 'Buscando configuración…' : mode === 'automatic' ? 'Generar propuesta' : 'Completar piezas restantes'}</button>
     </>}
    </aside>
   </fieldset>

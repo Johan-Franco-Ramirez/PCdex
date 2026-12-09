@@ -26,6 +26,12 @@ Esta carpeta reúne los registros de trabajo y las guías técnicas del equipo. 
 
 ## Cambios y verificaciones
 
+- [Actualización de 35 precios del catálogo — 9 de diciembre](actualizacion-precios-catalogo-2026-12-09.md)
+
+- [Corrección de pruebas tras actualizar precios — 9 de diciembre](correccion-pruebas-precios-2026-12-09.md)
+
+- [Seguimiento de la rama de plan de mejoramiento — 9 de diciembre](seguimiento-rama-plan-mejoramiento-2026-12-09.md)
+
 - [Logo y organización del constructor automático/mixto — 3 de diciembre](mejoras-interfaz-2026-12-03.md)
 
 - [Arranque y verificación local — 2 de diciembre](diagnostico-arranque-2026-12-02.md)
@@ -125,3 +131,17 @@ Actualiza la bitácora y el documento correspondiente cuando cambie el proyecto.
 - [Plan de mejoramiento N.º 1: análisis y prompts (6 de diciembre de 2026)](plan-mejoramiento-1-2026-12-06.md).
 
 - [Repaso de documentos y brechas (6 de diciembre de 2026)](repaso-documentos-brechas-2026-12-06.md).
+
+- [Guía de ejecución nativa en Windows sin Docker (9 de diciembre de 2026)](guia-ejecucion-nativa-windows.md).
+
+- [DOC-02, API-02, TST-02, PROD-01 y FE-06 — Plan de mejoramiento N.º 1 (9 de diciembre de 2026)](doc-02-reglas-negocio-plan-mejoramiento.md).
+
+- [DOC-09, Matriz §20.1 y Base DOC-08 — Pendientes y riesgos (9 de diciembre de 2026)](doc-09-pendientes-riesgos-y-adopcion.md).
+
+- [Propuesta aditiva de migración — Consentimiento legal (9 de diciembre de 2026)](propuesta-migracion-consentimiento-legal.md).
+
+- [Matriz de pruebas integrales — 50 casos Fase 11 (9 de diciembre de 2026)](matriz-pruebas-50-2026-12-09.md).
+
+- [Matriz de pruebas de diseño UX/UI — 24 escenarios y 13 resoluciones (9 de diciembre de 2026)](matriz-pruebas-diseno-2026-12-09.md).
+
+- Evidencias en [evidencias/](evidencias): `TST_resultados_backend.txt`, `TST_resultados_frontend.txt`, `IA_historial_antes.png`, `IA_historial_despues_1440.png`, `IA_historial_despues_390.png`, `IA_conversacion_activa_390.png`, `IA_boton_flotante_sin_superposicion.png`, `NAV_escritorio_1440_sin_hamburguesa.png`, `NAV_movil_390_menu_cerrado.png`, `NAV_movil_390_menu_abierto.png`, `PRO_proveedor_fuente_fecha.png`, `PRO_consulta_movil_390.png`, `PRE_barras_presupuesto_1440.png`, `PRE_barras_presupuesto_390.png`, `PRE_presupuesto_excedido.png`, `PRE_precio_desconocido.png`, `CON_generacion_automatica_resultado.png`, `LEG_terminos_movil.png`, `LEG_privacidad_movil.png`, `LEG_registro_aceptacion.png` y capturas previas del Plan N.º 1.

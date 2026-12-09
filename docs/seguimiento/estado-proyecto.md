@@ -1,5 +1,11 @@
 # Estado de PCdex
 
+> **9 de diciembre de 2026 — pruebas del catálogo con precios actualizados:** se corrigieron expectativas obsoletas de `backend/tests/chat.test.ts` que bloqueaban CI tras completar los precios del catálogo. Se mantienen las reglas de incompatibilidad y presupuesto; no se modificaron recomendador, Prisma, migraciones ni MySQL. `test:unit:all` pasó 48/48 y el validador confirmó 75 componentes. La validación Prisma local requiere `DATABASE_URL`, ausente en este entorno. Ver [detalle](correccion-pruebas-precios-2026-12-09.md).
+
+> **9 de diciembre de 2026 — precios del catálogo:** se incorporaron los 35 precios COP aportados a sus componentes existentes, sin crear registros ni escribir en MySQL. La fuente conserva 75 componentes, no quedan precios nulos y el validador de catálogo pasó. Falta aplicar el cambio a la base local cuando se recupere su autenticación. Ver [detalle](actualizacion-precios-catalogo-2026-12-09.md).
+
+> **9 de diciembre de 2026 — rama de mejoramiento:** se creó `correcciones/plan-mejoramiento` siguiendo a su remoto. Dos comprobaciones con `fetch` mantuvieron ambas referencias en `1b76e9d`, sin commits por bajar; no se hizo `pull`. Los registros locales previos permanecen recuperables en `stash@{0}`. Ver [detalle](seguimiento-rama-plan-mejoramiento-2026-12-09.md).
+
 > **3 de diciembre de 2026 — actualización desde main:** la rama local mejoras-interfaz integró origin/main hasta 7e4b673 en el merge a9dbac5. Los cambios locales de interfaz fueron restaurados; el stash previo se conserva. Las pruebas posteriores a la integración están pendientes. No se hizo push.
 
 > **3 de diciembre de 2026 — interfaz y marca:** en la rama local mejoras-interfaz se conectó el logo horizontal y el icono al frontend; una variante transparente evita que el patrón de cuadros tape el fondo. Vite sirve el PNG y el módulo de marca con HTTP 200. En automático/mixto, la propuesta se ubica antes del formulario y el catálogo de piezas sin precio queda plegado. Falta build, lint y revisión visual en navegador. Ver [detalle](mejoras-interfaz-2026-12-03.md).

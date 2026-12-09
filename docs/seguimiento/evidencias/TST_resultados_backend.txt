@@ -1,0 +1,127 @@
+﻿=== BACKEND VALIDATION LOG (2026-12-09 FINAL) ===
+
+> pcdex-backend@1.0.0 typecheck
+> tsc -p tsconfig.check.json
+
+
+> pcdex-backend@1.0.0 build
+> tsc -p tsconfig.json
+
+
+> pcdex-backend@1.0.0 test
+> tsx --test tests/unit.test.ts
+
+✔ catálogo, reglas y presupuestos (7.0265ms)
+✔ recomendador conserva componentes fijados y advierte presupuesto insuficiente (93.5389ms)
+✔ hash de contraseña, cifrado autenticado y TOTP (164.0566ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 840.585
+
+> pcdex-backend@1.0.0 test:unit:all
+> tsx --test tests/unit.test.ts tests/chat.test.ts tests/builds-exact-local.test.ts tests/builds-generation.test.ts tests/budget-rules.test.ts tests/builds-migration-audit.test.ts tests/catalog-compatibility.test.ts tests/catalog-diff.test.ts tests/catalog-main-adapter.test.ts tests/compatibility-review.test.ts tests/lineage-audit.test.ts tests/migration-safety.test.ts tests/password-compatibility.test.ts tests/power.test.ts tests/captcha.test.ts
+
+✔ reglas de presupuesto: válidos, cero, negativos, no numéricos, límites, redondeos, perfiles y desconocidos (37.9065ms)
+✔ la búsqueda exacta usa el motor local y respeta criterios, presupuesto y límites (57.3908ms)
+✔ genera una propuesta automática dentro del presupuesto para los cinco perfiles (65.6144ms)
+✔ valida el presupuesto exacto y la diferencia de un centavo con las piezas fijadas (13.2686ms)
+✔ la propuesta mixta conserva todos los IDs fijados y completa las ocho categorías (3.9863ms)
+✔ incluye componentes sin precio y rechaza piezas inactivas, duplicadas por categoría o fuera del presupuesto (31.7904ms)
+✔ la auditoría detecta conflictos sin inventar datos ni devolver identidades (4.3153ms)
+✔ la auditoría de una fuente vacía no modifica las equivalencias (2.0178ms)
+✔ dos cuentas o piezas distintas no deben compartir destino silenciosamente (0.5536ms)
+✔ CAPTCHA exige token válido, acción y dominio correctos en producción (38.2859ms)
+✔ cada formulario exige la acción correcta y rechaza tokens de otra acción (5.5577ms)
+✔ los ejemplos verificados alimentan las reglas sin atribuir datos ausentes a la variante AIO (44.2262ms)
+✔ las fichas documentales enlazan piezas existentes y no se confunden con especificaciones activas (24.8711ms)
+✔ se respeta el mínimo documentado de GPU aunque la fórmula sugiera una fuente menor (18.3165ms)
+✔ el mínimo de MSI se aplica solo al modelo y medidas declarados (11.5064ms)
+✔ ranuras y capacidad de RAM usan límites documentados sin inventar datos (8.9841ms)
+✔ las fichas de conectores orientan, pero no confirman los cables físicos (16.2399ms)
+✔ compara sin mutar, identifica ausencias y bloquea una identidad distinta (10.3667ms)
+✔ el adaptador conserva las ocho categorías y no inventa especificaciones (6.3513ms)
+✔ resolveAiProvider exige Gemini exclusivamente y nunca hace fallback a otros proveedores (6.4702ms)
+✔ proveedor Gemini envía API key en cabecera HTTP y procesa respuesta y tokens (55.8733ms)
+✔ proveedor Gemini traduce timeout a 504 y errores HTTP (401, 404, 429, vacio) a 502 (3.1382ms)
+✔ chat.knowledge detecta presupuestos COP, usos e inyecta catálogo y compatibilidad reales (44.7615ms)
+✔ chat.service valida entrada, respeta límites de historial, aísla usuarios y falla en 503 sin API key (14.4574ms)
+✔ chat.knowledge compacta catálogo de 75 piezas para Ollama conservando selección y recomendación (23.6029ms)
+✔ regresión técnica: rechaza ASUS B760M-A D4 + Ryzen 5 7600 + DDR5 y precios nulos (4.314ms)
+✔ intención conversacional y recomendador: 3M gaming -> 2M oficina (Alexis) -> 2.5M oficina iGPU (2558.7974ms)
+✔ una generación no incluida en una lista de referencia requiere revisión, no es rechazo confirmado (11.4838ms)
+✔ los límites de longitud y altura se aceptan al coincidir y rechazan al superarse (2.7271ms)
+✔ los datos físicos ausentes no se consideran verificados (1.0215ms)
+✔ una interfaz expresada de otra forma requiere revisión en vez de rechazo falso (1.7662ms)
+✔ socket y RAM ignoran solo mayúsculas y espacios exteriores (2.0355ms)
+✔ LGA115x de un cooler requiere revisar el kit sin equiparar sockets de placa (1.2075ms)
+✔ el aviso de BIOS no afirma que deba actualizarse y conserva el estado actual (1.0039ms)
+✔ las listas técnicas aceptan variaciones de mayúsculas y espacios sin modificar los datos (2.2517ms)
+✔ el formato Mini-ITX admite variantes de escritura sin confundir otros formatos (4.4787ms)
+✔ 4000D y radiador frontal: las gráficas cercanas al límite necesitan revisar la posición (2.5328ms)
+✔ la auditoría cuenta colisiones sin mostrar correos, identidades o IDs (5.3885ms)
+✔ permite los dos historiales revisados y bloquea nuevas migraciones sin revisar (40.936ms)
+✔ las migraciones aplicadas no se alteran en futuros merges (30.7991ms)
+✔ verifica las huellas de main y de la versión local y rechaza formatos inválidos (274.9326ms)
+✔ potencia: umbral, valores próximos y datos faltantes (3.5307ms)
+✔ una estimación favorable recuerda que no se verificó el mínimo del fabricante (4.8905ms)
+✔ refrigeración líquida no usa el límite de altura de un disipador de aire (2.2109ms)
+✔ el recomendador busca otra fuente si la más barata requiere revisión (51.4555ms)
+✔ catálogo, reglas y presupuestos (7.5563ms)
+✔ recomendador conserva componentes fijados y advierte presupuesto insuficiente (97.8361ms)
+✔ hash de contraseña, cifrado autenticado y TOTP (192.3535ms)
+ℹ tests 48
+ℹ suites 0
+ℹ pass 48
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3872.0805
+✔ los enlaces codifican el nombre y no alteran los datos guardados (3.4961ms)
+✔ reglas: límite de potencia, errores y datos incompletos (14.4291ms)
+✔ endpoints v1: consultas, CSRF y generación con Prisma simulado (294.5137ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2402.4107
+✔ flujo legal en backend: registro, rechazo de manipulacion, Google OAuth nuevo y usuario existente (1803.6324ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2411.9616
+✔ las rutas sensibles exigen el reto correcto y Google inicia OAuth sin exponer el token (1995.8775ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2469.1839
+
+> pcdex-backend@1.0.0 test:auth-providers
+> node --import tsx --test tests/auth-providers.test.mjs
+
+No se pudo completar el acceso con Google: Error
+✔ registro por código y acceso Google con proveedores y base simulados (2147.5104ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2927.1169

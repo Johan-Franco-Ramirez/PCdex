@@ -34,8 +34,17 @@ export default function ComparisonPage({ items }: { items: CatalogComponent[] })
       <option value="">Tiendas recomendadas</option>{items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
     </select></label></div>
     <section className="panel p-6"><h2>{id ? 'Enlaces disponibles' : 'Tiendas recomendadas'}</h2>
-      <p className="muted">Estos enlaces no representan todas las tiendas ni garantizan existencias.</p>
-      {selected.length ? selected.map(item => <div key={item.id}><h3>{item.name}</h3><StoreLinks links={item.links_tiendas}/></div>) : <p role="status">No hay enlaces disponibles para esta selección.</p>}
+      <p className="muted">Estos enlaces no representan todas las tiendas ni garantizan existencias. PCdex conserva el cálculo económico en el servidor; actualmente la base activa no incluye tabla de ofertas comerciales seleccionables por tienda (`Provider`/`ComponentOffer` fuera de migración sin conciliar).</p>
+      {selected.length ? selected.map(item => <div key={item.id} style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid #ffffff12' }}>
+        <div className="badges" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+          <span className="chip cyan">{item.badge}</span>
+          {item.priceSource && <span className="chip">Fuente: {item.priceSource}</span>}
+          {item.priceReferenceDate && <span className="chip">Fecha: {item.priceReferenceDate}</span>}
+          {item.referencia_fabricante?.sku && <span className="chip">SKU: {item.referencia_fabricante.sku}</span>}
+        </div>
+        <h3>{item.name} · {formatComponentPrice(item)}{item.price !== null && item.priceKnown !== false && !item.priceMissing ? ` ${item.currency ?? 'COP'}` : ''}</h3>
+        <StoreLinks links={item.links_tiendas} providers={item.proveedores_referencia} sku={item.referencia_fabricante?.sku} priceSummary={{ price: item.price, currency: item.currency, priceKind: item.priceKind, priceSource: item.priceSource, priceReferenceDate: item.priceReferenceDate, brand: item.brand, model: item.model }}/>
+      </div>) : <p role="status">No hay enlaces disponibles para esta selección.</p>}
     </section>
 
     <section className="panel p-6 module-section" aria-label="Comparación técnica de hardware">

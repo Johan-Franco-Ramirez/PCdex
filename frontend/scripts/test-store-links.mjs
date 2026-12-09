@@ -71,6 +71,8 @@ try {
   const both = render(item.links_tiendas)
   assert.match(both, /Ver en Amazon/)
   assert.match(both, /Ver en Mercado Libre/)
+  assert.match(both, /Enlace de búsqueda/)
+  assert.match(both, /Disponibilidad desconocida/)
   assert.equal((both.match(/target="_blank"/g) ?? []).length, 2)
   assert.equal((both.match(/rel="noopener noreferrer"/g) ?? []).length, 2)
   assert.equal(render(undefined), '')
@@ -80,8 +82,30 @@ try {
   const one = render({ amazon: 'https://www.amazon.com/', mercadolibre: null })
   assert.match(one, /Ver en Amazon/)
   assert.doesNotMatch(one, /Ver en Mercado Libre/)
-  assert.match(render({ locales: [{ store: 'Tienda local', url: 'https://example.test/producto' }] }), /Ver en Tienda local/)
+  const directHtml = render({ locales: [{ store: 'Tienda local', url: 'https://example.test/producto' }] })
+  assert.match(directHtml, /Ver en Tienda local/)
+  assert.match(directHtml, /Enlace directo al producto/)
   assert.equal(render({ locales: [{ store: 'No válida', url: 'javascript:alert(1)' }] }), '')
+
+  const estimatedComponent = toCatalog({
+    id: 'cpu-est', name: 'CPU Estimada', brand: 'AMD', model: '7600', category: 'cpu', description: 'Prueba',
+    estimatedPrice: 765000, priceSource: 'Tauret', priceReferenceDate: '2026-12-08', priceKind: 'ESTIMATED', currency: 'COP', active: true, specs: {},
+  })
+  const estimatedHtml = renderToStaticMarkup(createElement(ComponentCard, { item: estimatedComponent, onOpen: () => {}, onSave: () => {} }))
+  assert.match(estimatedHtml, /PRECIO ESTIMADO/)
+  assert.doesNotMatch(estimatedHtml, /PRECIO DEMOSTRATIVO/)
+  const estimatedDetailHtml = renderDetail(estimatedComponent)
+  assert.match(estimatedDetailHtml, /Fuente: Tauret/)
+  assert.match(estimatedDetailHtml, /Fecha de referencia: 2026-12-08/)
+  const richLinksHtml = renderToStaticMarkup(createElement(StoreLinks, {
+    links: { locales: [{ store: 'Tauret', url: 'https://tauretcomputadores.com/product/cpu-1' }], amazon: 'https://www.amazon.com/s?k=CPU' },
+    sku: '100-100001015BOX',
+    priceSummary: { price: 765000, currency: 'COP', priceKind: 'ESTIMATED', priceSource: 'Tauret', priceReferenceDate: '2026-12-08', brand: 'AMD', model: 'Ryzen 5 7600' },
+  }))
+  assert.match(richLinksHtml, /Pendiente de verificación en tienda/)
+  assert.match(richLinksHtml, /Precio estimado de referencia/)
+  assert.match(richLinksHtml, /SKU \/ Ref\.: 100-100001015BOX/)
+  assert.match(richLinksHtml, /Fuente: Tauret · Referencia: 2026-12-08/)
   console.log('Enlaces de tiendas: mapeo, visualización condicional y protocolos verificados.')
 } finally {
   await vite.close()

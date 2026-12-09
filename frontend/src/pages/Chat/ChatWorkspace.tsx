@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import {
   AlertTriangle,
+  ArrowLeft,
   Bot,
   History,
   Layers,
@@ -10,6 +11,7 @@ import {
   Maximize2,
   MessageSquarePlus,
   Minimize2,
+  RefreshCw,
   Send,
   Sparkles,
   Trash2,
@@ -59,6 +61,8 @@ interface ChatWorkspaceProps {
   onMinimize?: () => void
   mobileHistoryOpen?: boolean
   onToggleMobileHistory?: () => void
+  drawerOpen?: boolean
+  onDrawerOpenChange?: (open: boolean) => void
   conversations?: ChatConversationSummary[]
   onConversationsLoaded?: (items: ChatConversationSummary[]) => void
 }
@@ -87,6 +91,8 @@ export default function ChatWorkspace({
   onMinimize,
   mobileHistoryOpen,
   onToggleMobileHistory,
+  drawerOpen: controlledDrawerOpen,
+  onDrawerOpenChange,
   conversations: externalConversations,
   onConversationsLoaded,
 }: ChatWorkspaceProps) {
@@ -96,13 +102,26 @@ export default function ChatWorkspace({
     data: null,
   })
   const [internalConversations, setInternalConversations] = useState<ChatConversationSummary[]>([])
-  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [internalDrawerOpen, setInternalDrawerOpen] = useState(false)
+  const [historyLoadState, setHistoryLoadState] = useState<{
+    loadedOwner: string | null
+    manualLoading: boolean
+    error: string
+  }>({ loadedOwner: null, manualLoading: false, error: '' })
+  const drawerOpen = controlledDrawerOpen ?? internalDrawerOpen
+  const setDrawerOpen = useCallback((next: boolean | ((prev: boolean) => boolean)) => {
+    const resolved = typeof next === 'function' ? next(drawerOpen) : next
+    if (onDrawerOpenChange) onDrawerOpenChange(resolved)
+    else setInternalDrawerOpen(resolved)
+  }, [drawerOpen, onDrawerOpenChange])
   const [conversationState, setConversationState] = useState<{
     ownerId: string
     detail: ChatConversationDetail | null
     loadingId: string | null
-  }>({ ownerId: '', detail: null, loadingId: null })
+    failedId: string | null
+  }>({ ownerId: '', detail: null, loadingId: null, failedId: null })
   const [pendingUserMessage, setPendingUserMessage] = useState<string | null>(null)
+  const [lastFailedMessage, setLastFailedMessage] = useState<string | null>(null)
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
@@ -111,10 +130,15 @@ export default function ChatWorkspace({
   const endRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const sendLockRef = useRef(false)
+  const conversationLoadSeqRef = useRef(0)
 
   const ownerKey = user?.id ?? 'guest'
   const statusLoading = statusState.loadedFor !== ownerKey
   const status = statusState.loadedFor === ownerKey ? statusState.data : null
+  const historyLoading =
+    historyLoadState.manualLoading
+    || Boolean(user && !externalConversations && historyLoadState.loadedOwner !== user.id && !historyLoadState.error)
+  const historyError = historyLoadState.error
   const conversations = externalConversations ?? internalConversations
   const visibleConversations = user ? conversations : []
   const activeConversation =
@@ -122,7 +146,10 @@ export default function ChatWorkspace({
       ? conversationState.detail
       : null
   const conversationLoading = Boolean(
-    user && activeConversationId && conversationState.loadingId === activeConversationId && !activeConversation,
+    user
+    && activeConversationId
+    && !activeConversation
+    && (conversationState.loadingId === activeConversationId || conversationState.failedId !== activeConversationId),
   )
   const selectedCount = Object.values(selection).filter(Boolean).length
 
@@ -148,15 +175,22 @@ export default function ChatWorkspace({
 
   const refreshConversations = useCallback(async (signal?: AbortSignal) => {
     if (!user) return
+    setHistoryLoadState({ loadedOwner: user.id, manualLoading: true, error: '' })
     try {
       const list = await listChatConversations(signal)
       if (!signal?.aborted) {
         if (onConversationsLoaded) onConversationsLoaded(list)
         else setInternalConversations(list)
+        setHistoryLoadState({ loadedOwner: user.id, manualLoading: false, error: '' })
       }
     } catch (err) {
       if (!signal?.aborted) {
-        setError(err instanceof Error ? err.message : 'No se pudo cargar el historial de conversaciones.')
+        const message = err instanceof ApiError && err.status === 401
+          ? 'Tu sesión expiró. Inicia sesión de nuevo para ver tu historial.'
+          : err instanceof Error
+            ? err.message
+            : 'No se pudo cargar el historial de conversaciones.'
+        setHistoryLoadState({ loadedOwner: user.id, manualLoading: false, error: message })
       }
     }
   }, [onConversationsLoaded, user])
@@ -169,11 +203,17 @@ export default function ChatWorkspace({
         if (!controller.signal.aborted) {
           if (onConversationsLoaded) onConversationsLoaded(list)
           else setInternalConversations(list)
+          setHistoryLoadState({ loadedOwner: user.id, manualLoading: false, error: '' })
         }
       })
       .catch((err: unknown) => {
         if (!controller.signal.aborted) {
-          setError(err instanceof Error ? err.message : 'No se pudo cargar el historial de conversaciones.')
+          const message = err instanceof ApiError && err.status === 401
+            ? 'Tu sesión expiró. Inicia sesión de nuevo para ver tu historial.'
+            : err instanceof Error
+              ? err.message
+              : 'No se pudo cargar el historial de conversaciones.'
+          setHistoryLoadState({ loadedOwner: user.id, manualLoading: false, error: message })
         }
       })
     return () => controller.abort()
@@ -182,21 +222,22 @@ export default function ChatWorkspace({
   useEffect(() => {
     if (!user || !activeConversationId) return
     if (conversationState.ownerId === user.id && conversationState.detail?.id === activeConversationId) return
+    const seq = ++conversationLoadSeqRef.current
     const controller = new AbortController()
     void getChatConversation(activeConversationId, controller.signal)
       .then(detail => {
-        if (!controller.signal.aborted) {
-          setConversationState({ ownerId: user.id, detail, loadingId: null })
-        }
+        if (seq !== conversationLoadSeqRef.current || controller.signal.aborted) return
+        setConversationState({ ownerId: user.id, detail, loadingId: null, failedId: null })
       })
       .catch((err: unknown) => {
-        if (!controller.signal.aborted) {
-          setConversationState(prev => ({ ...prev, loadingId: null }))
-          if (err instanceof ApiError && err.status === 404) {
-            onActiveConversationChange(null)
-          } else {
-            setError(err instanceof Error ? err.message : 'No se pudo cargar la conversación.')
-          }
+        if (seq !== conversationLoadSeqRef.current || controller.signal.aborted) return
+        setConversationState(prev => ({ ...prev, loadingId: null, failedId: activeConversationId }))
+        if (err instanceof ApiError && err.status === 401) {
+          setError('Tu sesión expiró. Inicia sesión nuevamente para consultar esta conversación.')
+        } else if (err instanceof ApiError && err.status === 404) {
+          onActiveConversationChange(null)
+        } else {
+          setError(err instanceof Error ? err.message : 'No se pudo cargar la conversación.')
         }
       })
     return () => controller.abort()
@@ -217,19 +258,15 @@ export default function ChatWorkspace({
     element.style.height = `${nextHeight}px`
   }
 
-  async function selectConversation(id: string) {
+  function selectConversation(id: string) {
     if (sending || !user) return
     setError('')
-    setDrawerOpen(false)
-    onActiveConversationChange(id)
-    setConversationState({ ownerId: user.id, detail: null, loadingId: id })
-    try {
-      const detail = await getChatConversation(id)
-      setConversationState({ ownerId: user.id, detail, loadingId: null })
-    } catch (err) {
-      setConversationState({ ownerId: user.id, detail: null, loadingId: null })
-      setError(err instanceof Error ? err.message : 'No se pudo abrir la conversación.')
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setDrawerOpen(false)
     }
+    if (id === activeConversationId && conversationState.detail?.id === id) return
+    setConversationState({ ownerId: user.id, detail: null, loadingId: id, failedId: null })
+    onActiveConversationChange(id)
   }
 
   async function startNewConversation() {
@@ -246,14 +283,14 @@ export default function ChatWorkspace({
         if (onConversationsLoaded) onConversationsLoaded([created, ...visibleConversations])
         else setInternalConversations(prev => [created, ...prev])
         onActiveConversationChange(created.id)
-        setConversationState({ ownerId: user.id, detail: { ...created, messages: [] }, loadingId: null })
+        setConversationState({ ownerId: user.id, detail: { ...created, messages: [] }, loadingId: null, failedId: null })
       } catch (err) {
         setError(err instanceof Error ? err.message : 'No se pudo iniciar una nueva conversación.')
       }
       return
     }
     onActiveConversationChange(null)
-    setConversationState({ ownerId: user.id, detail: null, loadingId: null })
+    setConversationState({ ownerId: user.id, detail: null, loadingId: null, failedId: null })
   }
 
   async function handleDeleteConversation(id: string) {
@@ -267,7 +304,7 @@ export default function ChatWorkspace({
       else setInternalConversations(remaining)
       if (activeConversationId === id) {
         onActiveConversationChange(null)
-        setConversationState({ ownerId: user.id, detail: null, loadingId: null })
+        setConversationState({ ownerId: user.id, detail: null, loadingId: null, failedId: null })
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo eliminar la conversación.')
@@ -284,6 +321,7 @@ export default function ChatWorkspace({
     sendLockRef.current = true
     setSending(true)
     setError('')
+    setLastFailedMessage(null)
     setPendingUserMessage(trimmed)
     setInput('')
     resizeTextarea(textareaRef.current, '')
@@ -298,11 +336,13 @@ export default function ChatWorkspace({
         ...(context ? { context } : {}),
       })
       onActiveConversationChange(result.conversation.id)
-      setConversationState({ ownerId: user.id, detail: result.conversation, loadingId: null })
+      setConversationState({ ownerId: user.id, detail: result.conversation, loadingId: null, failedId: null })
       setPendingUserMessage(null)
+      setLastFailedMessage(null)
       await refreshConversations()
     } catch (err) {
       setPendingUserMessage(null)
+      setLastFailedMessage(trimmed)
       setInput(trimmed)
       resizeTextarea(textareaRef.current, trimmed)
       if (err instanceof ApiError && err.requiredEnvVars?.length) {
@@ -352,10 +392,10 @@ export default function ChatWorkspace({
             <h2>{activeConversation?.title ?? 'PCdex AI · Asesor de Hardware'}</h2>
             <small>
               {statusLoading
-                ? 'Comprobando conexión IA…'
+                ? 'Comprobando conexión con Google Gemini…'
                 : status?.configured
-                  ? `${status.provider?.toUpperCase()} (${status.model}) · ${items.length} piezas reales`
-                  : 'Proveedor IA pendiente'}
+                  ? `Google Gemini (${status.model}) · ${items.length} piezas reales`
+                  : 'Google Gemini temporalmente fuera de servicio'}
             </small>
           </div>
         </div>
@@ -421,29 +461,30 @@ export default function ChatWorkspace({
       <div className="chat-top-banners">
         {statusLoading ? (
           <div className="chat-status-banner" role="status">
-            <span>Comprobando conexión con el proveedor de inteligencia artificial…</span>
+            <span>Comprobando conexión con Google Gemini en el servidor…</span>
           </div>
         ) : providerNotConfigured ? (
           <div className="chat-status-banner" role="alert">
             <div>
               <strong>
                 <AlertTriangle size={14} style={{ display: 'inline', verticalAlign: 'text-bottom', marginRight: 6 }} />
-                Proveedor de IA pendiente de configuración en el backend.
+                Asistente con Google Gemini temporalmente fuera de servicio.
               </strong>
               <div>
-                Define al menos una variable en <code>backend/.env.mysql</code>:{' '}
-                {(missingEnvVars.length ? missingEnvVars : ['GEMINI_API_KEY', 'OPENAI_API_KEY', 'GROQ_API_KEY']).map(v => (
+                Falta configurar en el backend:{' '}
+                {(missingEnvVars.length ? missingEnvVars : ['GEMINI_API_KEY']).map(v => (
                   <span key={v}>
                     <code>{v}</code>{' '}
                   </span>
                 ))}
+                · El constructor determinista continúa operando normalmente.
               </div>
             </div>
           </div>
         ) : status?.configured ? (
           <div className="chat-status-banner ready" role="status">
             <span>
-              Conectado a <strong>{status.provider?.toUpperCase()}</strong> ({status.model}) · Catálogo cargado:{' '}
+              Conectado exclusivamente a <strong>Google Gemini</strong> ({status.model}) · Catálogo cargado:{' '}
               <strong>{items.length}</strong> componentes reales
             </span>
           </div>
@@ -470,43 +511,76 @@ export default function ChatWorkspace({
             )}
           </div>
         )}
-
-        {mode === 'floating' && drawerOpen && user && (
-          <div className="chat-floating-drawer" aria-label="Historial en panel flotante">
-            {visibleConversations.length === 0 ? (
-              <p className="muted" style={{ margin: 0 }}>Aún no tienes conversaciones guardadas.</p>
-            ) : (
-              visibleConversations.map(item => (
-                <div
-                  key={item.id}
-                  className={`chat-history-item ${activeConversationId === item.id ? 'active' : ''}`}
-                >
-                  <button
-                    type="button"
-                    className="chat-history-select"
-                    disabled={sending}
-                    onClick={() => void selectConversation(item.id)}
-                  >
-                    <strong>{item.title}</strong>
-                    <small>{item.messageCount} mensajes · {item.lastMessagePreview ?? 'Sin mensajes'}</small>
-                  </button>
-                  <button
-                    type="button"
-                    className="chat-history-delete"
-                    aria-label={`Eliminar conversación ${item.title}`}
-                    disabled={sending}
-                    onClick={() => void handleDeleteConversation(item.id)}
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-              ))
-            )}
-          </div>
-        )}
       </div>
 
-      <div className="chat-messages" role="log" aria-label="Mensajes del asistente" aria-live="polite">
+      <div className={`chat-floating-body${mode === 'floating' && drawerOpen && user ? ' with-drawer' : ''}`}>
+        {mode === 'floating' && drawerOpen && user && (
+          <aside className="chat-floating-history-panel" aria-label="Historial en panel flotante">
+            <div className="chat-floating-history-head">
+              <strong>Historial ({visibleConversations.length})</strong>
+              <div className="chat-floating-history-actions">
+                <button
+                  type="button"
+                  className="module-button"
+                  disabled={sending}
+                  onClick={() => void startNewConversation()}
+                >
+                  <MessageSquarePlus size={14} /> Nueva
+                </button>
+                <button
+                  type="button"
+                  className="module-button chat-history-back-btn"
+                  onClick={() => setDrawerOpen(false)}
+                >
+                  <ArrowLeft size={14} /> Volver a la conversación
+                </button>
+              </div>
+            </div>
+            <div className="chat-floating-history-list">
+              {historyLoading && visibleConversations.length === 0 ? (
+                <p className="muted" role="status">Cargando conversaciones…</p>
+              ) : historyError ? (
+                <div className="chat-history-error">
+                  <p className="field-error" role="alert">{historyError}</p>
+                  <button type="button" className="module-button" onClick={() => void refreshConversations()}>
+                    <RefreshCw size={13} /> Reintentar
+                  </button>
+                </div>
+              ) : visibleConversations.length === 0 ? (
+                <p className="muted" style={{ margin: 0 }}>Aún no tienes conversaciones guardadas.</p>
+              ) : (
+                visibleConversations.map(item => (
+                  <div
+                    key={item.id}
+                    className={`chat-history-item ${activeConversationId === item.id ? 'active' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      className="chat-history-select"
+                      disabled={sending}
+                      onClick={() => selectConversation(item.id)}
+                    >
+                      <strong>{item.title}</strong>
+                      <small>{item.messageCount} mensajes · {item.lastMessagePreview ?? 'Sin mensajes'}</small>
+                    </button>
+                    <button
+                      type="button"
+                      className="chat-history-delete"
+                      aria-label={`Eliminar conversación ${item.title}`}
+                      disabled={sending}
+                      onClick={() => void handleDeleteConversation(item.id)}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </aside>
+        )}
+
+        <div className={`chat-conversation-pane${mode === 'floating' && drawerOpen && user ? ' drawer-open' : ''}`}>
+          <div className="chat-messages" role="log" aria-label="Mensajes del asistente" aria-live="polite">
         {conversationLoading ? (
           <div className="chat-empty-state" role="status">
             <Loader2 size={28} className="chat-spin" />
@@ -582,7 +656,7 @@ export default function ChatWorkspace({
         {sending && (
           <div className="chat-thinking" role="status">
             <Loader2 size={15} className="chat-spin" />
-            <span>Validando catálogo real, presupuesto y compatibilidad…</span>
+            <span>Consultando a Google Gemini y validando catálogo real, presupuesto y compatibilidad…</span>
           </div>
         )}
         <div ref={endRef} />
@@ -590,9 +664,21 @@ export default function ChatWorkspace({
 
       <div className="chat-composer-shell">
         {error && (
-          <p className="field-error" role="alert" style={{ marginBottom: 8 }}>
-            {error}
-          </p>
+          <div className="chat-error-row">
+            <p className="field-error" role="alert">
+              {error}
+            </p>
+            {lastFailedMessage && (
+              <button
+                type="button"
+                className="module-button chat-retry-btn"
+                disabled={sending}
+                onClick={() => void submitMessage(lastFailedMessage)}
+              >
+                <RefreshCw size={14} /> Reintentar
+              </button>
+            )}
+          </div>
         )}
 
         {selectedCount > 0 && (
@@ -644,6 +730,8 @@ export default function ChatWorkspace({
           <span>
             {input.length} / {maxLength} caracteres
           </span>
+        </div>
+      </div>
         </div>
       </div>
     </section>

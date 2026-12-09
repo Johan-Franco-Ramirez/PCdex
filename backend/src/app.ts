@@ -13,6 +13,7 @@ import { sessions } from './modules/auth/session.js';
 import { auth, requireAdmin, requireUser, userFor } from './modules/auth/auth.routes.js';
 import * as catalog from './modules/catalog/catalog.repository.js';
 import * as builds from './modules/builds/builds.service.js';
+import { assertNoEconomicOverrides, summarizeBudget } from './modules/builds/budget-summary.js';
 import { securityHeaders, apiRateLimiter } from './middlewares/security.js';
 import { catalogRoutes, catalogRouter } from './modules/catalog/catalog.routes.js';
 import { compatibilityRoutes } from './modules/compatibility/compatibility.routes.js';
@@ -129,7 +130,9 @@ export function createApp() {
     app.put('/api/builds/:id', async (req, res) => res.json(ok(await builds.saveBuild(req.body, (await userFor(req))!.id, validate.id(req.params.id)))));
     app.delete('/api/builds/:id', async (req, res) => res.json(ok(await builds.deleteBuild(validate.id(req.params.id), (await userFor(req))!.id))));
     app.post('/api/compatibility/check', async (req, res) => {
-        const v = validate.object(req.body), data = {
+        const v = validate.object(req.body);
+        assertNoEconomicOverrides(v);
+        const data = {
             version: 1 as const, components: await catalog.listComponents(), builds: []
         };
         let retained: string[] = [];
@@ -161,10 +164,13 @@ export function createApp() {
             if (checks.status === 'COMPATIBLE')
                 checks.status = 'UNVERIFIED';
         }
-        const subtotal = totals(items, validate.money(v.budget, 'budget'));
+        const validatedBudget = validate.money(v.budget, 'budget');
+        const subtotal = totals(items, validatedBudget);
+        const resumenPresupuesto = summarizeBudget(items, validatedBudget, requestedProfile);
         res.json(ok({
             compatibility: checks, ...subtotal, total: withoutPrice.length ? null : subtotal.total,
-            subtotal: subtotal.total, presupuestoVerificable: withoutPrice.length === 0
+            subtotal: subtotal.total, presupuestoVerificable: withoutPrice.length === 0,
+            resumenPresupuesto
         }));
     });
     app.post('/api/recommendations', requireUser, async (req, res) => res.json(ok(recommend(req.body, {

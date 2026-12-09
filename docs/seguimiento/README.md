@@ -124,6 +124,8 @@ Actualiza la bitácora y el documento correspondiente cuando cambie el proyecto.
 
 [Preparación de despliegue: Vercel, Render y Aiven — 2 de diciembre](despliegue-vercel-render-aiven-2026-12-02.md).
 
+- [Guía operativa de despliegue nativo: Vercel, Render y MySQL (9 de diciembre de 2026)](guia-despliegue-vercel-render-aiven-nativo.md).
+
 - [Diagnóstico y pruebas de fase 1 — 2 de diciembre](fase1-diagnostico-2026-12-02.md)
 
 - [Administración de soporte con Google](admin-google-soporte-2026-12-02.md)

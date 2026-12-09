@@ -42,3 +42,6 @@ backups/
 
 # Copias temporales de integración
 .pcdex-*/
+
+# Enlaces CLI locales de despliegue
+.vercel/

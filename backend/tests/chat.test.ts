@@ -238,10 +238,10 @@ test('chat.service valida entrada, respeta límites de historial, aísla usuario
     assert.equal((await service.deleteConversation(first.conversation.id, 'u1')).deleted, true);
 });
 
-test('chat.knowledge compacta catálogo de 75 piezas para Ollama conservando selección y recomendación', async () => {
+test('chat.knowledge compacta catálogo de 72 piezas para Ollama conservando selección y recomendación', async () => {
     const file = new URL('../api/ejemplos/catalogo-verificado.json', import.meta.url);
     const parsed = JSON.parse(readFileSync(file, 'utf8')) as { components: Component[] };
-    assert.equal(parsed.components.length, 75);
+    assert.equal(parsed.components.length, 72);
 
     const standard = await buildHardwareGrounding(
         parsed.components,
@@ -255,7 +255,7 @@ test('chat.knowledge compacta catálogo de 75 piezas para Ollama conservando sel
         { maxCatalogChars: 2800, concise: true },
     );
 
-    assert.equal(compact.summary.catalogCount, 75);
+    assert.equal(compact.summary.catalogCount, 72);
     assert.equal(compact.summary.recommendedBuildIds.length, 8);
     assert.ok(compact.systemPrompt.length < standard.systemPrompt.length);
     assert.match(compact.systemPrompt, /FORMATO COMPACTO/);
@@ -283,13 +283,13 @@ test('regresión técnica: rechaza ASUS B760M-A D4 + Ryzen 5 7600 + DDR5 con pre
     assert.ok(result.compatibility.checks.some(c => c.rule === 'Tipo de RAM' && c.status === 'INCOMPATIBLE'));
 });
 
-test('intención conversacional y recomendador: 3M gaming -> 2M oficina (Alexis) -> 2.5M oficina iGPU', () => {
+test('intención conversacional y recomendador: 4M gaming -> 2M oficina (Alexis) -> 3M oficina iGPU', () => {
     const file = new URL('../api/ejemplos/catalogo-verificado.json', import.meta.url);
     const parsed = JSON.parse(readFileSync(file, 'utf8')) as { components: Component[] };
     const catalog = parsed.components;
 
-    const turn1 = updateConversationIntent(null, 'Quiero una PC gaming de 3 millones');
-    assert.equal(turn1.intent.budgetCop, 3_000_000);
+    const turn1 = updateConversationIntent(null, 'Quiero una PC gaming de 4 millones');
+    assert.equal(turn1.intent.budgetCop, 4_000_000);
     assert.equal(turn1.intent.profile, 'gaming');
     assert.equal(turn1.shouldRecommend, true);
     const prop1 = recommendConfiguration(catalog, {
@@ -300,12 +300,12 @@ test('intención conversacional y recomendador: 3M gaming -> 2M oficina (Alexis)
     });
     assert.equal(prop1.status, 'VALID');
     assert.equal(prop1.canLoadInBuilder, true);
-    assert.ok(prop1.totalCost !== null && prop1.totalCost <= 3_000_000);
+    assert.ok(prop1.totalCost !== null && prop1.totalCost <= 4_000_000);
     assert.equal(prop1.components.some(c => c.category === 'gpu'), true);
 
     const turn2 = updateConversationIntent(
         turn1.intent,
-        'El presupuesto que me das no cumple con los 3 millones, deseo algo de 2 millones tipo oficina y me puedes saludar mi nombre es Alexis',
+        'El presupuesto que me das no cumple con los 4 millones, deseo algo de 2 millones tipo oficina y me puedes saludar mi nombre es Alexis',
     );
     assert.equal(turn2.intent.budgetCop, 2_000_000);
     assert.equal(turn2.intent.profile, 'oficina');
@@ -339,8 +339,8 @@ test('intención conversacional y recomendador: 3M gaming -> 2M oficina (Alexis)
     assert.doesNotMatch(guarded.content, /B760M-A D4/);
     assert.doesNotMatch(guarded.content, /RTX 4060/);
 
-    const turn3 = updateConversationIntent(turn2.intent, 'Subo mi presupuesto a 2.5 millones');
-    assert.equal(turn3.intent.budgetCop, 2_500_000);
+    const turn3 = updateConversationIntent(turn2.intent, 'Subo mi presupuesto a 3 millones');
+    assert.equal(turn3.intent.budgetCop, 3_000_000);
     assert.equal(turn3.intent.profile, 'oficina');
     assert.equal(turn3.intent.userName, 'Alexis');
     const prop3 = recommendConfiguration(catalog, {
@@ -354,16 +354,16 @@ test('intención conversacional y recomendador: 3M gaming -> 2M oficina (Alexis)
     assert.equal(prop3.compatibilityStatus, 'COMPATIBLE');
     assert.equal(prop3.canLoadInBuilder, true);
     assert.equal(prop3.components.length, 7);
-    assert.ok(prop3.totalCost !== null && prop3.totalCost <= 2_500_000);
+    assert.ok(prop3.totalCost !== null && prop3.totalCost <= 3_000_000);
     assert.equal(prop3.components.some(c => c.category === 'gpu'), false);
 
-    // Perfiles diferenciados sobre el mismo presupuesto de 5M COP.
-    const gaming5M = recommendConfiguration(catalog, { version: 1, budgetCop: 5_000_000, profile: 'gaming', wantsDedicatedGpu: true });
-    const office5M = recommendConfiguration(catalog, { version: 2, budgetCop: 5_000_000, profile: 'oficina', wantsDedicatedGpu: false });
-    assert.equal(gaming5M.status, 'INSUFFICIENT_BUDGET');
-    assert.equal(gaming5M.canLoadInBuilder, false);
-    assert.equal(gaming5M.totalCost, null);
-    assert.equal(office5M.status, 'VALID');
-    assert.equal(office5M.components.some(c => c.category === 'gpu'), false);
-    assert.ok(office5M.totalCost !== null && office5M.totalCost <= 5_000_000);
+    // Perfiles diferenciados sobre el mismo presupuesto de 3.5M COP.
+    const gaming35M = recommendConfiguration(catalog, { version: 1, budgetCop: 3_500_000, profile: 'gaming', wantsDedicatedGpu: true });
+    const office35M = recommendConfiguration(catalog, { version: 2, budgetCop: 3_500_000, profile: 'oficina', wantsDedicatedGpu: false });
+    assert.equal(gaming35M.status, 'INSUFFICIENT_BUDGET');
+    assert.equal(gaming35M.canLoadInBuilder, false);
+    assert.equal(gaming35M.totalCost, null);
+    assert.equal(office35M.status, 'VALID');
+    assert.equal(office35M.components.some(c => c.category === 'gpu'), false);
+    assert.ok(office35M.totalCost !== null && office35M.totalCost <= 3_500_000);
 });

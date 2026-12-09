@@ -14,7 +14,10 @@ for (const raw of document.components) {
     if (identifiers.has(identifier)) throw new Error(`ID duplicado: ${identifier}`);
     identifiers.add(identifier);
     const entry = component(value, identifier);
-    if (entry.priceKind !== 'DEMO') throw new Error(`El precio debe estar identificado como demostrativo: ${identifier}`);
+    if (entry.priceKind !== 'DEMO' && entry.priceKind !== 'ESTIMATED')
+        throw new Error(`El tipo de precio debe ser DEMO o ESTIMATED: ${identifier}`);
+    if (entry.priceKind === 'ESTIMATED' && entry.estimatedPrice !== null && (!entry.priceSource || !entry.priceReferenceDate))
+        throw new Error(`Los precios estimados deben incluir fuente y fecha de referencia: ${identifier}`);
     counts.set(entry.category, (counts.get(entry.category) ?? 0) + 1);
 }
 for (const [category, count] of counts) {

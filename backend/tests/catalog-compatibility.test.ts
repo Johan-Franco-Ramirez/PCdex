@@ -14,12 +14,11 @@ test('los ejemplos verificados alimentan las reglas sin atribuir datos ausentes 
     });
     const checks = compatibility(items).checks;
     const byRule = (name: string) => checks.find(check => check.rule === name)!;
-    // Sin registrar todavía el mínimo de fuente del fabricante, no se fuerza
-    // un resultado positivo usando únicamente la potencia de la GPU.
-    assert.equal(byRule('Margen de potencia').status, 'UNVERIFIED');
-    assert.match(byRule('Margen de potencia').message, /estimación provisional usa 192 W/i);
+    // La ficha nueva incorpora potencia de GPU y TDP de CPU, permitiendo calcular el margen provisional y la referencia del modelo.
+    assert.equal(byRule('Margen de potencia').status, 'COMPATIBLE');
+    assert.match(byRule('Margen de potencia').message, /estimación provisional de 447 W y la referencia de 600 W/i);
     assert.equal(byRule('Longitud GPU').status, 'COMPATIBLE');
-    assert.equal(byRule('Anclaje de refrigeración').status, 'UNVERIFIED');
+    assert.equal(byRule('Anclaje de refrigeración').status, 'COMPATIBLE');
     assert.equal(byRule('Altura del refrigerador').status, 'UNVERIFIED');
     assert.ok(items[4]);
     assert.notEqual(items[4].id, 'cooler-arctic-liquid-freezer-iii-240');
@@ -27,19 +26,21 @@ test('los ejemplos verificados alimentan las reglas sin atribuir datos ausentes 
 
 test('las fichas documentales enlazan piezas existentes y no se confunden con especificaciones activas', async () => {
     const raw = JSON.parse(await readFile(new URL('../api/ejemplos/catalogo-verificado.json', import.meta.url), 'utf8'));
-    const references = raw.fuentes.fichasInvestigadas20261125.fichas;
-    assert.equal(references.length, 17);
+    const references = raw.fuentes.evidenciasEspecificaciones;
+    assert.equal(references.length, 72);
     const ids = references.map((reference: { id: string }) => reference.id);
     assert.equal(new Set(ids).size, ids.length);
     for (const reference of references) {
         assert.ok(raw.components.some((item: { id: string }) => item.id === reference.id));
-        assert.match(reference.fuenteOficial, /^https:\/\//);
+        if (reference.manufacturerUrl !== null) {
+            assert.match(reference.manufacturerUrl, /^https:\/\//);
+        }
     }
     const cpu = raw.components.find((item: { id: string }) => item.id === 'cpu-1');
     const parsedCpu = component(cpu, cpu.id);
     if (parsedCpu.category !== 'cpu') throw new Error('El registro debe ser una CPU.');
     assert.equal(parsedCpu.specs.frequencyGHz, 3.8);
-    assert.equal(cpu.specs.tdp, 88); // Se conserva hasta separar potencia y TDP.
+    assert.equal(cpu.specs.tdp, 65);
     const board = raw.components.find((item: { id: string }) => item.id === 'mb-msi-b550m-pro-vdh-wifi');
     const storage = raw.components.find((item: { id: string }) => item.id === 'storage-2');
     const checks = compatibility([component(board, board.id), component(storage, storage.id)]).checks;

@@ -104,3 +104,7 @@ Asignaciones propuestas basadas en responsabilidades previas; no constituyen asi
 ## Límites de este diagnóstico
 
 No se ha verificado el estado actual de servicios externos, datos reales, navegador, especificaciones completas de cada archivo Word, ni se han ejecutado pruebas nuevas. El estado histórico puede estar desactualizado; volver a verificar y registrar los resultados con su fecha y versión. Este documento no declara cumplimiento ni aprobación.
+
+## Avance verificado — 8 de diciembre de 2026
+
+El constructor activo del frontend llama /api/v1/builds/generate y /api/v1/builds/mixed. Se incorporó un caso automatizado para el presupuesto exacto y un centavo por debajo/encima (backend/tests/builds-generation.test.ts, commit fd2ebac). Verificaciones ejecutadas: suite focalizada, 4/4; npm run typecheck, correcto; npm run test:api:v1, 3/3 con fixtures y Prisma simulado. La primera ejecución HTTP se detuvo por variables requeridas ausentes; se repitió con valores ficticios solo en el proceso. No se conectó ni migró una base real. Esto es avance parcial de API-02/TST-02; no acredita todos los criterios del plan ni compatibilidad en producción.

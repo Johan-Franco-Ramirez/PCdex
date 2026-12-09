@@ -276,3 +276,5 @@ El respaldo del volumen local detenido se restauró y consultó en aislamiento: 
 
 > **8 de diciembre de 2026 — DOC-02:** el responsable confirma que PCdex no ofrece préstamos, pagos ni financiación. El presupuesto solo estima y compara costos referenciales. El plan se actualizó; queda por aclarar con el instructor la evidencia esperada sobre la observación, sin ampliar el alcance financiero.
 > **8 de diciembre de 2026 — avance parcial API-02/TST-02:** prueba de presupuesto exacto y ± un centavo añadida en fd2ebac; suite focalizada 4/4, suite unitaria ampliada 43/43, typecheck correcto y API v1 3/3 con Prisma simulado. No es una prueba de MySQL real ni cierra los criterios restantes.
+
+> **9 de diciembre de 2026 — catálogo versionado:** se incorporan tres referencias estimadas aportadas por el usuario; 75 componentes validados. La fecha indica incorporación y no verificación en tiendas. Las diferencias entre 39 precios del archivo y la API de producción siguen pendientes de revisión.

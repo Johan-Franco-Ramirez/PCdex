@@ -730,3 +730,7 @@ El responsable del proyecto confirma que PCdex no ofrece préstamos, pagos ni fi
 ## 8 de diciembre de 2026 — verificación de presupuesto API-02/TST-02
 
 Se confirmó que el constructor frontend consume /api/v1/builds/generate y /api/v1/builds/mixed. Se agregó una prueba de frontera con presupuesto exacto, un centavo por debajo y un centavo por encima, en backend/tests/builds-generation.test.ts (commit fd2ebac). Resultado: suite focalizada 4/4; suite unitaria ampliada npm run test:unit:all, 43/43; npm run typecheck, correcto; npm run test:api:v1, 3/3. La primera ejecución HTTP se detuvo antes de correr por faltar variables obligatorias; se repitió con valores ficticios solo en el proceso, usando fixtures/Prisma simulado y sin conexión a MySQL. No se modificó el algoritmo, la base ni la configuración de producción. API-02/TST-02 siguen parcialmente pendientes de los demás casos y evidencias del plan.
+
+## 9 de diciembre de 2026 — referencias para tres componentes
+
+Se añadieron al catálogo versionado los identificadores ejemplo-case-4000d-airflow, ejemplo-ram-kf432c16bbk2-16 y ejemplo-ssd-snv2s-1000g, conservando los 72 registros previos. Sus precios son estimaciones aportadas por el usuario; la fecha indica incorporación, no consulta verificada de tienda. Se validaron 75 componentes y ocho categorías, sin acceso ni escritura en MySQL. Los 39 precios diferentes entre el archivo y la API observada quedan pendientes de conciliación sin sobrescribir los existentes.

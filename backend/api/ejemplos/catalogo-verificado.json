@@ -2,6 +2,70 @@
   "version": 1,
   "components": [
     {
+      "id": "ejemplo-case-4000d-airflow",
+      "category": "case",
+      "name": "CORSAIR 4000D AIRFLOW negro",
+      "brand": "CORSAIR",
+      "model": "CC-9011200-WW",
+      "description": "Gabinete semitorre; comprobar espacio disponible con ventiladores y radiadores instalados.",
+      "estimatedPrice": 458615,
+      "priceSource": "Estimación aportada por usuario: ShopInpex; fecha de incorporación, consulta de tienda no verificada",
+      "priceReferenceDate": "2026-12-09",
+      "priceKind": "ESTIMATED",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "supportedFormFactors": [
+          "ATX",
+          "Micro-ATX",
+          "Mini-ITX"
+        ],
+        "maxGpuLengthMm": 360,
+        "maxCoolerHeightMm": 170
+      },
+      "image": "/assets/images/components/case-1.jpg"
+    },
+    {
+      "id": "ejemplo-ram-kf432c16bbk2-16",
+      "category": "ram",
+      "name": "Kingston FURY Beast DDR4 16 GB kit",
+      "brand": "Kingston",
+      "model": "KF432C16BBK2/16",
+      "description": "Kit de dos módulos DDR4 de 8 GB cada uno; el fabricante indica DDR4-3200.",
+      "estimatedPrice": 520000,
+      "priceSource": "Estimación aportada por usuario: Mercado Libre Colombia; fecha de incorporación, consulta de tienda no verificada",
+      "priceReferenceDate": "2026-12-09",
+      "priceKind": "ESTIMATED",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "memoryType": "DDR4",
+        "capacityGB": 16,
+        "modules": 2
+      },
+      "image": "/assets/images/components/ram-4.jpg"
+    },
+    {
+      "id": "ejemplo-ssd-snv2s-1000g",
+      "category": "storage",
+      "name": "Kingston NV2 1 TB",
+      "brand": "Kingston",
+      "model": "SNV2S/1000G",
+      "description": "Unidad SSD M.2 2280 PCIe 4.0 NVMe de 1 TB.",
+      "estimatedPrice": 360041,
+      "priceSource": "Estimación aportada por usuario: Castor Data; fecha de incorporación, consulta de tienda no verificada",
+      "priceReferenceDate": "2026-12-09",
+      "priceKind": "ESTIMATED",
+      "currency": "COP",
+      "active": true,
+      "specs": {
+        "type": "SSD",
+        "capacityGB": 1000,
+        "interface": "NVMe"
+      },
+      "image": "/assets/images/components/ejemplo-ssd-snv2s-1000g.jpg"
+    },
+    {
       "id": "case-1",
       "category": "case",
       "name": "Corsair 4000D Airflow",

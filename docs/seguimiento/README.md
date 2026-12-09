@@ -26,6 +26,10 @@ Esta carpeta reúne los registros de trabajo y las guías técnicas del equipo. 
 
 ## Cambios y verificaciones
 
+- [Actualización de 35 precios del catálogo — 9 de diciembre](actualizacion-precios-catalogo-2026-12-09.md)
+
+- [Seguimiento de la rama de plan de mejoramiento — 9 de diciembre](seguimiento-rama-plan-mejoramiento-2026-12-09.md)
+
 - [Logo y organización del constructor automático/mixto — 3 de diciembre](mejoras-interfaz-2026-12-03.md)
 
 - [Arranque y verificación local — 2 de diciembre](diagnostico-arranque-2026-12-02.md)

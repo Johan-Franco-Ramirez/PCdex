@@ -45,6 +45,28 @@ test('genera una propuesta automática dentro del presupuesto para los cinco per
     });
 });
 
+test('valida el presupuesto exacto y la diferencia de un centavo con las piezas fijadas', async () => {
+    await withCatalog(seedData().components, async () => {
+        const baseline = await generarBuild(6_000_000, 'gaming');
+        assert.ok(baseline.total !== null);
+        const exactBudget = baseline.total!;
+        const fixedIds = baseline.componente_ids;
+
+        const exact = await generarBuild(exactBudget, 'gaming', fixedIds);
+        assert.equal(exact.total, exactBudget);
+        assert.equal(exact.subtotal_conocido, exactBudget);
+        assert.equal(exact.presupuesto_verificable, true);
+
+        const oneCentBelow = Number((exactBudget - 0.01).toFixed(2));
+        await assert.rejects(generarBuild(oneCentBelow, 'gaming', fixedIds), /piezas fijadas ya supera el presupuesto/i);
+
+        const oneCentAbove = Number((exactBudget + 0.01).toFixed(2));
+        const above = await generarBuild(oneCentAbove, 'gaming', fixedIds);
+        assert.equal(above.total, exactBudget);
+        assert.equal(above.presupuesto, oneCentAbove);
+        assert.ok(above.total <= above.presupuesto);
+    });
+});
 test('la propuesta mixta conserva todos los IDs fijados y completa las ocho categorías', async () => {
     const items = seedData().components;
     const fixedIds = ['cpu-1', 'gpu-1'];

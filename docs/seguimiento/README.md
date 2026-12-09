@@ -117,3 +117,11 @@ Actualiza la bitácora y el documento correspondiente cuando cambie el proyecto.
 - [Plan de integración y prompt de continuidad](plan-git-pcdex-2026-11-25.md)
 
 [Preparación de despliegue: Vercel, Render y Aiven — 2 de diciembre](despliegue-vercel-render-aiven-2026-12-02.md).
+
+- [Diagnóstico y pruebas de fase 1 — 2 de diciembre](fase1-diagnostico-2026-12-02.md)
+
+- [Administración de soporte con Google](admin-google-soporte-2026-12-02.md)
+
+- [Plan de mejoramiento N.º 1: análisis y prompts (6 de diciembre de 2026)](plan-mejoramiento-1-2026-12-06.md).
+
+- [Repaso de documentos y brechas (6 de diciembre de 2026)](repaso-documentos-brechas-2026-12-06.md).

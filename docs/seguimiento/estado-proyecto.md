@@ -257,3 +257,15 @@ La carpeta oficial contiene los archivos revisados de main c32be20 y la correcci
 ### Respaldo de datos locales — 2 de diciembre
 
 El respaldo del volumen local detenido se restauró y consultó en aislamiento: cinco cuentas, 75 componentes, cinco ensambles y 13 migraciones. En la copia se ensayó la migración a 14, conservando esos totales. La base original y Aiven no se modificaron; resta verificar el destino, los accesos y autorizar cualquier traslado real.
+
+> **2 de diciembre de 2026 — fase 1:** backend y frontend verificados en pruebas locales/simuladas; limpieza y fase 2 pendientes. Ver [diagnóstico](fase1-diagnostico-2026-12-02.md).
+
+> **2 de diciembre de 2026 — administrador de soporte:** código y pruebas simuladas preparados; acceso real y publicación pendientes. Ver [detalle](admin-google-soporte-2026-12-02.md).
+
+
+> **6 de diciembre de 2026 — plan de mejoramiento:** análisis inicial de las acciones, documentación, código y evidencias pendientes en [plan de trabajo](plan-mejoramiento-1-2026-12-06.md). No implica aprobación ni comprobación actual de las pruebas históricas.
+
+
+> **6 de diciembre de 2026 — repaso documental:** se registraron inconsistencias y necesidades de evidencia en [repaso de documentos y brechas](repaso-documentos-brechas-2026-12-06.md). Revisión focalizada, sin pruebas nuevas ni declaración de incumplimiento.
+
+> **8 de diciembre de 2026 — DOC-02:** el responsable confirma que PCdex no ofrece préstamos, pagos ni financiación. El presupuesto solo estima y compara costos referenciales. El plan se actualizó; queda por aclarar con el instructor la evidencia esperada sobre la observación, sin ampliar el alcance financiero.

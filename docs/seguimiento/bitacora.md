@@ -692,3 +692,21 @@ Se integraron los cambios de main c32be20 con tres commits locales de código, p
 ### Respaldo y migración de copia local — 2 de diciembre
 
 Con el contenedor MySQL de trabajo detenido se creó, fuera del repositorio, una copia del volumen montado en solo lectura. Se comprobó la integridad del archivo y se restauró en un volumen diferente sin conexión exterior. La copia restaurada permitió consultar cinco cuentas, 75 componentes, cinco ensambles y 13 migraciones. En una red interna aislada se aplicó a esa copia la migración 14 mediante el comando protegido de Prisma; después permanecieron los mismos totales y se comprobó la tabla de recuperación. El archivo de respaldo original y el volumen restaurado se conservaron. No se inició ni modificó la base de trabajo, no se conectó Aiven y no se publicaron credenciales ni datos de cuentas. La comprobación de totales no sustituye la revisión funcional de cada cuenta ni autoriza la migración a producción.
+
+**2 de diciembre de 2026 — fase 1:** dependencias backend reinstaladas con autorización; cliente Prisma generado y tipos y 43 pruebas unitarias correctas. Frontend y enlaces pasaron en contenedor aislado. Sin migraciones ni borrado de archivos del proyecto. Ver [diagnóstico](fase1-diagnostico-2026-12-02.md).
+
+**2 de diciembre de 2026 — administrador de soporte:** se preparó asignación tras Google verificado y TOTP obligatorio; pruebas simuladas correctas. Sin publicación ni cambios en bases reales. Ver [detalle](admin-google-soporte-2026-12-02.md).
+
+
+## 6 de diciembre de 2026 — análisis del plan de mejoramiento
+
+Se contrastaron el plan y el estándar entregados con una revisión focalizada de documentos, código y registros de PCdex. Se creó [el plan de trabajo con etiquetas, hallazgos, dependencias y prompts](plan-mejoramiento-1-2026-12-06.md). No se ejecutaron pruebas ni se modificaron código o bases de datos; los resultados históricos se identifican como tales. Pendiente confirmar el significado de préstamos, evidencias actuales y responsables.
+
+
+## 6 de diciembre de 2026 — repaso de documentos y brechas
+
+Se inventariaron documentos oficiales locales y se revisaron pasajes y tablas pertinentes frente al código y registros históricos; hallazgos y límites en [repaso documental](repaso-documentos-brechas-2026-12-06.md). No se ejecutaron pruebas ni se modificó código o base de datos.
+
+## 8 de diciembre de 2026 — aclaración de alcance DOC-02
+
+El responsable del proyecto confirma que PCdex no ofrece préstamos, pagos ni financiación. El presupuesto es un límite para estimar y comparar costos referenciales de componentes; no se calculan cuotas, intereses ni créditos. Se actualizó el plan de mejoramiento para reflejar este alcance. Sigue pendiente consultar al instructor únicamente qué explicación o evidencia espera sobre la palabra «préstamos» de la observación recibida. No se implementó una función financiera ni se ejecutaron pruebas, migraciones o cambios en producción.

@@ -238,10 +238,10 @@ test('chat.service valida entrada, respeta límites de historial, aísla usuario
     assert.equal((await service.deleteConversation(first.conversation.id, 'u1')).deleted, true);
 });
 
-test('chat.knowledge compacta catálogo de 72 piezas para Ollama conservando selección y recomendación', async () => {
+test('chat.knowledge compacta el catalogo para Ollama conservando seleccion y recomendacion', async () => {
     const file = new URL('../api/ejemplos/catalogo-verificado.json', import.meta.url);
     const parsed = JSON.parse(readFileSync(file, 'utf8')) as { components: Component[] };
-    assert.equal(parsed.components.length, 72);
+    assert.ok(parsed.components.length >= 75, 'El catalogo debe conservar al menos 75 componentes');
 
     const standard = await buildHardwareGrounding(
         parsed.components,
@@ -255,7 +255,7 @@ test('chat.knowledge compacta catálogo de 72 piezas para Ollama conservando sel
         { maxCatalogChars: 2800, concise: true },
     );
 
-    assert.equal(compact.summary.catalogCount, 72);
+    assert.equal(compact.summary.catalogCount, parsed.components.length);
     assert.equal(compact.summary.recommendedBuildIds.length, 8);
     assert.ok(compact.systemPrompt.length < standard.systemPrompt.length);
     assert.match(compact.systemPrompt, /FORMATO COMPACTO/);

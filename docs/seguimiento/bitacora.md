@@ -734,3 +734,7 @@ Se confirmó que el constructor frontend consume /api/v1/builds/generate y /api/
 ## 9 de diciembre de 2026 — referencias para tres componentes
 
 Se añadieron al catálogo versionado los identificadores ejemplo-case-4000d-airflow, ejemplo-ram-kf432c16bbk2-16 y ejemplo-ssd-snv2s-1000g, conservando los 72 registros previos. Sus precios son estimaciones aportadas por el usuario; la fecha indica incorporación, no consulta verificada de tienda. Se validaron 75 componentes y ocho categorías, sin acceso ni escritura en MySQL. Los 39 precios diferentes entre el archivo y la API observada quedan pendientes de conciliación sin sobrescribir los existentes.
+
+## 9 de diciembre de 2026 — corrección de prueba tras completar catálogo
+
+La ejecución de CI posterior a añadir tres componentes falló porque chat.test.ts esperaba 72 registros. Se actualizó la comprobación para exigir al menos 75 y verificar que el resumen use la cantidad real. En la copia de revisión pasaron test:unit:all (48 de 48), typecheck y validate:catalog:example (75 componentes); no se accedió ni escribió en MySQL.

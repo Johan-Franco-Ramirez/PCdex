@@ -19,7 +19,7 @@ function loadTurnstile(){
  if(window.turnstile)return Promise.resolve()
  if(!scriptPromise){
   scriptPromise=new Promise<void>((resolve,reject)=>{
-   const existing=document.querySelector<HTMLScriptElement>('script[data-pcdex-turnstile]')
+   const existing=document.querySelector<HTMLScriptElement>('script[data-pcdex-turnstile], script[src*="challenges.cloudflare.com/turnstile"]')
    const script=existing??document.createElement('script')
    const fail=()=>reject(new Error('No se pudo cargar la verificación CAPTCHA.'))
    script.addEventListener('load',()=>window.turnstile?resolve():fail(),{once:true})
@@ -32,20 +32,29 @@ function loadTurnstile(){
 
 export default function TurnstileWidget({siteKey,action='login',onToken,onError}:{siteKey:string;action?:CaptchaAction;onToken:(token:string)=>void;onError:(message:string)=>void}){
  const container=useRef<HTMLDivElement>(null)
+ const onTokenRef=useRef(onToken)
+ const onErrorRef=useRef(onError)
+ useEffect(()=>{onTokenRef.current=onToken;onErrorRef.current=onError},[onToken,onError])
  useEffect(()=>{
+  const host=container.current
   let active=true,widgetId:string|undefined
-  onError('')
+  onErrorRef.current('')
   void loadTurnstile().then(()=>{
-   if(!active||!container.current||!window.turnstile)return
-   widgetId=window.turnstile.render(container.current,{
+   if(!active||!host||!window.turnstile)return
+   host.replaceChildren()
+   widgetId=window.turnstile.render(host,{
     sitekey:siteKey,
     action,
-    callback:onToken,
-    'expired-callback':()=>onToken(''),
-    'error-callback':()=>{onToken('');onError('No se pudo validar el CAPTCHA. Recárgalo e inténtalo de nuevo.')},
+    callback:(token:string)=>onTokenRef.current(token),
+    'expired-callback':()=>{onTokenRef.current('');onErrorRef.current('La verificación CAPTCHA venció. Complétala de nuevo para continuar.')},
+    'error-callback':()=>{onTokenRef.current('');onErrorRef.current('No se pudo validar el CAPTCHA. Recárgalo e inténtalo de nuevo.')},
    })
-  }).catch(()=>{if(active)onError('No se pudo cargar el CAPTCHA. Comprueba tu conexión y vuelve a intentarlo.')})
-  return()=>{active=false;if(widgetId&&window.turnstile)window.turnstile.remove(widgetId)}
- },[siteKey,action,onToken,onError])
- return <div className="module-field" aria-label="Verificación CAPTCHA"><div ref={container}/></div>
+  }).catch(()=>{if(active)onErrorRef.current('No se pudo cargar el CAPTCHA. Comprueba tu conexión y vuelve a intentarlo.')})
+  return()=>{
+   active=false
+   if(widgetId&&window.turnstile)window.turnstile.remove(widgetId)
+   host?.replaceChildren()
+  }
+ },[siteKey,action])
+ return <div className="module-field turnstile-wrap" aria-label="Verificación CAPTCHA"><div ref={container}/></div>
 }

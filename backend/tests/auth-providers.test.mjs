@@ -122,7 +122,7 @@ test('registro por código y acceso Google con proveedores y base simulados', as
     assert.equal((await post('/api/auth/verification/email', { email: 'usuario@example.invalid' }, session)).status, 202);
     assert.match(sentCode, /^\d{6}$/);
     const wrong = sentCode === '000000' ? '000001' : '000000';
-    const input = { email: 'usuario@example.invalid', username: 'Usuario', password: 'Contrasena-12345' };
+    const input = { email: 'usuario@example.invalid', username: 'Usuario', password: 'Contrasena-12345', acceptTerms: true, acceptPrivacy: true };
     assert.equal((await post('/api/auth/register', { ...input, codigo: wrong }, session)).status, 400);
     assert.equal(challenges.get(input.email).attempts, 1);
     assert.equal((await post('/api/auth/register', { ...input, codigo: sentCode }, session)).status, 201);
@@ -163,7 +163,17 @@ test('registro por código y acceso Google con proveedores y base simulados', as
     const valid = await begin();
     profile.nonce = valid.searchParams.get('nonce');
     const signedIn = await callback(valid.searchParams.get('state'));
-    assert.match(signedIn.headers.get('location'), /#\/home$/);
+    assert.match(signedIn.headers.get('location'), /#\/login\?google_consent=1$/);
+    const consentCookie = signedIn.headers.get('set-cookie').split(';')[0];
+    const consentSession = await (await fetch(base + '/api/auth/session', { headers: { cookie: consentCookie, 'x-forwarded-for': '192.0.2.24' } })).json();
+    assert.equal(consentSession.data.user, null);
+    assert.equal(consentSession.data.pendingGoogleConsent.email, 'google@example.invalid');
+    const completedGoogle = await fetch(base + '/api/auth/google/complete-registration', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie: consentCookie, 'x-csrf-token': consentSession.data.csrfToken, 'x-forwarded-for': '192.0.2.24' },
+      body: JSON.stringify({ acceptTerms: true, acceptPrivacy: true }),
+    });
+    assert.equal(completedGoogle.status, 201);
     assert.equal(identities.get('google-1').email, 'google@example.invalid');
     assert.equal(users.size, 2);
     assert.match((await callback(valid.searchParams.get('state'))).headers.get('location'), /solicitud_invalida/);
@@ -201,7 +211,7 @@ test('registro por código y acceso Google con proveedores y base simulados', as
     process.env.REQUIRE_EMAIL_VERIFICATION = 'false';
     const legacySession = await freshSession();
     assert.equal((await post('/api/auth/verification/email', { email: 'antiguo@example.invalid' }, legacySession)).status, 503);
-    assert.equal((await post('/api/auth/register', { email: 'antiguo@example.invalid', username: 'Anterior', password: 'Contrasena-12345' }, legacySession)).status, 201);
+    assert.equal((await post('/api/auth/register', { email: 'antiguo@example.invalid', username: 'Anterior', password: 'Contrasena-12345', acceptTerms: true, acceptPrivacy: true }, legacySession)).status, 201);
     const support = { id: 'support', email: 'supportpcdex@gmail.com', username: 'Soporte', passwordHash: null, googleIdentity: { googleSub: 'google-support' }, credentialVersion: 0, totpEnabled: false, totpSecret: null, lastTotpStep: -1n, roles: [{ roleName: 'USER' }] };
     users.set(support.email, support);
     identities.set('google-support', support);

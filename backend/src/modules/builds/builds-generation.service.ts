@@ -5,6 +5,7 @@ import { ApiError, categories, type Category, type Component, type Profile } fro
 import { ids, money, profile } from '../../validation.js';
 import { includeSpecs, fromRow } from '../catalog/catalog.repository.js';
 import { evaluarBuild } from '../compatibility/compatibility.service.js';
+import { summarizeBudget } from './budget-summary.js';
 
 const MAX_CANDIDATOS = 10000;
 const MAX_INTENTOS = 100000;
@@ -151,6 +152,7 @@ export function proponerBuild(catalogo: Component[], presupuestoValido: number, 
         componentes,
         compatibilidad: resultado,
         diagnostico,
-        advertencias
+        advertencias,
+        resumen_presupuesto: summarizeBudget(componentes, presupuestoValido, perfil)
     };
 }

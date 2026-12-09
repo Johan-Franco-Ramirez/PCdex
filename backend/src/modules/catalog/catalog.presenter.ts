@@ -65,14 +65,60 @@ const localStores: Record<string, {name: string; model: string; store: string; u
 };
 export function catalogResponse(component: Component) {
     const query = encodeURIComponent(component.name);
+    const locales = (localStores[component.id] ?? [])
+        .filter(link => normalize(link.name) === normalize(component.name) && normalize(link.model) === normalize(component.model))
+        .map(({ store, url }) => ({ store, url }));
+    const amazon = `https://www.amazon.com/s?k=${query}`;
+    const mercadolibre = `https://listado.mercadolibre.com.co/${query}`;
+    const tipoPrecioCatalogo = component.estimatedPrice === null ? 'NO_DISPONIBLE' as const : component.priceKind;
+    const condicionesComerciales = 'Impuestos, envío y existencias se verifican directamente en el proveedor.';
+    const referenceMeta = {
+        estadoVerificacion: 'PENDIENTE_VERIFICACION' as const,
+        tipoPrecioCatalogo,
+        fuentePrecioCatalogo: component.priceSource,
+        fechaReferenciaCatalogo: component.priceReferenceDate,
+        condicionesComerciales,
+    };
     return {
         ...component,
         image: component.image ?? null,
         referencia_fabricante: documentedReference(component),
         links_tiendas: {
-            locales: (localStores[component.id] ?? []).filter(link => normalize(link.name) === normalize(component.name) && normalize(link.model) === normalize(component.model)).map(({store,url}) => ({store,url})),
-            amazon: `https://www.amazon.com/s?k=${query}`,
-            mercadolibre: `https://listado.mercadolibre.com.co/${query}`
-        }
+            locales,
+            amazon,
+            mercadolibre
+        },
+        proveedores_referencia: [
+            ...locales.map(link => ({
+                proveedor: link.store,
+                tipoEnlace: 'PRODUCTO_DIRECTO' as const,
+                url: link.url,
+                disponibilidad: 'DESCONOCIDA' as const,
+                precioObservado: null,
+                moneda: 'COP' as const,
+                nota: 'Enlace directo al modelo en tienda; verifica precio y existencias en el sitio.',
+                ...referenceMeta,
+            })),
+            {
+                proveedor: 'Amazon',
+                tipoEnlace: 'BUSQUEDA' as const,
+                url: amazon,
+                disponibilidad: 'DESCONOCIDA' as const,
+                precioObservado: null,
+                moneda: 'COP' as const,
+                nota: 'Enlace de búsqueda por nombre; confirma modelo exacto, SKU, precio y disponibilidad.',
+                ...referenceMeta,
+            },
+            {
+                proveedor: 'Mercado Libre',
+                tipoEnlace: 'BUSQUEDA' as const,
+                url: mercadolibre,
+                disponibilidad: 'DESCONOCIDA' as const,
+                precioObservado: null,
+                moneda: 'COP' as const,
+                nota: 'Enlace de búsqueda por nombre; confirma modelo exacto, SKU, precio y disponibilidad.',
+                ...referenceMeta,
+            },
+        ],
     };
 }

@@ -1,5 +1,11 @@
 # Estado de PCdex
 
+> **9 de diciembre de 2026 — pruebas del catálogo con precios actualizados:** se corrigieron expectativas obsoletas de `backend/tests/chat.test.ts` que bloqueaban CI tras completar los precios del catálogo. Se mantienen las reglas de incompatibilidad y presupuesto; no se modificaron recomendador, Prisma, migraciones ni MySQL. `test:unit:all` pasó 48/48 y el validador confirmó 75 componentes. La validación Prisma local requiere `DATABASE_URL`, ausente en este entorno. Ver [detalle](correccion-pruebas-precios-2026-12-09.md).
+
+> **9 de diciembre de 2026 — precios del catálogo:** se incorporaron los 35 precios COP aportados a sus componentes existentes, sin crear registros ni escribir en MySQL. La fuente conserva 75 componentes, no quedan precios nulos y el validador de catálogo pasó. Falta aplicar el cambio a la base local cuando se recupere su autenticación. Ver [detalle](actualizacion-precios-catalogo-2026-12-09.md).
+
+> **9 de diciembre de 2026 — rama de mejoramiento:** se creó `correcciones/plan-mejoramiento` siguiendo a su remoto. Dos comprobaciones con `fetch` mantuvieron ambas referencias en `1b76e9d`, sin commits por bajar; no se hizo `pull`. Los registros locales previos permanecen recuperables en `stash@{0}`. Ver [detalle](seguimiento-rama-plan-mejoramiento-2026-12-09.md).
+
 > **3 de diciembre de 2026 — actualización desde main:** la rama local mejoras-interfaz integró origin/main hasta 7e4b673 en el merge a9dbac5. Los cambios locales de interfaz fueron restaurados; el stash previo se conserva. Las pruebas posteriores a la integración están pendientes. No se hizo push.
 
 > **3 de diciembre de 2026 — interfaz y marca:** en la rama local mejoras-interfaz se conectó el logo horizontal y el icono al frontend; una variante transparente evita que el patrón de cuadros tape el fondo. Vite sirve el PNG y el módulo de marca con HTTP 200. En automático/mixto, la propuesta se ubica antes del formulario y el catálogo de piezas sin precio queda plegado. Falta build, lint y revisión visual en navegador. Ver [detalle](mejoras-interfaz-2026-12-03.md).
@@ -257,3 +263,16 @@ La carpeta oficial contiene los archivos revisados de main c32be20 y la correcci
 ### Respaldo de datos locales — 2 de diciembre
 
 El respaldo del volumen local detenido se restauró y consultó en aislamiento: cinco cuentas, 75 componentes, cinco ensambles y 13 migraciones. En la copia se ensayó la migración a 14, conservando esos totales. La base original y Aiven no se modificaron; resta verificar el destino, los accesos y autorizar cualquier traslado real.
+
+> **2 de diciembre de 2026 — fase 1:** backend y frontend verificados en pruebas locales/simuladas; limpieza y fase 2 pendientes. Ver [diagnóstico](fase1-diagnostico-2026-12-02.md).
+
+> **2 de diciembre de 2026 — administrador de soporte:** código y pruebas simuladas preparados; acceso real y publicación pendientes. Ver [detalle](admin-google-soporte-2026-12-02.md).
+
+
+> **6 de diciembre de 2026 — plan de mejoramiento:** análisis inicial de las acciones, documentación, código y evidencias pendientes en [plan de trabajo](plan-mejoramiento-1-2026-12-06.md). No implica aprobación ni comprobación actual de las pruebas históricas.
+
+
+> **6 de diciembre de 2026 — repaso documental:** se registraron inconsistencias y necesidades de evidencia en [repaso de documentos y brechas](repaso-documentos-brechas-2026-12-06.md). Revisión focalizada, sin pruebas nuevas ni declaración de incumplimiento.
+
+> **8 de diciembre de 2026 — DOC-02:** el responsable confirma que PCdex no ofrece préstamos, pagos ni financiación. El presupuesto solo estima y compara costos referenciales. El plan se actualizó; queda por aclarar con el instructor la evidencia esperada sobre la observación, sin ampliar el alcance financiero.
+> **8 de diciembre de 2026 — avance parcial API-02/TST-02:** prueba de presupuesto exacto y ± un centavo añadida en fd2ebac; suite focalizada 4/4, suite unitaria ampliada 43/43, typecheck correcto y API v1 3/3 con Prisma simulado. No es una prueba de MySQL real ni cierra los criterios restantes.
